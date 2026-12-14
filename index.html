@@ -1048,7 +1048,7 @@
             <li>عدم العنصرية أو التنمر أو السخرية أو التمييز أو المضايقة والإزعاج.</li>
             <li>عدم طلب السناب أو أرقام الجوال أو الحسابات الخارجية أو محاولة نقل المحادثة خارج الموقع.</li>
             <li>عدم نشر أي محتوى غير لائق أو مخالف لآداب الحديث والأنظمة.</li>
-            <li>تدرج العقوبات: الحظر الأول 24 ساعة، الثاني 3 أيام، الثالث أسبوع، والرابع والأخير نهائي.</li>
+            <li>تدرج العقوبات: الحظر الأول ساعة، الثاني 3 أيام، الثالث أسبوع، والرابع والأخير نهائي.</li>
           </ul>
         </div>
       </div>
@@ -1247,6 +1247,8 @@
           <h2 class="privacy-modal-title" id="violationNoticeModalTitle">🔔 إرسال إشعار مخالفة وتذكير بالمحاولات والقوانين</h2>
           <button class="btn btn-soft" id="closeViolationNoticeModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إغلاق</button>
         </div>
+        <div class="loc-sub" style="font-weight: 800; color: var(--text-main);">سجل الإشعارات والبلاغات الأخيرة:</div>
+        <div class="report-msg-list" id="inboxNoticesFeed"><div class="loc-sub">لا توجد إشعارات واردة حتى الآن.</div></div>
         <div class="loc-sub" style="font-weight: 800; color: var(--text-main);">اختر المادة التي تمت مخالفتها:</div>
         <div class="report-reasons-list" id="violationArticlesList">
           <button class="report-reason-btn selected" type="button" data-article="المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ">المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ</button>
@@ -1338,14 +1340,14 @@
 
       const MAX_REPORT_STRIKES = 4;
       const BAN_TIERS = [
-        { level: 1, label: "الحظر الأول (24 ساعة)", durationMs: 24 * 60 * 60 * 1000, permanent: false },
+        { level: 1, label: "الحظر الأول (ساعة)", durationMs: 60 * 60 * 1000, permanent: false },
         { level: 2, label: "الحظر الثاني (3 أيام)", durationMs: 3 * 24 * 60 * 60 * 1000, permanent: false },
         { level: 3, label: "الحظر الثالث (أسبوع)", durationMs: 7 * 24 * 60 * 60 * 1000, permanent: false },
         { level: 4, label: "الحظر الرابع والأخير (نهائي)", durationMs: null, permanent: true }
       ];
 
       const PLATFORM_RULES_TEXT =
-        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول 24 ساعة، الثاني 3 أيام، الثالث أسبوع، الرابع نهائي).";
+        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول ساعة، الثاني 3 أيام، الثالث أسبوع، الرابع نهائي).";
 
       const IP_STORAGE_KEY = "qareeb_client_ip_v11";
       let myDetectedIp = "";
@@ -2190,37 +2192,35 @@
         const d = otherData || {};
         const oLat = typeof d.lat === "number" ? d.lat : state.myLat;
         const oLon = typeof d.lon === "number" ? d.lon : state.myLon;
-        const rawDistrict = sanitizePlainText(d.district || "", 45);
+        const rawDistrict = sanitizePlainText(d.district || "", 50);
         const inferredCode = String(
           d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, rawDistrict) || "SA"
         ).toUpperCase();
         const outsideFlag = Boolean(d.isOutsideSaudi) || (inferredCode !== "SA" && inferredCode !== "IL" && inferredCode !== "PS");
         const cInfo = getCountryNameAndFlag(inferredCode, outsideFlag);
-        const distKm = haversineKm(state.myLat, state.myLon, oLat, oLon);
-        const isNear = (rawDistrict && state.myDistrictName && rawDistrict === state.myDistrictName) || distKm <= 12;
-        const relationLabel = isNear ? "قريب لكن غريب" : "بعيد وغريب";
 
         if (inferredCode === "SA") {
           const nearRiyadh = findNearestRiyadhDistrict(oLat, oLon);
           const nearCity = findNearestSaudiCity(oLat, oLon);
-          let placeText = "الرياض • حي العليا";
-          if (nearRiyadh.distKm <= 48 && (!rawDistrict || rawDistrict.startsWith("حي ") || rawDistrict === "الرياض" || rawDistrict === "خارج الرياض")) {
-            const distName = rawDistrict && rawDistrict.startsWith("حي ") ? rawDistrict : nearRiyadh.district.name;
-            placeText = `الرياض • ${distName}`;
-          } else if (rawDistrict && rawDistrict !== "خارج الرياض") {
-            placeText = rawDistrict.includes("•") || rawDistrict.startsWith("حي ")
+          const isRiyadh =
+            rawDistrict === "الرياض" ||
+            rawDistrict.startsWith("حي ") ||
+            (nearRiyadh.distKm <= 55 && rawDistrict !== nearCity.city.name);
+
+          if (isRiyadh) {
+            const distName = rawDistrict.startsWith("حي ")
               ? rawDistrict
-              : `${rawDistrict}`;
-          } else {
-            placeText = nearCity.city.name;
+              : nearRiyadh.district.name;
+            return `متصل • ${cInfo.flag} ${cInfo.countryName}، الرياض، ${distName}`;
           }
-          return `${cInfo.flag} ${cInfo.countryName} • ${placeText} (${relationLabel})`;
+
+          const cityName = (rawDistrict && rawDistrict !== "خارج الرياض")
+            ? rawDistrict.replace(/^الرياض\s*[•،-]\s*/, "")
+            : nearCity.city.name;
+          return `متصل • ${cInfo.flag} ${cInfo.countryName}، ${cityName}`;
         }
 
-        const extraPlace = rawDistrict && rawDistrict !== cInfo.countryName && rawDistrict !== "خارج الرياض"
-          ? ` • ${rawDistrict}`
-          : "";
-        return `${cInfo.flag} ${cInfo.countryName}${extraPlace} (${relationLabel})`;
+        return `متصل • ${cInfo.flag} ${cInfo.countryName}`;
       }
 
       function scrollChatToBottomNow(chatBox) {
@@ -2275,25 +2275,25 @@
         const elDetail = document.getElementById("myLocDetail");
 
         if (cInfo.countryCode === "SA") {
-          if (nearestDistrict.distKm <= 48) {
+          if (nearestDistrict.distKm <= 55) {
             state.inRiyadh = true;
             state.myDistrictName = nearestDistrict.district.name;
-            state.myLocationText = `${cInfo.flag} ${cInfo.countryName} • الرياض • ${nearestDistrict.district.name}`;
+            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، الرياض، ${nearestDistrict.district.name}`;
             if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-            if (elDetail) elDetail.textContent = `يعرض الدولة والعلم والحي (${nearestDistrict.district.name}) بدون كيلومترات أو إحداثيات دقيقة.`;
+            if (elDetail) elDetail.textContent = `يعرض العلم والدولة والرياض والحي (${nearestDistrict.district.name}) بدون كيلومترات أو إحداثيات دقيقة.`;
           } else {
             state.inRiyadh = false;
             state.myDistrictName = nearestCity.city.name;
-            state.myLocationText = `${cInfo.flag} ${cInfo.countryName} • ${nearestCity.city.name}`;
+            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، ${nearestCity.city.name}`;
             if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-            if (elDetail) elDetail.textContent = `يعرض الدولة والعلم والمدينة (${nearestCity.city.name}) داخل المملكة بدون كيلومترات أو إحداثيات دقيقة.`;
+            if (elDetail) elDetail.textContent = `يعرض العلم والدولة والمدينة (${nearestCity.city.name}) داخل المملكة بدون حي أو كيلومترات أو إحداثيات دقيقة.`;
           }
         } else {
           state.inRiyadh = false;
           state.myDistrictName = cInfo.countryName;
-          state.myLocationText = `${cInfo.flag} ${cInfo.countryName}`;
+          state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}`;
           if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-          if (elDetail) elDetail.textContent = `يعرض اسم الدولة (${cInfo.countryName}) وعلمها (${cInfo.flag}) بدون كيلومترات أو إحداثيات دقيقة.`;
+          if (elDetail) elDetail.textContent = `يعرض علم الدولة (${cInfo.flag}) واسمها (${cInfo.countryName}) فقط بدون تفاصيل مدينة أو إحداثيات.`;
         }
         pushMyPresenceData();
       }
@@ -3332,13 +3332,24 @@
             const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
             const tier = getBanTierForLevel(strikeCount);
             const outcomeText = `تم البلاغ بنجاح — تم تطبيق ${tier.label}`;
-            const otherNoticeText = `تم تطبيق ${tier.label} عليك بسبب مخالفة القوانين. ${PLATFORM_RULES_TEXT}`;
+            const otherNoticeText = `تم البلاغ عنك • ${tier.label}. ${PLATFORM_RULES_TEXT}`;
             const reporterNoticeText = `${outcomeText} على الطرف المخالف.`;
 
             if (verdictBox) {
               verdictBox.className = "ai-verdict-box dirty";
               verdictBox.textContent = reporterNoticeText;
             }
+
+            db.ref("violationNotices/" + targetId).push({
+              noticeId: "rp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              targetUserId: targetId,
+              sentBy: MY_CLIENT_ID,
+              article: selectedReportReason,
+              strikeCount,
+              remainingAttempts: Math.max(0, MAX_REPORT_STRIKES - strikeCount),
+              message: otherNoticeText,
+              createdAt: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
 
             if (activeRoomRef) {
               activeRoomRef.push({
@@ -4264,6 +4275,30 @@
         returnViewToChatBottomAfterSend();
       });
 
+      // فك الحظر السابق عن جميع المستخدمين وتصفير العدادات القديمة عند بدء هذا التحديث
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          const kl = k.toLowerCase();
+          if (kl.includes("ban") || kl.includes("block") || kl.includes("warn") || kl.includes("strike")) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+
+      function liftAllExistingBansOnce() {
+        const liftKey = "qareeb_lifted_all_bans_v4_2_1";
+        try {
+          if (localStorage.getItem(liftKey) === "done") return;
+          localStorage.setItem(liftKey, "done");
+        } catch (e) {}
+        db.ref("bannedUsers").remove().catch(() => {});
+        db.ref("bannedIps").remove().catch(() => {});
+        db.ref("userWarnings").remove().catch(() => {});
+        db.ref("violationNotices").remove().catch(() => {});
+      }
+
+      liftAllExistingBansOnce();
+      applyBanUI(false, null);
       watchMyBanStatus();
       detectLocation();
       syncRealUsersCount();
@@ -4367,6 +4402,7 @@
           backdrop.classList.toggle("open", Boolean(isOpen));
         }
         if (isOpen) {
+          renderInboxNoticesFeed();
           updateViolationNoticePreview();
         }
       }
@@ -4456,8 +4492,25 @@
         });
       }
 
+      const receivedNoticesHistory = [];
+
+      function renderInboxNoticesFeed() {
+        const feedEl = document.getElementById("inboxNoticesFeed");
+        if (!feedEl) return;
+        if (receivedNoticesHistory.length === 0) {
+          feedEl.innerHTML = '<div class="loc-sub">لا توجد إشعارات واردة حتى الآن.</div>';
+          return;
+        }
+        feedEl.innerHTML = "";
+        receivedNoticesHistory.slice().reverse().forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "report-msg-item selected";
+          div.textContent = item;
+          feedEl.appendChild(div);
+        });
+      }
+
       function watchMyViolationNotices() {
-        if (isOwner()) return;
         db.ref("violationNotices/" + MY_CLIENT_ID).limitToLast(10).on("child_added", (snap) => {
           const key = snap.key;
           const val = snap.val();
@@ -4467,6 +4520,10 @@
           notifiedViolationKeys.add(key);
 
           const alertMsg = sanitizePlainText(val.message, 500);
+          receivedNoticesHistory.push(alertMsg);
+          if (receivedNoticesHistory.length > 15) receivedNoticesHistory.shift();
+          renderInboxNoticesFeed();
+
           const locDetailEl = document.getElementById("myLocDetail");
           if (locDetailEl) {
             locDetailEl.textContent = alertMsg;
