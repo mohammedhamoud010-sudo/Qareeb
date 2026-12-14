@@ -1223,3 +1223,846 @@
       }
 
       function detachPairListeners() {
+        if (activeRoomRef) {
+          activeRoomRef.off();
+          activeRoomRef = null;
+        }
+        if (activeQuizRef) {
+          activeQuizRef.off();
+          activeQuizRef = null;
+        }
+        if (activeXoRef) {
+          activeXoRef.off();
+          activeXoRef = null;
+        }
+        currentPairRoomId = null;
+        renderedMsgKeys.clear();
+      }
+
+      function resetLocalChallengeStates() {
+        state.myScore = 0;
+        state.otherScore = 0;
+        state.askedCount = 0;
+        state.challengeAccepted = false;
+        state.quizInviteSentByMe = false;
+        state.quizIncomingPending = false;
+        state.quizRejectedNotice = "";
+        state.currentQuiz = null;
+
+        state.xoAccepted = false;
+        state.xoInviteSentByMe = false;
+        state.xoIncomingPending = false;
+        state.xoRejectedNotice = "";
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+
+        updateScoreText();
+        syncQuizVisibility();
+        syncXoUI();
+        renderXoBoard();
+      }
+
+      function bindPairRoom(partnerId, roomId) {
+        if (currentPairRoomId === roomId && activeRoomRef) return;
+        detachPairListeners();
+        resetLocalChallengeStates();
+
+        currentPairRoomId = roomId;
+        latestPartnerId = partnerId;
+        sessionStartTime = Date.now();
+
+        const pLoc = document.getElementById("partnerLocText");
+        const otherData = presenceMapCache[partnerId] || {};
+        const dist = (typeof otherData.lat === "number" && typeof otherData.lon === "number")
+          ? haversineKm(state.myLat, state.myLon, otherData.lat, otherData.lon).toFixed(1)
+          : "0.0";
+        const distLabel = otherData.district
+          ? `مطابق معك الآن • يبعد ${dist} كم • ${otherData.district}`
+          : "مطابق معك الآن في غرفة ثنائية خاصة";
+        state.partnerLocText = distLabel;
+        if (pLoc) pLoc.textContent = distLabel;
+
+        appendSystemMessage("تمت المطابقة الثنائية بنجاح • هذه الغرفة خاصة بك وبالطرف الآخر فقط.");
+
+        activeRoomRef = db.ref(`rooms/${roomId}/messages`);
+        activeRoomRef.limitToLast(40).on("child_added", (snap) => {
+          const key = snap.key;
+          const val = snap.val();
+          if (!key || !val || !val.text) return;
+          if (renderedMsgKeys.has(key)) return;
+          if (typeof val.createdAt === "number" && val.createdAt < sessionStartTime - 3000) return;
+
+          renderedMsgKeys.add(key);
+          const label = val.senderId === MY_CLIENT_ID ? "أنت" : "الطرف الآخر";
+          appendChatMessage(label, val.text, val.time);
+        });
+
+        activeQuizRef = db.ref(`rooms/${roomId}/challenges/quiz`);
+        activeQuizRef.on("value", (snap) => {
+          const data = snap.val() || {};
+          const inviterId = data.inviterId || null;
+          const status = data.status || "idle";
+
+          if (status === "invited") {
+            state.challengeAccepted = false;
+            state.quizRejectedNotice = "";
+            if (inviterId === MY_CLIENT_ID) {
+              state.quizInviteSentByMe = true;
+              state.quizIncomingPending = false;
+            } else {
+              state.quizInviteSentByMe = false;
+              state.quizIncomingPending = true;
+            }
+          } else if (status === "accepted") {
+            state.challengeAccepted = true;
+            state.quizInviteSentByMe = false;
+            state.quizIncomingPending = false;
+            state.quizRejectedNotice = "";
+            if (typeof data.askedCount === "number" && data.askedCount > 0) {
+              state.askedCount = data.askedCount;
+            }
+            if (typeof data.questionId === "number") {
+              state.usedQuizIds.add(data.questionId);
+              if (!state.currentQuiz || state.currentQuiz.id !== data.questionId) {
+                state.currentQuiz = buildQuestionFromId(data.questionId);
+                state.currentQuiz.displayNum = state.askedCount || 1;
+              }
+            } else if (!state.currentQuiz) {
+              state.currentQuiz = pickNonRepeatingQuestion();
+            }
+            renderQuizQuestion(false);
+          } else if (status === "rejected") {
+            state.challengeAccepted = false;
+            state.quizInviteSentByMe = false;
+            state.quizIncomingPending = false;
+            state.quizRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+              ? "رفضت تحدي المعلومات."
+              : "الطرف الثاني رفض تحدي المعلومات.";
+          } else {
+            state.challengeAccepted = false;
+            state.quizInviteSentByMe = false;
+            state.quizIncomingPending = false;
+            state.quizRejectedNotice = "";
+          }
+
+          const scores = data.scores || {};
+          state.myScore = Number(scores[MY_CLIENT_ID] || 0);
+          const otherScoreKey = Object.keys(scores).find((k) => k !== MY_CLIENT_ID);
+          state.otherScore = otherScoreKey ? Number(scores[otherScoreKey] || 0) : 0;
+          updateScoreText();
+          syncQuizVisibility();
+        });
+
+        activeXoRef = db.ref(`rooms/${roomId}/challenges/xo`);
+        activeXoRef.on("value", (snap) => {
+          const data = snap.val() || {};
+          const inviterId = data.inviterId || null;
+          const status = data.status || "idle";
+
+          if (status === "invited") {
+            state.xoAccepted = false;
+            state.xoRejectedNotice = "";
+            if (inviterId === MY_CLIENT_ID) {
+              state.xoInviteSentByMe = true;
+              state.xoIncomingPending = false;
+            } else {
+              state.xoInviteSentByMe = false;
+              state.xoIncomingPending = true;
+            }
+          } else if (status === "accepted") {
+            state.xoAccepted = true;
+            state.xoInviteSentByMe = false;
+            state.xoIncomingPending = false;
+            state.xoRejectedNotice = "";
+            const remoteBoard = Array.isArray(data.board) ? data.board.slice(0, 9) : Array(9).fill("");
+            while (remoteBoard.length < 9) remoteBoard.push("");
+            state.xoBoard = remoteBoard.map((v) => (v === "X" || v === "O" ? v : ""));
+            const res = checkXoWinner(state.xoBoard);
+            state.xoOver = Boolean(res);
+            const statusEl = document.getElementById("xoStatusText");
+            if (statusEl) {
+              if (res) {
+                statusEl.textContent = res === "X" ? "فاز اللاعب (X)!" : res === "O" ? "فاز اللاعب (O)!" : "تعادل!";
+              } else {
+                const xCount = state.xoBoard.filter((c) => c === "X").length;
+                const oCount = state.xoBoard.filter((c) => c === "O").length;
+                const turn = xCount <= oCount ? "X" : "O";
+                statusEl.textContent = turn === "X" ? "دور اللاعب الأول (X)" : "دور اللاعب الثاني (O)";
+              }
+            }
+            renderXoBoard();
+          } else if (status === "rejected") {
+            state.xoAccepted = false;
+            state.xoInviteSentByMe = false;
+            state.xoIncomingPending = false;
+            state.xoRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+              ? "رفضت لعبة إكس أو."
+              : "الطرف الثاني رفض لعبة إكس أو.";
+          } else {
+            state.xoAccepted = false;
+            state.xoInviteSentByMe = false;
+            state.xoIncomingPending = false;
+            state.xoRejectedNotice = "";
+            state.xoBoard = Array(9).fill("");
+            state.xoOver = false;
+            renderXoBoard();
+          }
+
+          syncXoUI();
+        });
+      }
+
+      function attemptPairMatching(presenceMap) {
+        presenceMapCache = presenceMap || {};
+        const onlineEl = document.getElementById("onlineCount");
+        const keys = Object.keys(presenceMapCache);
+        if (onlineEl) onlineEl.textContent = String(keys.length);
+
+        if (!inChatSession || (isBanned && !isOwner())) return;
+
+        const myEntry = presenceMapCache[MY_CLIENT_ID] || {};
+        if (myEntry.partnerId && myEntry.roomId && presenceMapCache[myEntry.partnerId]) {
+          bindPairRoom(myEntry.partnerId, myEntry.roomId);
+          return;
+        }
+
+        if (currentPairRoomId && latestPartnerId && !presenceMapCache[latestPartnerId]) {
+          detachPairListeners();
+          resetLocalChallengeStates();
+          latestPartnerId = null;
+          const pLoc = document.getElementById("partnerLocText");
+          state.partnerLocText = "غادر الطرف الآخر • جاري البحث عن مطابقة ثنائية جديدة...";
+          if (pLoc) pLoc.textContent = state.partnerLocText;
+          appendSystemMessage("غادر الطرف الآخر الغرفة الثنائية • جاري البحث عن شخص متاح جديد.");
+          pushMyPresenceData({ searching: true, partnerId: null, roomId: null });
+          return;
+        }
+
+        const availablePartners = keys.filter((id) => {
+          if (id === MY_CLIENT_ID) return false;
+          const d = presenceMapCache[id] || {};
+          return d.searching === true && (!d.partnerId || d.partnerId === MY_CLIENT_ID);
+        });
+
+        if (availablePartners.length === 0) {
+          latestPartnerId = null;
+          const pLoc = document.getElementById("partnerLocText");
+          state.partnerLocText = "بانتظار دخول مستخدم آخر لبدء مطابقة ثنائية...";
+          if (pLoc) pLoc.textContent = state.partnerLocText;
+          return;
+        }
+
+        const chosenPartnerId = availablePartners[Math.floor(Math.random() * availablePartners.length)];
+        const pairRoomId = buildPairRoomId(MY_CLIENT_ID, chosenPartnerId);
+
+        db.ref("presence/" + MY_CLIENT_ID).update({
+          searching: false,
+          partnerId: chosenPartnerId,
+          roomId: pairRoomId
+        });
+
+        db.ref("presence/" + chosenPartnerId).transaction((current) => {
+          if (!current) return current;
+          if (!current.partnerId || current.partnerId === MY_CLIENT_ID) {
+            return {
+              ...current,
+              searching: false,
+              partnerId: MY_CLIENT_ID,
+              roomId: pairRoomId
+            };
+          }
+          return current;
+        });
+
+        bindPairRoom(chosenPartnerId, pairRoomId);
+      }
+
+      function hasBadWord(text) {
+        const lower = text.toLowerCase();
+        return BANNED_WORDS.some((w) => lower.includes(w));
+      }
+
+      function syncRealUsersCount() {
+        const presenceRef = db.ref("presence");
+        const myRef = presenceRef.child(MY_CLIENT_ID);
+
+        myRef.set({
+          online: true,
+          searching: inChatSession,
+          partnerId: null,
+          roomId: null,
+          lat: state.myLat,
+          lon: state.myLon,
+          district: state.myDistrictName,
+          joinedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        myRef.onDisconnect().remove();
+
+        presenceRef.on("value", (snap) => {
+          attemptPairMatching(snap.val() || {});
+        });
+      }
+
+      function banCurrentPartner() {
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
+          connectRandomPartner("تم إرسال البلاغ والبحث عن مطابقة ثنائية جديدة");
+          return;
+        }
+        if (isOwner()) {
+          alert("✅ هذا حساب المالك، محمي من البلاغات والحظر.");
+          return;
+        }
+        db.ref("bannedUsers/" + latestPartnerId).set({
+          bannedAt: firebase.database.ServerValue.TIMESTAMP,
+          reportedBy: MY_CLIENT_ID
+        }).then(() => {
+          connectRandomPartner("تم إرسال البلاغ وحظر الطرف المطابق والبحث عن شخص آخر");
+        }).catch(() => {
+          connectRandomPartner("تم إرسال البلاغ والبحث عن شخص آخر");
+        });
+      }
+
+      function connectRandomPartner(reasonLabel) {
+        if (isBanned && !isOwner()) return;
+        const prevPartnerId = latestPartnerId;
+        detachPairListeners();
+        resetLocalChallengeStates();
+        latestPartnerId = null;
+
+        const chatBox = document.getElementById("chatBox");
+        if (chatBox) chatBox.innerHTML = "";
+
+        if (prevPartnerId && presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
+          db.ref("presence/" + prevPartnerId).update({
+            searching: true,
+            partnerId: null,
+            roomId: null
+          });
+        }
+
+        pushMyPresenceData({
+          searching: true,
+          partnerId: null,
+          roomId: null
+        });
+
+        const pLoc = document.getElementById("partnerLocText");
+        state.partnerLocText = "جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...";
+        if (pLoc) pLoc.textContent = state.partnerLocText;
+
+        if (reasonLabel) {
+          appendSystemMessage(reasonLabel);
+        }
+        appendSystemMessage("نظام المطابقة الثنائية مفعّل • نبحث لك الآن عن طرف حقيقي متاح.");
+        attemptPairMatching(presenceMapCache);
+      }
+
+      function openChat() {
+        if (isBanned && !isOwner()) {
+          applyBanUI(true);
+          return;
+        }
+        inChatSession = true;
+        const lobby = document.getElementById("lobbySection");
+        const chat = document.getElementById("chatSection");
+        if (lobby) lobby.style.display = "none";
+        if (chat) chat.classList.add("active");
+        connectRandomPartner();
+      }
+
+      function endChat() {
+        inChatSession = false;
+        const prevPartnerId = latestPartnerId;
+        detachPairListeners();
+        resetLocalChallengeStates();
+        latestPartnerId = null;
+
+        if (prevPartnerId && presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
+          db.ref("presence/" + prevPartnerId).update({
+            searching: true,
+            partnerId: null,
+            roomId: null
+          });
+        }
+
+        pushMyPresenceData({
+          searching: false,
+          partnerId: null,
+          roomId: null
+        });
+
+        const lobby = document.getElementById("lobbySection");
+        const chat = document.getElementById("chatSection");
+        if (chat) chat.classList.remove("active");
+        if (lobby) lobby.style.display = "flex";
+      }
+
+      function renderIceQuestion() {
+        const qText = document.getElementById("iceQuestionText");
+        const counter = document.getElementById("iceCounter");
+        const num = (state.iceIndex % 5000) + 1;
+        if (qText) qText.textContent = getIceQuestion(state.iceIndex);
+        if (counter) counter.textContent = `سؤال كسر الجليد #${num} من 5,000`;
+      }
+
+      function buildQuestionFromId(qId) {
+        const item = FULL_QUIZ_10000.find((q) => q.id === qId) || FULL_QUIZ_10000[0];
+        const pairs = item.opts.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.ans
+        }));
+        for (let i = pairs.length - 1; i > 0; i--) {
+          const j = ((qId * 5 + i * 11) % (i + 1));
+          const tmp = pairs[i];
+          pairs[i] = pairs[j];
+          pairs[j] = tmp;
+        }
+        return {
+          id: item.id,
+          displayNum: state.askedCount || 1,
+          cat: item.cat,
+          q: item.q,
+          opts: pairs.map((p) => p.text),
+          ans: Math.max(0, pairs.findIndex((p) => p.isCorrect)),
+          correctText: item.correctText
+        };
+      }
+
+      function pickNonRepeatingQuestion() {
+        if (state.usedQuizIds.size >= FULL_QUIZ_10000.length) {
+          state.usedQuizIds.clear();
+        }
+        let candidate = null;
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const randIdx = Math.floor(Math.random() * FULL_QUIZ_10000.length);
+          const item = FULL_QUIZ_10000[randIdx];
+          if (!state.usedQuizIds.has(item.id)) {
+            candidate = item;
+            break;
+          }
+        }
+        if (!candidate) {
+          candidate = FULL_QUIZ_10000.find((q) => !state.usedQuizIds.has(q.id)) || FULL_QUIZ_10000[0];
+        }
+        state.usedQuizIds.add(candidate.id);
+        state.askedCount += 1;
+
+        const built = buildQuestionFromId(candidate.id);
+        built.displayNum = state.askedCount;
+        return built;
+      }
+
+      function updateScoreText() {
+        const scoreEl = document.getElementById("quizScoreLabel");
+        if (scoreEl) {
+          scoreEl.textContent = `أنت: ${state.myScore} / 10 — الطرف الآخر: ${state.otherScore} / 10`;
+        }
+      }
+
+      function syncQuizVisibility() {
+        const gateEl = document.getElementById("quizGateBox");
+        const stageEl = document.getElementById("quizStageBox");
+        const incomingBox = document.getElementById("quizIncomingBox");
+        const statusEl = document.getElementById("approvalStatusLabel");
+        const inviteBtn = document.getElementById("acceptChallengeBtn");
+
+        if (incomingBox) {
+          incomingBox.classList.toggle("show", Boolean(state.quizIncomingPending && !state.challengeAccepted));
+        }
+
+        if (state.challengeAccepted) {
+          if (gateEl) gateEl.style.display = "none";
+          if (stageEl) stageEl.classList.add("active");
+        } else {
+          if (gateEl) gateEl.style.display = "flex";
+          if (stageEl) stageEl.classList.remove("active");
+          if (inviteBtn) {
+            inviteBtn.disabled = Boolean(state.quizInviteSentByMe);
+            inviteBtn.textContent = state.quizInviteSentByMe ? "⏳ بانتظار قبول الطرف الثاني..." : "⚡ إرسال دعوة تحدي المعلومات";
+          }
+          if (statusEl) {
+            if (state.quizRejectedNotice) statusEl.textContent = state.quizRejectedNotice;
+            else if (state.quizIncomingPending) statusEl.textContent = "وصلتك دعوة تحدي معلومات • اختر قبول أو رفض";
+            else if (state.quizInviteSentByMe) statusEl.textContent = "تم إرسال الدعوة • بانتظار قبول الطرف الثاني";
+            else statusEl.textContent = "حالة التحدي: لم يتم إرسال دعوة بعد";
+          }
+        }
+      }
+
+      function renderQuizQuestion(forceNew = false) {
+        syncQuizVisibility();
+        if (!state.challengeAccepted) return;
+
+        if (forceNew || !state.currentQuiz) {
+          state.currentQuiz = pickNonRepeatingQuestion();
+          if (activeQuizRef) {
+            activeQuizRef.child("questionId").set(state.currentQuiz.id);
+            activeQuizRef.child("askedCount").set(state.askedCount);
+          }
+        }
+
+        const item = state.currentQuiz;
+        const numEl = document.getElementById("quizNumberLabel");
+        const qEl = document.getElementById("quizQuestionText");
+        const grid = document.getElementById("quizOptionsGrid");
+        const noteEl = document.getElementById("quizStatusNote");
+
+        if (numEl) numEl.textContent = `سؤال #${item.displayNum} من 10,000 • ${item.cat}`;
+        if (qEl) qEl.textContent = item.q;
+        updateScoreText();
+
+        if (grid) {
+          const buttons = grid.querySelectorAll(".opt-btn");
+          buttons.forEach((btn, idx) => {
+            btn.disabled = false;
+            btn.classList.remove("correct", "wrong");
+            btn.textContent = item.opts[idx] || `خيار ${idx + 1}`;
+          });
+        }
+
+        if (noteEl) {
+          noteEl.textContent = "التحدي مقبول من الطرف الثاني! الأسئلة مختارة من 10,000 سؤال ولا تتكرر.";
+        }
+      }
+
+      function handleQuizAnswer(selectedIdx) {
+        if (!state.challengeAccepted) {
+          syncQuizVisibility();
+          return;
+        }
+        if (state.myScore >= 10 || state.otherScore >= 10) return;
+        const item = state.currentQuiz || pickNonRepeatingQuestion();
+        const grid = document.getElementById("quizOptionsGrid");
+        const noteEl = document.getElementById("quizStatusNote");
+        const buttons = grid ? Array.from(grid.querySelectorAll(".opt-btn")) : [];
+
+        buttons.forEach((btn) => { btn.disabled = true; });
+
+        if (selectedIdx === item.ans) {
+          state.myScore += 1;
+          if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("correct");
+          if (noteEl) noteEl.textContent = "إجابة صحيحة! +1 نقطة لك، جاري الانتقال لسؤال جديد...";
+        } else {
+          state.otherScore += 1;
+          if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("wrong");
+          if (buttons[item.ans]) buttons[item.ans].classList.add("correct");
+          if (noteEl) noteEl.textContent = `الإجابة الصحيحة: ${item.correctText} • نقطة للطرف الآخر، جاري الانتقال...`;
+        }
+
+        if (activeQuizRef) {
+          activeQuizRef.child("scores/" + MY_CLIENT_ID).set(state.myScore);
+        }
+        updateScoreText();
+
+        if (state.myScore >= 10 || state.otherScore >= 10) {
+          const winnerText = state.myScore >= 10
+            ? "🏆 مبروك! وصلت إلى 10 نقاط وفزت بالتحدي!"
+            : "🏆 انتهى التحدي بوصول الطرف الآخر إلى 10 نقاط!";
+          if (noteEl) noteEl.textContent = `${winnerText} اضغط «إعادة من 0» لبدء تحدٍ جديد.`;
+          return;
+        }
+
+        setTimeout(() => {
+          renderQuizQuestion(true);
+        }, 700);
+      }
+
+      function resetQuiz() {
+        state.myScore = 0;
+        state.otherScore = 0;
+        state.askedCount = 0;
+        state.challengeAccepted = false;
+        state.quizInviteSentByMe = false;
+        state.quizIncomingPending = false;
+        state.quizRejectedNotice = "";
+        state.currentQuiz = null;
+        if (activeQuizRef) {
+          activeQuizRef.set({
+            status: "idle",
+            scores: {}
+          });
+        }
+        syncQuizVisibility();
+        updateScoreText();
+      }
+
+      function syncXoUI() {
+        const gate = document.getElementById("xoGateBox");
+        const stage = document.getElementById("xoStageBox");
+        const incoming = document.getElementById("xoIncomingBox");
+        const status = document.getElementById("xoApprovalStatusLabel");
+        const sendBtn = document.getElementById("sendXoInviteBtn");
+
+        if (incoming) {
+          incoming.classList.toggle("show", Boolean(state.xoIncomingPending && !state.xoAccepted));
+        }
+
+        if (state.xoAccepted) {
+          if (gate) gate.style.display = "none";
+          if (stage) stage.classList.add("active");
+        } else {
+          if (gate) gate.style.display = "flex";
+          if (stage) stage.classList.remove("active");
+          if (sendBtn) {
+            sendBtn.disabled = Boolean(state.xoInviteSentByMe);
+            sendBtn.textContent = state.xoInviteSentByMe ? "⏳ بانتظار قبول الطرف الثاني..." : "⚡ إرسال دعوة إكس أو";
+          }
+          if (status) {
+            if (state.xoRejectedNotice) status.textContent = state.xoRejectedNotice;
+            else if (state.xoIncomingPending) status.textContent = "وصلتك دعوة لعبة إكس أو • اختر قبول أو رفض";
+            else if (state.xoInviteSentByMe) status.textContent = "تم إرسال الدعوة • بانتظار قبول الطرف الثاني";
+            else status.textContent = "حالة الدعوة: لم يتم الإرسال بعد";
+          }
+        }
+      }
+
+      function toggleDrawer(drawerId, btnId) {
+        const drawers = ["iceDrawer", "quizDrawer", "xoDrawer"];
+        const btns = ["toggleIceBtn", "toggleQuizBtn", "toggleXoBtn"];
+        drawers.forEach((id, i) => {
+          const d = document.getElementById(id);
+          const b = document.getElementById(btns[i]);
+          if (!d) return;
+          if (id === drawerId) {
+            const willOpen = !d.classList.contains("open");
+            d.classList.toggle("open", willOpen);
+            if (b) b.classList.toggle("active", willOpen);
+            if (id === "quizDrawer" && willOpen) {
+              syncQuizVisibility();
+            }
+            if (id === "xoDrawer" && willOpen) {
+              syncXoUI();
+            }
+          } else {
+            d.classList.remove("open");
+            if (b) b.classList.remove("active");
+          }
+        });
+      }
+
+      function renderXoBoard() {
+        const boardEl = document.getElementById("xoBoard");
+        if (!boardEl) return;
+        boardEl.innerHTML = "";
+        state.xoBoard.forEach((cell, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "xo-cell";
+          btn.textContent = cell;
+          btn.addEventListener("click", () => handleXoMove(idx));
+          boardEl.appendChild(btn);
+        });
+      }
+
+      function checkXoWinner(b) {
+        const lines = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        for (const [a, c, d] of lines) {
+          if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        }
+        return b.every((v) => v !== "") ? "draw" : null;
+      }
+
+      function handleXoMove(idx) {
+        const statusEl = document.getElementById("xoStatusText");
+        if (!state.xoAccepted || state.xoOver || state.xoBoard[idx] !== "") return;
+        const xCount = state.xoBoard.filter((c) => c === "X").length;
+        const oCount = state.xoBoard.filter((c) => c === "O").length;
+        const turn = xCount <= oCount ? "X" : "O";
+
+        state.xoBoard[idx] = turn;
+        renderXoBoard();
+        if (activeXoRef) {
+          activeXoRef.child("board").set(state.xoBoard);
+        }
+
+        const res = checkXoWinner(state.xoBoard);
+        if (res) {
+          state.xoOver = true;
+          if (statusEl) {
+            statusEl.textContent = res === "X" ? "فاز اللاعب (X)!" : res === "O" ? "فاز اللاعب (O)!" : "تعادل!";
+          }
+          return;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = turn === "X" ? "دور اللاعب الثاني (O)" : "دور اللاعب الأول (X)";
+        }
+      }
+
+      function resetXo() {
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+        const statusEl = document.getElementById("xoStatusText");
+        if (statusEl) statusEl.textContent = "دورك الآن (X)";
+        renderXoBoard();
+        if (state.xoAccepted && activeXoRef) {
+          activeXoRef.child("board").set(state.xoBoard);
+        }
+      }
+
+      document.getElementById("detectLocBtn")?.addEventListener("click", detectLocation);
+      document.getElementById("topLocBtn")?.addEventListener("click", detectLocation);
+      document.getElementById("startChatBtn")?.addEventListener("click", openChat);
+      document.getElementById("endBtn")?.addEventListener("click", endChat);
+      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن مطابقة ثنائية جديدة"));
+      document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
+
+      document.getElementById("toggleIceBtn")?.addEventListener("click", () => toggleDrawer("iceDrawer", "toggleIceBtn"));
+      document.getElementById("toggleQuizBtn")?.addEventListener("click", () => toggleDrawer("quizDrawer", "toggleQuizBtn"));
+      document.getElementById("toggleXoBtn")?.addEventListener("click", () => toggleDrawer("xoDrawer", "toggleXoBtn"));
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-close");
+          if (targetId) document.getElementById(targetId)?.classList.remove("open");
+          document.querySelectorAll(".mode-bar .btn").forEach((b) => b.classList.remove("active"));
+        });
+      });
+
+      document.getElementById("nextIceBtn")?.addEventListener("click", () => {
+        state.iceIndex = (state.iceIndex + 1) % 5000;
+        renderIceQuestion();
+      });
+
+      document.getElementById("sendIceBtn")?.addEventListener("click", () => {
+        const q = getIceQuestion(state.iceIndex);
+        sendChatMessageToDb(q);
+      });
+
+      document.querySelectorAll("#quizOptionsGrid .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          handleQuizAnswer(idx);
+        });
+      });
+
+      document.getElementById("acceptChallengeBtn")?.addEventListener("click", () => {
+        if (!activeQuizRef) {
+          appendSystemMessage("بانتظار اكتمال المطابقة الثنائية أولاً لإرسال دعوة التحدي.");
+          return;
+        }
+        state.quizInviteSentByMe = true;
+        state.quizRejectedNotice = "";
+        syncQuizVisibility();
+        activeQuizRef.set({
+          status: "invited",
+          inviterId: MY_CLIENT_ID,
+          scores: {}
+        });
+        appendSystemMessage("أرسلت دعوة تحدي المعلومات • بانتظار قبول الطرف الثاني.");
+      });
+
+      document.getElementById("acceptIncomingQuizBtn")?.addEventListener("click", () => {
+        if (!activeQuizRef) return;
+        state.challengeAccepted = true;
+        state.quizIncomingPending = false;
+        state.quizRejectedNotice = "";
+        const firstQ = pickNonRepeatingQuestion();
+        state.currentQuiz = firstQ;
+        activeQuizRef.update({
+          status: "accepted",
+          acceptedBy: MY_CLIENT_ID,
+          questionId: firstQ.id,
+          askedCount: state.askedCount
+        });
+        syncQuizVisibility();
+        renderQuizQuestion(false);
+        appendSystemMessage("تم قبول تحدي المعلومات وبدأت الأسئلة.");
+      });
+
+      document.getElementById("rejectIncomingQuizBtn")?.addEventListener("click", () => {
+        state.challengeAccepted = false;
+        state.quizIncomingPending = false;
+        state.quizRejectedNotice = "رفضت تحدي المعلومات.";
+        if (activeQuizRef) {
+          activeQuizRef.update({
+            status: "rejected",
+            rejectedBy: MY_CLIENT_ID
+          });
+        }
+        syncQuizVisibility();
+        appendSystemMessage("تم رفض تحدي المعلومات.");
+      });
+
+      document.getElementById("sendXoInviteBtn")?.addEventListener("click", () => {
+        if (!activeXoRef) {
+          appendSystemMessage("بانتظار اكتمال المطابقة الثنائية أولاً لإرسال دعوة إكس أو.");
+          return;
+        }
+        state.xoInviteSentByMe = true;
+        state.xoRejectedNotice = "";
+        syncXoUI();
+        activeXoRef.set({
+          status: "invited",
+          inviterId: MY_CLIENT_ID,
+          board: Array(9).fill("")
+        });
+        appendSystemMessage("أرسلت دعوة لعبة إكس أو • بانتظار قبول الطرف الثاني.");
+      });
+
+      document.getElementById("acceptIncomingXoBtn")?.addEventListener("click", () => {
+        if (!activeXoRef) return;
+        state.xoIncomingPending = false;
+        state.xoAccepted = true;
+        state.xoRejectedNotice = "";
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+        activeXoRef.update({
+          status: "accepted",
+          acceptedBy: MY_CLIENT_ID,
+          board: state.xoBoard
+        });
+        syncXoUI();
+        renderXoBoard();
+        appendSystemMessage("تم قبول لعبة إكس أو وبدأت اللوحة.");
+      });
+
+      document.getElementById("rejectIncomingXoBtn")?.addEventListener("click", () => {
+        state.xoIncomingPending = false;
+        state.xoAccepted = false;
+        state.xoRejectedNotice = "رفضت لعبة إكس أو.";
+        if (activeXoRef) {
+          activeXoRef.update({
+            status: "rejected",
+            rejectedBy: MY_CLIENT_ID
+          });
+        }
+        syncXoUI();
+        appendSystemMessage("تم رفض لعبة إكس أو.");
+      });
+
+      document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
+      document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
+
+      document.getElementById("chatForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isBanned && !isOwner()) return;
+        const input = document.getElementById("msgInput");
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        if (!isOwner() && hasBadWord(val)) {
+          appendSystemMessage("تنبيه: لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية.");
+          input.value = "";
+          return;
+        }
+        sendChatMessageToDb(val);
+        input.value = "";
+      });
+
+      watchMyBanStatus();
+      detectLocation();
+      syncRealUsersCount();
+      renderIceQuestion();
+      syncQuizVisibility();
+      syncXoUI();
+      renderXoBoard();
+    })();
+  </script>
+</body>
+</html>
