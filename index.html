@@ -846,7 +846,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v20</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v21</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -1483,6 +1483,9 @@
         div.appendChild(metaEl);
         chatBox.appendChild(div);
         triggerChatZoomFocus(div, sender === "أنت");
+        if (sender === "أنت") {
+          returnViewToChatBottomAfterSend();
+        }
       }
 
       function isRateLimitedMsg() {
@@ -2514,6 +2517,30 @@
         }
       });
 
+      function returnViewToChatBottomAfterSend() {
+        const chatBox = document.getElementById("chatBox");
+        const composer = document.getElementById("chatForm");
+        const snapNow = () => {
+          if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+          }
+          if (composer) {
+            const rect = composer.getBoundingClientRect();
+            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            if (rect.bottom > vh - 4 || rect.top < 40) {
+              window.scrollTo({
+                top: Math.max(0, window.scrollY + (rect.bottom - vh + 12)),
+                behavior: "auto"
+              });
+            }
+          }
+        };
+        snapNow();
+        requestAnimationFrame(snapNow);
+        setTimeout(snapNow, 50);
+        setTimeout(snapNow, 180);
+      }
+
       document.getElementById("chatForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         if (isBanned && !isOwner()) return;
@@ -2529,6 +2556,7 @@
         sendChatMessageToDb(val);
         input.value = "";
         triggerChatZoomFocus(null, true);
+        returnViewToChatBottomAfterSend();
       });
 
       watchMyBanStatus();
