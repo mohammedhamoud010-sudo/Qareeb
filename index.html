@@ -513,24 +513,9 @@
       display: flex;
     }
 
-    /* Game interrupts chat & appears in the center; returns to chat when ended */
+    /* Keep chat messages and composer visible and locked inside the active room */
     .chat-view.game-focus-active .chat-box {
-      position: relative;
-      min-height: 76dvh;
-      max-height: 84dvh;
-    }
-
-    .chat-view.game-focus-active .chat-box > :not(.tool-drawer.open):not(.chat-quick-bar):not(.chat-partner-banner) {
-      display: none !important;
-    }
-
-    .chat-view.game-focus-active .tool-drawer.open {
-      margin: auto 0;
-      padding: 18px 16px;
-      border-radius: 22px;
-      box-shadow: 0 12px 32px rgba(35, 29, 20, 0.14);
-      background: linear-gradient(180deg, #fffdf8, #f7efe0);
-      border-width: 1.5px;
+      min-height: 62dvh;
     }
 
     .partner-bar {
@@ -1208,7 +1193,7 @@
         </div>
       </button>
       <div class="top-badges">
-        <div class="pill"><span class="dot-live"></span><span id="onlineCount">0</span> حقيقي متصل</div>
+        <div class="pill"><span class="dot-live"></span><span id="onlineCount">بانتظار المتصلين</span></div>
         <button class="btn btn-soft" id="topLocBtn" type="button" style="padding: 6px 11px; font-size: 12px;">📍 موقعي</button>
       </div>
     </header>
@@ -1302,16 +1287,8 @@
           <div class="drawer-head">
             <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — من 10</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 6px 10px; font-size: 12px;">جولة جديدة</button>
-              <button class="btn btn-danger" id="endQuizRoundBtn" type="button" style="padding: 6px 10px; font-size: 12px;">إنهاء الجولة</button>
+              <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 6px 10px; font-size: 12px;">إعادة</button>
               <button class="btn btn-soft" data-close="quizDrawer" type="button" style="padding: 6px 10px; font-size: 12px;">✕</button>
-            </div>
-          </div>
-          <div class="invite-card" id="quizRematchBox">
-            <div style="font-size: 13px; font-weight: 800; color: var(--gold-bright);" id="quizRematchStatusText">طلب جولة جديدة — بانتظار موافقة الطرفين</div>
-            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;" id="quizRematchActions">
-              <button class="btn btn-gold" id="approveQuizRematchBtn" type="button" style="padding: 6px 12px; font-size: 12px;">✅ موافقة على جولة جديدة</button>
-              <button class="btn btn-soft" id="declineQuizRematchBtn" type="button" style="padding: 6px 12px; font-size: 12px;">↩️ إنهاء والعودة للشات</button>
             </div>
           </div>
 
@@ -1366,15 +1343,7 @@
             <span class="drawer-title">❌⭕ لعبة إكس أو</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               <button class="btn btn-soft" id="resetXoBtn" type="button" style="padding: 6px 10px; font-size: 12px;">جولة جديدة</button>
-              <button class="btn btn-danger" id="endXoRoundBtn" type="button" style="padding: 6px 10px; font-size: 12px;">إنهاء الجولة</button>
               <button class="btn btn-soft" data-close="xoDrawer" type="button" style="padding: 6px 10px; font-size: 12px;">✕</button>
-            </div>
-          </div>
-          <div class="invite-card" id="xoRematchBox">
-            <div style="font-size: 13px; font-weight: 800; color: var(--gold-bright);" id="xoRematchStatusText">طلب جولة جديدة — بانتظار موافقة الطرفين</div>
-            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;" id="xoRematchActions">
-              <button class="btn btn-gold" id="approveXoRematchBtn" type="button" style="padding: 6px 12px; font-size: 12px;">✅ موافقة على جولة جديدة</button>
-              <button class="btn btn-soft" id="declineXoRematchBtn" type="button" style="padding: 6px 12px; font-size: 12px;">↩️ إنهاء والعودة للشات</button>
             </div>
           </div>
 
@@ -1793,6 +1762,10 @@
       const renderedMsgKeys = new Set();
       const recentMatchedIds = new Set();
       const recentMsgTimestamps = [];
+      const recentSentTexts = [];
+      let spamLockUntilMs = 0;
+      let spamCountdownTimer = null;
+      let spamStrikesInSession = 0;
       const chatSessionMessagesCache = [];
       const partnerMessagesCache = [];
       let selectedReportMsgIndex = 0;
@@ -1990,7 +1963,6 @@
 
       const COUNTRY_FLAGS = {
         SA: "🇸🇦",
-        IL: "🇵🇸",
         PS: "🇵🇸",
         AE: "🇦🇪",
         KW: "🇰🇼",
@@ -2038,7 +2010,6 @@
       function regionCodeToFlag(code) {
         const cc = String(code || "").trim().toUpperCase();
         if (!cc) return "";
-        if (cc === "IL") return "🇵🇸";
         if (COUNTRY_FLAGS[cc]) return COUNTRY_FLAGS[cc];
         if (/^[A-Z]{2}$/.test(cc)) {
           return String.fromCodePoint(
@@ -2052,7 +2023,7 @@
       function inferCountryCodeFromCoordsOrText(lat, lon, textHint = "") {
         const h = String(textHint || "").toLowerCase();
         if (h.includes("israel") || h.includes("إسرائيل") || h.includes("اسرائيل") || h.includes("tel aviv") || h.includes("تل ابيب")) {
-          return "IL";
+          return "PS";
         }
         if (h.includes("palestine") || h.includes("فلسطين") || h.includes("gaza") || h.includes("غزة") || h.includes("ramallah") || h.includes("رام الله")) {
           return "PS";
@@ -2065,7 +2036,7 @@
         }
         if (typeof lat === "number" && typeof lon === "number") {
           if (lat >= 29.4 && lat <= 33.4 && lon >= 34.2 && lon <= 35.9) {
-            return "IL";
+            return "PS";
           }
           if (lat >= 22.5 && lat <= 26.2 && lon >= 51.4 && lon <= 56.4) return "AE";
           if (lat >= 28.5 && lat <= 30.2 && lon >= 46.5 && lon <= 48.5) return "KW";
@@ -2117,7 +2088,6 @@
       const COUNTRY_NAMES_AR = {
         SA: "السعودية",
         PS: "فلسطين",
-        IL: "فلسطين",
         AE: "الإمارات",
         KW: "الكويت",
         QA: "قطر",
@@ -2376,12 +2346,6 @@
         xoRejectedNotice: "",
         xoBoard: Array(9).fill(""),
         xoOver: false,
-        quizRematchRequester: null,
-        quizRematchPendingForMe: false,
-        quizRematchWaitingOther: false,
-        xoRematchRequester: null,
-        xoRematchPendingForMe: false,
-        xoRematchWaitingOther: false,
         blockedQuizPartners: new Set(),
         blockedXoPartners: new Set(),
         sessionBlockedPartners: new Set()
@@ -2439,7 +2403,7 @@
         const inferredCode = String(
           d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, rawDistrict) || "SA"
         ).toUpperCase();
-        const outsideFlag = Boolean(d.isOutsideSaudi) || (inferredCode !== "SA" && inferredCode !== "IL" && inferredCode !== "PS");
+        const outsideFlag = Boolean(d.isOutsideSaudi) || (inferredCode !== "SA" && inferredCode !== "PS");
         const cInfo = getCountryNameAndFlag(inferredCode, outsideFlag);
 
         if (inferredCode === "SA") {
@@ -2508,7 +2472,7 @@
         const detectedCode = String(
           explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "") || "SA"
         ).toUpperCase();
-        const isOutsideSaudi = detectedCode !== "SA" && detectedCode !== "IL" && detectedCode !== "PS";
+        const isOutsideSaudi = detectedCode !== "SA" && detectedCode !== "PS";
         const cInfo = getCountryNameAndFlag(detectedCode, isOutsideSaudi);
 
         state.myCountryCode = cInfo.countryCode;
@@ -2521,7 +2485,14 @@
           if (nearestDistrict.distKm <= 55) {
             state.inRiyadh = true;
             state.myDistrictName = nearestDistrict.district.name;
-            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، الرياض، ${nearestDistrict.district.name}`;
+            const safeLocObj = (typeof QareebSiteIntegrator !== "undefined")
+              ? QareebSiteIntegrator.buildSafeLocationLabel({
+                  country: cInfo.countryName,
+                  city: "الرياض",
+                  district: nearestDistrict.district.name
+                })
+              : { label: `${cInfo.countryName}، الرياض، ${nearestDistrict.district.name}` };
+            state.myLocationText = `متصل • ${cInfo.flag} ${safeLocObj.label}`;
             if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
             if (elDetail) elDetail.textContent = `يعرض العلم والدولة والرياض والحي (${nearestDistrict.district.name}) بدون كيلومترات أو إحداثيات دقيقة.`;
           } else {
@@ -2601,7 +2572,10 @@
       function appendChatMessage(sender, text, timeStr) {
         const chatBox = document.getElementById("chatBox");
         if (!chatBox) return;
-        const cleanText = sanitizePlainText(text, 600);
+        const integratorCheck = (typeof QareebSiteIntegrator !== "undefined")
+          ? QareebSiteIntegrator.validateChatPayload(sanitizePlainText(text, 500))
+          : { valid: Boolean(sanitizePlainText(text, 600)), message: sanitizePlainText(text, 600) };
+        const cleanText = integratorCheck.valid ? sanitizePlainText(integratorCheck.message, 600) : "";
         if (!cleanText) return;
         const div = document.createElement("div");
         div.className = `msg ${sender === "أنت" ? "me" : "other"}`;
@@ -2634,12 +2608,129 @@
         }
       }
 
-      function isRateLimitedMsg() {
+      function normalizeSpamText(raw) {
+        return normalizeArabicForModeration(sanitizePlainText(raw, 600))
+          .replace(/(.)\1{2,}/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function isSpamLockedNow(nowMs = Date.now()) {
+        return spamLockUntilMs > nowMs;
+      }
+
+      function syncAntiSpamInputLock() {
+        const msgInput = document.getElementById("msgInput");
+        const submitBtn = document.querySelector('#chatForm button[type="submit"]');
+        const quickChips = document.querySelectorAll(".quick-reply-chip");
         const nowMs = Date.now();
-        while (recentMsgTimestamps.length > 0 && nowMs - recentMsgTimestamps[0] > 10000) {
+        const lockedByGame = Boolean(currentPairRoomId && (hasPendingOrActiveQuiz() || hasPendingOrActiveXo()));
+        const lockedBySpam = !isOwner() && isSpamLockedNow(nowMs);
+        const remSec = Math.max(1, Math.ceil((spamLockUntilMs - nowMs) / 1000));
+
+        if (msgInput) {
+          msgInput.disabled = (isBanned && !isOwner()) || lockedByGame || lockedBySpam;
+          if (lockedBySpam) {
+            msgInput.placeholder = `⛔ تم إيقاف الإرسال بسبب التكرار والسبام • متبقي ${remSec} ثانية...`;
+          } else if (lockedByGame) {
+            msgInput.placeholder = "الرد إجباري على اللعبة/التحدي أولاً (قبول أو رفض)...";
+          } else {
+            msgInput.placeholder = "اكتب رسالتك هنا...";
+          }
+        }
+        if (submitBtn) {
+          submitBtn.disabled = (isBanned && !isOwner()) || lockedByGame || lockedBySpam;
+        }
+        quickChips.forEach((chip) => {
+          chip.disabled = lockedBySpam;
+        });
+      }
+
+      function enforceSpamStop(reasonMsg, lockSeconds = 12) {
+        if (isOwner()) return;
+        const nowMs = Date.now();
+        spamStrikesInSession += 1;
+        const dynamicSec = spamStrikesInSession >= 3 ? 25 : (spamStrikesInSession === 2 ? 18 : lockSeconds);
+        spamLockUntilMs = Math.max(spamLockUntilMs, nowMs + dynamicSec * 1000);
+        syncAntiSpamInputLock();
+
+        // إيقاف أي رسالة نظام متطابقة لتفادي تجاهل التنبيه
+        lastSystemMessageText = "";
+        appendSystemMessage(`⛔ تم إيقاف الإرسال غصباً لمدة ${dynamicSec} ثوانٍ: ${reasonMsg}`);
+
+        if (spamCountdownTimer) {
+          clearInterval(spamCountdownTimer);
+          spamCountdownTimer = null;
+        }
+        spamCountdownTimer = setInterval(() => {
+          const left = spamLockUntilMs - Date.now();
+          if (left <= 0) {
+            spamLockUntilMs = 0;
+            clearInterval(spamCountdownTimer);
+            spamCountdownTimer = null;
+            syncAntiSpamInputLock();
+            lastSystemMessageText = "";
+            appendSystemMessage("✅ انتهت فترة إيقاف السبام — التزم بعدم التكرار السريع حتى لا يُوقف الإرسال مجدداً.");
+          } else {
+            syncAntiSpamInputLock();
+          }
+        }, 500);
+      }
+
+      function evaluateSpamProtection(cleanText) {
+        if (isOwner()) return { blocked: false };
+        const nowMs = Date.now();
+        if (isSpamLockedNow(nowMs)) {
+          const remSec = Math.max(1, Math.ceil((spamLockUntilMs - nowMs) / 1000));
+          return {
+            blocked: true,
+            reason: `الإرسال متوقف حالياً بسبب التكرار • متبقي ${remSec} ثانية`
+          };
+        }
+
+        // 1) فحص السرعة العالية (أكثر من 4 رسائل خلال 5 ثوانٍ)
+        while (recentMsgTimestamps.length > 0 && nowMs - recentMsgTimestamps[0] > 5000) {
           recentMsgTimestamps.shift();
         }
-        if (recentMsgTimestamps.length >= 8) {
+        if (recentMsgTimestamps.length >= 4) {
+          return {
+            blocked: true,
+            reason: "إرسال متلاحق وسريع جداً (سبام)"
+          };
+        }
+
+        // 2) فحص تكرار نفس الرسالة خلال آخر 25 ثانية (منع التكرار حتى لو ببطء)
+        const normMsg = normalizeSpamText(cleanText);
+        while (recentSentTexts.length > 0 && nowMs - recentSentTexts[0].ts > 25000) {
+          recentSentTexts.shift();
+        }
+        const duplicateHits = recentSentTexts.filter((item) => item.norm === normMsg).length;
+        if (normMsg && duplicateHits >= 2) {
+          return {
+            blocked: true,
+            reason: `تكرار نفس الرسالة («${cleanText.slice(0, 35)}») بشكل متواصل`
+          };
+        }
+
+        // 3) فحص التكرار داخل نفس النص أو الأحرف/الرموز المتكررة بشكل مزعج
+        if (/(.)\1{8,}/.test(cleanText)) {
+          return {
+            blocked: true,
+            reason: "تكرار أحرف أو رموز بشكل مبالغ فيه"
+          };
+        }
+
+        recentMsgTimestamps.push(nowMs);
+        recentSentTexts.push({ norm: normMsg, ts: nowMs });
+        return { blocked: false };
+      }
+
+      function isRateLimitedMsg() {
+        const nowMs = Date.now();
+        while (recentMsgTimestamps.length > 0 && nowMs - recentMsgTimestamps[0] > 6000) {
+          recentMsgTimestamps.shift();
+        }
+        if (recentMsgTimestamps.length >= 4) {
           return true;
         }
         recentMsgTimestamps.push(nowMs);
@@ -2659,9 +2750,12 @@
           syncMandatoryGameLock();
           return;
         }
-        if (!isOwner() && isRateLimitedMsg()) {
-          appendSystemMessage("تم إرسال رسائل كثيرة خلال ثوانٍ قليلة • تمهل قليلاً للمحافظة على استقرار الغرفة.");
-          return;
+        if (!isOwner()) {
+          const spamCheck = evaluateSpamProtection(cleanText);
+          if (spamCheck.blocked) {
+            enforceSpamStop(spamCheck.reason, 12);
+            return;
+          }
         }
         const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
         activeRoomRef.push({
@@ -2697,6 +2791,14 @@
           clearTimeout(partnerTypingTimeout);
           partnerTypingTimeout = null;
         }
+        if (spamCountdownTimer) {
+          clearInterval(spamCountdownTimer);
+          spamCountdownTimer = null;
+        }
+        spamLockUntilMs = 0;
+        recentMsgTimestamps.length = 0;
+        recentSentTexts.length = 0;
+        syncAntiSpamInputLock();
         const typingEl = document.getElementById("partnerTypingIndicator");
         if (typingEl) typingEl.classList.remove("show");
         const bannerEl = document.getElementById("chatPartnerBanner");
@@ -2756,13 +2858,6 @@
         state.xoRejectedNotice = "";
         state.xoBoard = Array(9).fill("");
         state.xoOver = false;
-        state.quizRematchRequester = null;
-        state.quizRematchPendingForMe = false;
-        state.quizRematchWaitingOther = false;
-        state.xoRematchRequester = null;
-        state.xoRematchPendingForMe = false;
-        state.xoRematchWaitingOther = false;
-        syncRematchBoxes();
 
         updateScoreText();
         syncQuizVisibility();
@@ -2824,6 +2919,10 @@
           if (!meta || !currentPairRoomId) return;
           if (meta.active === false && meta.endedBy && meta.endedBy !== MY_CLIENT_ID) {
             const leftRoomId = currentPairRoomId;
+            const prevPartner = latestPartnerId;
+            if (prevPartner) {
+              recentMatchedIds.add(prevPartner);
+            }
             detachPairListeners();
             resetLocalChallengeStates();
             latestPartnerId = null;
@@ -2832,10 +2931,27 @@
               db.ref("rooms/" + leftRoomId).remove().catch(() => {});
             }
             const locBadge = document.getElementById("partnerLocText");
-            state.partnerLocText = "انتهت الدردشة • انتقل الطرف الآخر إلى شخص آخر";
+            state.partnerLocText = "غادر الطرف اللي امامك يبحث عن قريب اخر";
             if (locBadge) locBadge.textContent = state.partnerLocText;
-            appendSystemMessage("انتهت الجلسة السابقة لانتقال الطرف الآخر • اضغط «التالي» للبحث عن طرف جديد.");
-            pushMyPresenceData({ searching: false, partnerId: null, roomId: null });
+            appendSystemMessage("⚠️ غادر الطرف اللي امامك يبحث عن قريب اخر");
+            (function showPartnerLeftBanner() {
+              const box = document.getElementById("chatBox");
+              if (!box) return;
+              const prev = box.querySelector(".partner-left-alert");
+              if (prev) prev.remove();
+              const alertDiv = document.createElement("div");
+              alertDiv.className = "sys-msg partner-left-alert";
+              alertDiv.style.cssText = "background: rgba(201, 59, 59, 0.14); border: 1.5px solid rgba(201, 59, 59, 0.5); color: #8f1d1d; font-size: 13.5px; font-weight: 900; padding: 8px 16px;";
+              alertDiv.textContent = "⚠️ غادر الطرف اللي امامك يبحث عن قريب اخر";
+              box.appendChild(alertDiv);
+              box.scrollTop = box.scrollHeight;
+            })();
+            pushMyPresenceData({ searching: true, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+            setTimeout(() => {
+              if (inChatSession && !currentPairRoomId) {
+                attemptPairMatching(presenceMapCache);
+              }
+            }, 120);
           }
         });
 
@@ -2948,22 +3064,6 @@
             state.quizRejectedNotice = "";
           }
 
-          if (status === "ended_to_chat") {
-            returnToChatFromQuiz("تم إنهاء جولة تحدي المعلومات والعودة للشات.");
-            return;
-          }
-
-          const rematchReq = data.rematchRequester || null;
-          state.quizRematchRequester = rematchReq;
-          if (status === "rematch_requested" && rematchReq) {
-            state.quizRematchPendingForMe = rematchReq !== MY_CLIENT_ID;
-            state.quizRematchWaitingOther = rematchReq === MY_CLIENT_ID;
-            document.getElementById("quizDrawer")?.classList.add("open");
-          } else {
-            state.quizRematchPendingForMe = false;
-            state.quizRematchWaitingOther = false;
-          }
-
           const scores = data.scores || {};
           state.myScore = Number(scores[MY_CLIENT_ID] || 0);
           const otherScoreKey = Object.keys(scores).find((k) => k !== MY_CLIENT_ID);
@@ -2971,7 +3071,6 @@
           updateScoreText();
           renderQuizOutcomeBanner();
           syncQuizVisibility();
-          syncRematchBoxes();
           syncGameFocusMode();
         });
 
@@ -3004,11 +3103,6 @@
             state.xoBoard = remoteBoard.map((v) => (v === "X" || v === "O" ? v : ""));
             const res = checkXoWinner(state.xoBoard);
             state.xoOver = Boolean(res);
-            if (res && res !== "draw") {
-              const winnerLabel = res === "X" ? "المتحدي (X)" : "الخصم (O)";
-              returnToChatFromXo(`🏆 انتهت الجولة بفوز ${winnerLabel} وتمت العودة للشات تلقائياً.`);
-              return;
-            }
             renderXoOutcomeBanner(res);
             const mySym = getXoMySymbol();
             const statusEl = document.getElementById("xoStatusText");
@@ -3054,9 +3148,6 @@
             }
             document.getElementById("xoDrawer")?.classList.remove("open");
             document.getElementById("toggleXoBtn")?.classList.remove("active");
-          } else if (status === "ended_to_chat") {
-            returnToChatFromXo("تم إنهاء جولة إكس أو والعودة للشات.");
-            return;
           } else {
             state.xoAccepted = false;
             state.xoInviteSentByMe = false;
@@ -3068,19 +3159,7 @@
             renderXoBoard();
           }
 
-          const xoRemReq = data.rematchRequester || null;
-          state.xoRematchRequester = xoRemReq;
-          if (status === "rematch_requested" && xoRemReq) {
-            state.xoRematchPendingForMe = xoRemReq !== MY_CLIENT_ID;
-            state.xoRematchWaitingOther = xoRemReq === MY_CLIENT_ID;
-            document.getElementById("xoDrawer")?.classList.add("open");
-          } else {
-            state.xoRematchPendingForMe = false;
-            state.xoRematchWaitingOther = false;
-          }
-
           syncXoUI();
-          syncRematchBoxes();
           syncGameFocusMode();
         });
       }
@@ -3099,21 +3178,34 @@
 
         presenceMapCache = activeEntries;
         const keys = Object.keys(activeEntries);
+        const otherActiveCount = keys.filter((id) => id !== MY_CLIENT_ID).length;
         const onlineEl = document.getElementById("onlineCount");
-        if (onlineEl) onlineEl.textContent = String(keys.length);
+        if (onlineEl) {
+          onlineEl.textContent = otherActiveCount > 0
+            ? `متصل الآن (${otherActiveCount})`
+            : "بانتظار المتصلين";
+        }
 
         if (currentPairRoomId && latestPartnerId && !activeEntries[latestPartnerId]) {
           const staleRoomId = currentPairRoomId;
+          const prevPartner = latestPartnerId;
+          if (prevPartner) {
+            recentMatchedIds.add(prevPartner);
+          }
           detachPairListeners();
           resetLocalChallengeStates();
           latestPartnerId = null;
           db.ref("rooms/" + staleRoomId).remove().catch(() => {});
-          const locBadge = document.getElementById("partnerLocText");
-          state.partnerLocText = "انتهت الدردشة • انتقل الطرف الآخر إلى شخص آخر";
-          if (locBadge) locBadge.textContent = state.partnerLocText;
-          appendSystemMessage("تم إنهاء الجلسة السابقة وتنظيف الغرفة • اضغط «التالي» للبحث عن طرف جديد.");
-          pushMyPresenceData({ searching: false, partnerId: null, roomId: null });
-          return;
+          if (inChatSession && (!isBanned || isOwner())) {
+            const locBadge = document.getElementById("partnerLocText");
+            state.partnerLocText = "غادر الطرف اللي امامك يبحث عن قريب اخر";
+            if (locBadge) locBadge.textContent = state.partnerLocText;
+            appendSystemMessage("غادر الطرف اللي امامك يبحث عن قريب اخر");
+            pushMyPresenceData({ searching: true, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
+          } else {
+            pushMyPresenceData({ searching: false, partnerId: null, roomId: null });
+            return;
+          }
         }
 
         if (!inChatSession || (isBanned && !isOwner())) return;
@@ -3134,20 +3226,7 @@
           }
         }
 
-        if (currentPairRoomId && latestPartnerId && !activeEntries[latestPartnerId]) {
-          const leftRoomId = currentPairRoomId;
-          clearChatMessagesOnly();
-          detachPairListeners();
-          resetLocalChallengeStates();
-          latestPartnerId = null;
-          db.ref("rooms/" + leftRoomId).remove().catch(() => {});
-          const pLoc = document.getElementById("partnerLocText");
-          state.partnerLocText = "تم طرد/خروج الطرف الآخر • جاري مطابقتك مع شخص آخر...";
-          if (pLoc) pLoc.textContent = state.partnerLocText;
-          appendSystemMessage("خرج الطرف الآخر وتم طرده وإنهاء الغرفة • جاري البحث عن طرف جديد.");
-          pushMyPresenceData({ searching: true, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-          return;
-        }
+
 
         // Dynamic capacity check based on active users: each pair forms a room for 2 users,
         // and any odd user stays in searching queue until another user joins or frees up.
@@ -3928,567 +4007,7 @@
         if (!isPrivacyAccepted()) {
           if (e && typeof e.preventDefault === "function") e.preventDefault();
           if (e && typeof e.stopPropagation === "function") e.stopPropagation();
-    
-      // =========================================================================
-      // [LOCAL BOT SIMULATOR ADDON - ADDED WITHOUT ALTERING EXISTING CODE ABOVE]
-      // =========================================================================
-      (function () {
-        const LOCAL_BOTS = [
-          {
-            id: "bot_qareeb_1",
-            district: "حي النرجس",
-            countryCode: "SA",
-            isOutsideSaudi: false,
-            lat: 24.8725,
-            lon: 46.6392,
-            greeting: "هلا والله! حياك الله في الغرفة، وش أخبارك اليوم؟",
-            replies: [
-              "يا هلا بك، أنا تمام الحمد لله. كيف الجو والوضع عندك؟",
-              "حلو الكلام، تحب نلعب إكس أو أو ندخل تحدي المعلومات؟",
-              "أنا جاهز متى ما حبيت نبدأ اللعب أو نكمل سوالف ☕",
-              "يعطيك العافية، جرب أرسل لي دعوة إكس أو أو تحدي المعلومات وشوف كيف يشتغل!"
-            ],
-            xoSkill: 0.72,
-            quizAccuracy: 0.78
-          },
-          {
-            id: "bot_qareeb_2",
-            district: "حي الروضة",
-            countryCode: "SA",
-            isOutsideSaudi: false,
-            lat: 24.7376,
-            lon: 46.7628,
-            greeting: "سلام عليكم 👋 نورت الغرفة، جاهز للتحدي والسوالف؟",
-            replies: [
-              "وعليكم السلام ورحمة الله، أرحب فيك بقوة!",
-              "تحدي المعلومات ولا إكس أو؟ اختر اللي يعجبك وأنا معك.",
-              "سؤال جميل، منورين الرياض وأهلها ✨",
-              "خلك مستعد، تراني قوي في إكس أو وتحدي المعلومات 😎"
-            ],
-            xoSkill: 0.85,
-            quizAccuracy: 0.85
-          },
-          {
-            id: "bot_qareeb_3",
-            district: "جدة",
-            countryCode: "SA",
-            isOutsideSaudi: false,
-            lat: 21.4858,
-            lon: 39.1925,
-            greeting: "أهلاً وسهلاً! معك من جدة، حياك الله ونتشرف فيك.",
-            replies: [
-              "الله يحييك، جلسة رايقة وسوالف خفيفة.",
-              "جرب تضغط على إكس أو أو تحدي المعلومات من الأزرار فوق.",
-              "لو حبيت نعيد الجولة بعد ما تخلص، نقدر نطلب جولة جديدة مع بعض."
-            ],
-            xoSkill: 0.65,
-            quizAccuracy: 0.72
-          }
-        ];
-
-        const botMapById = {};
-        LOCAL_BOTS.forEach((b) => { botMapById[b.id] = b; });
-
-        let activeBotId = null;
-        let activeBotRoomId = null;
-        let botReplyIndex = 0;
-        let botTimers = [];
-        let botQuizState = null;
-        let botXoState = null;
-
-        function clearBotTimers() {
-          botTimers.forEach((t) => clearTimeout(t));
-          botTimers = [];
-          const typingEl = document.getElementById("partnerTypingIndicator");
-          if (typingEl) typingEl.classList.remove("show");
-        }
-
-        function scheduleBotTimer(fn, delayMs) {
-          const id = setTimeout(fn, delayMs);
-          botTimers.push(id);
-          return id;
-        }
-
-        function isBotPartner(partnerId) {
-          return Boolean(partnerId && botMapById[partnerId]);
-        }
-
-        function getBotRoomId(botId) {
-          return "bot_room_" + MY_CLIENT_ID + "_" + botId;
-        }
-
-        function setBotTyping(show) {
-          const typingEl = document.getElementById("partnerTypingIndicator");
-          if (typingEl) {
-            typingEl.classList.toggle("show", Boolean(show));
-          }
-        }
-
-        function appendBotChatMsg(text) {
-          const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-          appendChatMessage("الطرف الآخر", text, now);
-        }
-
-        function pickNextBotForUser() {
-          const candidates = LOCAL_BOTS.filter((b) => {
-            if (state.sessionBlockedPartners && state.sessionBlockedPartners.has(b.id)) return false;
-            return true;
-          });
-          const pool = candidates.length > 0 ? candidates : LOCAL_BOTS;
-          const nonRecent = pool.filter((b) => b.id !== activeBotId && (!recentMatchedIds || !recentMatchedIds.has(b.id)));
-          const finalPool = nonRecent.length > 0 ? nonRecent : pool;
-          return finalPool[Math.floor(Math.random() * finalPool.length)];
-        }
-
-        function connectToLocalBot(botObj, reasonText) {
-          if (!botObj) return;
-          clearBotTimers();
-          detachPairListeners();
-          resetLocalChallengeStates();
-          clearChatMessagesOnly();
-
-          activeBotId = botObj.id;
-          activeBotRoomId = getBotRoomId(botObj.id);
-          currentPairRoomId = activeBotRoomId;
-          latestPartnerId = botObj.id;
-          botReplyIndex = 0;
-          sessionStartTime = Date.now();
-          if (recentMatchedIds) recentMatchedIds.add(botObj.id);
-
-          presenceMapCache[botObj.id] = {
-            online: true,
-            district: botObj.district,
-            countryCode: botObj.countryCode,
-            isOutsideSaudi: botObj.isOutsideSaudi,
-            lat: botObj.lat,
-            lon: botObj.lon
-          };
-
-          const distLabel = formatPartnerDistanceAndDistrict(presenceMapCache[botObj.id]);
-          state.partnerLocText = distLabel;
-          const pLoc = document.getElementById("partnerLocText");
-          if (pLoc) pLoc.textContent = distLabel;
-
-          const bannerEl = document.getElementById("chatPartnerBanner");
-          const bannerTextEl = document.getElementById("chatPartnerBannerText");
-          if (bannerEl && bannerTextEl) {
-            bannerTextEl.textContent = distLabel;
-            bannerEl.style.display = "flex";
-          }
-
-          if (reasonText) {
-            appendSystemMessage(reasonText);
-          }
-          appendSystemMessage("🤖 تم وصلك ببوت تجريبي داخل الموقع لتجربة الشات والألعاب بدون تغيير أي إعدادات في الموقع.");
-
-          setBotTyping(true);
-          scheduleBotTimer(() => {
-            setBotTyping(false);
-            if (latestPartnerId === botObj.id && inChatSession) {
-              appendBotChatMsg(botObj.greeting);
-            }
-          }, 700);
-        }
-
-        function handleBotChatReply(userText) {
-          if (!isBotPartner(latestPartnerId)) return false;
-          const bot = botMapById[latestPartnerId];
-          const clean = String(userText || "").trim();
-          if (!clean) return true;
-
-          const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-          appendChatMessage("أنت", clean, now);
-
-          setBotTyping(true);
-          scheduleBotTimer(() => {
-            setBotTyping(false);
-            if (latestPartnerId !== bot.id || !inChatSession) return;
-            const reply = bot.replies[botReplyIndex % bot.replies.length];
-            botReplyIndex += 1;
-            appendBotChatMsg(reply);
-          }, 850);
-          return true;
-        }
-
-        function startBotQuizSession(inviterId) {
-          const firstQ = pickNonRepeatingQuestion();
-          state.challengeAccepted = true;
-          state.quizInviteSentByMe = false;
-          state.quizIncomingPending = false;
-          state.quizInviterId = inviterId;
-          state.quizRejectedNotice = "";
-          state.myScore = 0;
-          state.otherScore = 0;
-          state.askedCount = 1;
-          state.currentQuiz = firstQ;
-          state.quizQuestionRound = 1;
-
-          botQuizState = {
-            active: true,
-            botScore: 0,
-            questionId: firstQ.id,
-            round: 1
-          };
-
-          document.getElementById("quizDrawer")?.classList.add("open");
-          document.getElementById("toggleQuizBtn")?.classList.add("active");
-          updateScoreText();
-          renderQuizOutcomeBanner();
-          syncQuizVisibility();
-          renderQuizQuestion(false);
-          syncGameFocusMode();
-          scheduleBotQuizTurn(firstQ, 1);
-        }
-
-        function scheduleBotQuizTurn(questionObj, roundNum) {
-          if (!botQuizState || !botQuizState.active || !isBotPartner(latestPartnerId)) return;
-          const bot = botMapById[latestPartnerId];
-          const delay = 2200 + Math.floor(Math.random() * 1800);
-          scheduleBotTimer(() => {
-            if (!botQuizState || !botQuizState.active || botQuizState.round !== roundNum) return;
-            if (!state.challengeAccepted || state.myScore >= 10 || state.otherScore >= 10) return;
-            const gotItRight = Math.random() < (bot.quizAccuracy || 0.75);
-            if (!gotItRight) return;
-
-            botQuizState.botScore += 1;
-            state.otherScore = botQuizState.botScore;
-            updateScoreText();
-
-            const noteEl = document.getElementById("quizStatusNote");
-            if (noteEl) {
-              noteEl.textContent = `🤖 الخصم أجاب بشكل صحيح أولاً! (+1 نقطة للخصم)`;
-            }
-
-            if (state.otherScore >= 10) {
-              botQuizState.active = false;
-              renderQuizOutcomeBanner();
-              return;
-            }
-
-            const nextQ = pickNonRepeatingQuestion();
-            const nextRound = roundNum + 1;
-            botQuizState.questionId = nextQ.id;
-            botQuizState.round = nextRound;
-            state.currentQuiz = nextQ;
-            state.quizQuestionRound = nextRound;
-            renderQuizQuestion(false);
-            scheduleBotQuizTurn(nextQ, nextRound);
-          }, delay);
-        }
-
-        function startBotXoSession(inviterId) {
-          state.xoAccepted = true;
-          state.xoInviteSentByMe = false;
-          state.xoIncomingPending = false;
-          state.xoInviterId = inviterId;
-          state.xoRejectedNotice = "";
-          state.xoBoard = Array(9).fill("");
-          state.xoOver = false;
-
-          botXoState = {
-            active: true,
-            inviterId
-          };
-
-          document.getElementById("xoDrawer")?.classList.add("open");
-          document.getElementById("toggleXoBtn")?.classList.add("active");
-          renderXoOutcomeBanner(null);
-          syncXoUI();
-          renderXoBoard();
-          syncGameFocusMode();
-
-          const statusEl = document.getElementById("xoStatusText");
-          if (statusEl) {
-            statusEl.textContent = inviterId === MY_CLIENT_ID
-              ? "دورك الآن (المتحدي X)"
-              : "بانتظار دور المتحدي (X)";
-          }
-
-          if (inviterId !== MY_CLIENT_ID) {
-            scheduleBotXoMove("X");
-          }
-        }
-
-        function pickBotXoCell(board, botSym, humanSym) {
-          const winLines = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6]
-          ];
-          const empty = [];
-          for (let i = 0; i < 9; i++) {
-            if (board[i] === "") empty.push(i);
-          }
-          if (empty.length === 0) return -1;
-
-          for (const [a, b, c] of winLines) {
-            const line = [board[a], board[b], board[c]];
-            if (line.filter((x) => x === botSym).length === 2 && line.includes("")) {
-              if (board[a] === "") return a;
-              if (board[b] === "") return b;
-              if (board[c] === "") return c;
-            }
-          }
-          for (const [a, b, c] of winLines) {
-            const line = [board[a], board[b], board[c]];
-            if (line.filter((x) => x === humanSym).length === 2 && line.includes("")) {
-              if (board[a] === "") return a;
-              if (board[b] === "") return b;
-              if (board[c] === "") return c;
-            }
-          }
-          if (board[4] === "") return 4;
-          return empty[Math.floor(Math.random() * empty.length)];
-        }
-
-        function scheduleBotXoMove(botSym) {
-          if (!botXoState || !botXoState.active || !isBotPartner(latestPartnerId)) return;
-          scheduleBotTimer(() => {
-            if (!botXoState || !botXoState.active || !state.xoAccepted || state.xoOver) return;
-            const humanSym = botSym === "X" ? "O" : "X";
-            const cellIdx = pickBotXoCell(state.xoBoard, botSym, humanSym);
-            if (cellIdx < 0) return;
-
-            state.xoBoard[cellIdx] = botSym;
-            renderXoBoard();
-
-            const res = checkXoWinner(state.xoBoard);
-            if (res) {
-              state.xoOver = true;
-              botXoState.active = false;
-              if (res !== "draw") {
-                const winnerLabel = res === "X" ? "المتحدي (X)" : "الخصم (O)";
-                returnToChatFromXo(`🏆 انتهت الجولة بفوز ${winnerLabel} وتمت العودة للشات تلقائياً.`);
-                return;
-              }
-              renderXoOutcomeBanner(res);
-              const statusEl = document.getElementById("xoStatusText");
-              if (statusEl) statusEl.textContent = "تعادل بين المتحدي (X) والخصم (O)!";
-              return;
-            }
-
-            const statusEl = document.getElementById("xoStatusText");
-            if (statusEl) {
-              statusEl.textContent = `دورك الآن (${humanSym})`;
-            }
-          }, 650);
-        }
-
-        // Intercept form submission when chatting with a local bot
-        const chatFormEl = document.getElementById("chatForm");
-        if (chatFormEl) {
-          chatFormEl.addEventListener("submit", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            const input = document.getElementById("msgInput");
-            if (!input) return;
-            const val = input.value.trim();
-            if (!val) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            if (!isOwner() && hasBadWord(val)) {
-              appendSystemMessage("تنبيه: لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية.");
-              input.value = "";
-              return;
-            }
-            input.value = "";
-            handleBotChatReply(val);
-            triggerChatZoomFocus(null, true);
-            returnViewToChatBottomAfterSend();
-          }, true);
-        }
-
-        // Intercept quick replies when chatting with a local bot
-        document.querySelectorAll(".quick-reply-chip").forEach((chip) => {
-          chip.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            const phrase = chip.getAttribute("data-quick") || "";
-            if (!phrase) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            handleBotChatReply(phrase);
-          }, true);
-        });
-
-        // Intercept quiz invite & answers & rematch with local bot
-        const acceptQuizBtn = document.getElementById("acceptChallengeBtn");
-        if (acceptQuizBtn) {
-          acceptQuizBtn.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            appendSystemMessage("🤖 البوت قبل دعوة تحدي المعلومات فوراً! بدأت الجولة.");
-            startBotQuizSession(MY_CLIENT_ID);
-          }, true);
-        }
-
-        document.querySelectorAll("#quizOptionsGrid .opt-btn").forEach((btn) => {
-          btn.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId) || !botQuizState || !botQuizState.active) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            const idx = Number(btn.getAttribute("data-idx"));
-            const item = state.currentQuiz || pickNonRepeatingQuestion();
-            const grid = document.getElementById("quizOptionsGrid");
-            const noteEl = document.getElementById("quizStatusNote");
-            const buttons = grid ? Array.from(grid.querySelectorAll(".opt-btn")) : [];
-            const roles = getQuizRoleLabels();
-
-            if (idx === item.ans) {
-              buttons.forEach((b) => { b.disabled = true; });
-              state.myScore += 1;
-              if (buttons[idx]) buttons[idx].classList.add("correct");
-              if (noteEl) noteEl.textContent = `⚡ إجابة صحيحة من (${roles.myLabel})! +1 نقطة`;
-              updateScoreText();
-
-              if (state.myScore >= 10) {
-                botQuizState.active = false;
-                if (noteEl) noteEl.textContent = `🏆 فزت بالتحدي بوصولك إلى 10 نقاط أولاً!`;
-                renderQuizOutcomeBanner();
-                return;
-              }
-
-              const nextQ = pickNonRepeatingQuestion();
-              const nextRound = (botQuizState.round || 1) + 1;
-              botQuizState.questionId = nextQ.id;
-              botQuizState.round = nextRound;
-              state.currentQuiz = nextQ;
-              state.quizQuestionRound = nextRound;
-              scheduleBotTimer(() => {
-                if (!botQuizState || !botQuizState.active || !state.challengeAccepted) return;
-                renderQuizQuestion(false);
-                scheduleBotQuizTurn(nextQ, nextRound);
-              }, 450);
-            } else {
-              if (buttons[idx]) {
-                buttons[idx].disabled = true;
-                buttons[idx].classList.add("wrong");
-              }
-              if (noteEl) noteEl.textContent = "إجابة غير صحيحة • حاول اختيار الإجابة الصحيحة!";
-            }
-          }, true);
-        });
-
-        // Intercept XO invite & moves with local bot
-        const sendXoBtn = document.getElementById("sendXoInviteBtn");
-        if (sendXoBtn) {
-          sendXoBtn.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            appendSystemMessage("🤖 البوت قبل دعوة إكس أو فوراً! أنت (X) والآن دورك.");
-            startBotXoSession(MY_CLIENT_ID);
-          }, true);
-        }
-
-        const xoBoardEl = document.getElementById("xoBoard");
-        if (xoBoardEl) {
-          xoBoardEl.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId) || !botXoState || !botXoState.active) return;
-            const cell = e.target.closest(".xo-cell");
-            if (!cell) return;
-            const cells = Array.from(xoBoardEl.querySelectorAll(".xo-cell"));
-            const idx = cells.indexOf(cell);
-            if (idx < 0 || !state.xoAccepted || state.xoOver || state.xoBoard[idx] !== "") return;
-
-            e.preventDefault();
-            e.stopImmediatePropagation();
-
-            const xCount = state.xoBoard.filter((c) => c === "X").length;
-            const oCount = state.xoBoard.filter((c) => c === "O").length;
-            const turn = xCount <= oCount ? "X" : "O";
-            const mySym = getXoMySymbol();
-            const statusEl = document.getElementById("xoStatusText");
-
-            if (turn !== mySym) {
-              if (statusEl) statusEl.textContent = "ليس دورك الآن، انتظر دور البوت...";
-              return;
-            }
-
-            state.xoBoard[idx] = mySym;
-            renderXoBoard();
-
-            const res = checkXoWinner(state.xoBoard);
-            if (res) {
-              state.xoOver = true;
-              botXoState.active = false;
-              if (res !== "draw") {
-                const winnerLabel = res === "X" ? "المتحدي (X)" : "الخصم (O)";
-                returnToChatFromXo(`🏆 انتهت الجولة بفوز ${winnerLabel} وتمت العودة للشات تلقائياً.`);
-                return;
-              }
-              renderXoOutcomeBanner(res);
-              if (statusEl) statusEl.textContent = "تعادل بين المتحدي (X) والخصم (O)!";
-              return;
-            }
-
-            const botSym = mySym === "X" ? "O" : "X";
-            if (statusEl) statusEl.textContent = `🤖 البوت (${botSym}) يفكر ويلعب...`;
-            scheduleBotXoMove(botSym);
-          }, true);
-        }
-
-        // Intercept rematch & reset buttons when playing with a bot
-        ["resetQuizBtn", "quizPlayAgainBtn"].forEach((id) => {
-          document.getElementById(id)?.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-            startBotQuizSession(MY_CLIENT_ID);
-          }, true);
-        });
-
-        ["resetXoBtn", "xoPlayAgainBtn"].forEach((id) => {
-          document.getElementById(id)?.addEventListener("click", (e) => {
-            if (!isBotPartner(latestPartnerId)) return;
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-            startBotXoSession(MY_CLIENT_ID);
-          }, true);
-        });
-
-        // Auto-connect to a bot when starting chat or clicking Next if no real peer is paired
-        const startChatBtnEl = document.getElementById("startChatBtn");
-        if (startChatBtnEl) {
-          startChatBtnEl.addEventListener("click", () => {
-            scheduleBotTimer(() => {
-              if (inChatSession && !currentPairRoomId && !latestPartnerId) {
-                connectToLocalBot(pickNextBotForUser(), "تمت مطابقتك مع بوت محلي للتجربة الفورية");
-              }
-            }, 900);
-          });
-        }
-
-        const nextPartnerBtnEl = document.getElementById("nextPartnerBtn");
-        if (nextPartnerBtnEl) {
-          nextPartnerBtnEl.addEventListener("click", () => {
-            if (isBotPartner(latestPartnerId)) {
-              connectToLocalBot(pickNextBotForUser(), "تم الانتقال إلى بوت آخر لتجربة اللعب");
-            } else {
-              scheduleBotTimer(() => {
-                if (inChatSession && !currentPairRoomId && !latestPartnerId) {
-                  connectToLocalBot(pickNextBotForUser(), "تمت مطابقتك مع بوت محلي للتجربة الفورية");
-                }
-              }, 900);
-            }
-          });
-        }
-
-        const endBtnEl = document.getElementById("endBtn");
-        if (endBtnEl) {
-          endBtnEl.addEventListener("click", () => {
-            clearBotTimers();
-            activeBotId = null;
-            activeBotRoomId = null;
-            botQuizState = null;
-            botXoState = null;
-          }, true);
-        }
-      })();
-
-
-      syncStartBtnByPrivacy();
+          syncStartBtnByPrivacy();
           return;
         }
         if (isBanned && !isOwner()) {
@@ -4773,41 +4292,7 @@
         }
       }
 
-      function syncRematchBoxes() {
-        const qBox = document.getElementById("quizRematchBox");
-        const qText = document.getElementById("quizRematchStatusText");
-        const qApprove = document.getElementById("approveQuizRematchBtn");
-        if (qBox) {
-          const showQ = Boolean(state.quizRematchPendingForMe || state.quizRematchWaitingOther);
-          qBox.classList.toggle("show", showQ);
-          if (qText) {
-            qText.textContent = state.quizRematchPendingForMe
-              ? "الطرف الآخر يطلب بدء جولة جديدة من تحدي المعلومات — هل توافق؟"
-              : "تم إرسال طلب جولة جديدة — بانتظار موافقة الطرف الآخر...";
-          }
-          if (qApprove) {
-            qApprove.style.display = state.quizRematchPendingForMe ? "inline-flex" : "none";
-          }
-        }
-
-        const xBox = document.getElementById("xoRematchBox");
-        const xText = document.getElementById("xoRematchStatusText");
-        const xApprove = document.getElementById("approveXoRematchBtn");
-        if (xBox) {
-          const showX = Boolean(state.xoRematchPendingForMe || state.xoRematchWaitingOther);
-          xBox.classList.toggle("show", showX);
-          if (xText) {
-            xText.textContent = state.xoRematchPendingForMe
-              ? "الطرف الآخر يطلب بدء جولة جديدة من إكس أو — هل توافق؟"
-              : "تم إرسال طلب جولة جديدة — بانتظار موافقة الطرف الآخر...";
-          }
-          if (xApprove) {
-            xApprove.style.display = state.xoRematchPendingForMe ? "inline-flex" : "none";
-          }
-        }
-      }
-
-      function returnToChatFromQuiz(customMsg = "تم إنهاء تحدي المعلومات والعودة للشات.") {
+      function returnToChatFromQuiz() {
         state.myScore = 0;
         state.otherScore = 0;
         state.askedCount = 0;
@@ -4818,9 +4303,6 @@
         state.quizRejectedNotice = "";
         state.quizQuestionRound = 0;
         state.currentQuiz = null;
-        state.quizRematchRequester = null;
-        state.quizRematchPendingForMe = false;
-        state.quizRematchWaitingOther = false;
         document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
         document.getElementById("quizDrawer")?.classList.remove("open");
         document.getElementById("toggleQuizBtn")?.classList.remove("active");
@@ -4829,18 +4311,16 @@
             status: "idle",
             inviterId: null,
             questionRound: 0,
-            rematchRequester: null,
             scores: {}
           }).catch(() => {});
         }
         updateScoreText();
         syncQuizVisibility();
-        syncRematchBoxes();
         syncGameFocusMode();
-        appendSystemMessage(customMsg);
+        appendSystemMessage("تم إغلاق تحدي المعلومات والعودة للشات.");
       }
 
-      function returnToChatFromXo(customMsg = "تم إنهاء لعبة إكس أو والعودة للشات.") {
+      function returnToChatFromXo() {
         state.xoBoard = Array(9).fill("");
         state.xoOver = false;
         state.xoAccepted = false;
@@ -4848,9 +4328,6 @@
         state.xoIncomingPending = false;
         state.xoInviterId = null;
         state.xoRejectedNotice = "";
-        state.xoRematchRequester = null;
-        state.xoRematchPendingForMe = false;
-        state.xoRematchWaitingOther = false;
         document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
         document.getElementById("xoDrawer")?.classList.remove("open");
         document.getElementById("toggleXoBtn")?.classList.remove("active");
@@ -4858,107 +4335,37 @@
           activeXoRef.set({
             status: "idle",
             inviterId: null,
-            rematchRequester: null,
             board: Array(9).fill("")
           }).catch(() => {});
         }
         renderXoBoard();
         syncXoUI();
-        syncRematchBoxes();
         syncGameFocusMode();
-        appendSystemMessage(customMsg);
-      }
-
-      function requestMutualNewQuizRound() {
-        if (!activeQuizRef) {
-          returnToChatFromQuiz("تم بدء جولة جديدة محلية.");
-          return;
-        }
-        state.quizRematchRequester = MY_CLIENT_ID;
-        state.quizRematchWaitingOther = true;
-        state.quizRematchPendingForMe = false;
-        syncRematchBoxes();
-        activeQuizRef.update({
-          status: "rematch_requested",
-          rematchRequester: MY_CLIENT_ID
-        }).catch(() => {});
-        appendSystemMessage("طلبت بدء جولة جديدة في تحدي المعلومات • بانتظار موافقة الطرف الآخر.");
-      }
-
-      function approveMutualNewQuizRound() {
-        const nextQ = pickNonRepeatingQuestion();
-        state.myScore = 0;
-        state.otherScore = 0;
-        state.challengeAccepted = true;
-        state.quizRematchRequester = null;
-        state.quizRematchPendingForMe = false;
-        state.quizRematchWaitingOther = false;
-        state.currentQuiz = nextQ;
-        state.quizQuestionRound = (state.quizQuestionRound || 0) + 1;
-        document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-        if (activeQuizRef) {
-          activeQuizRef.update({
-            status: "accepted",
-            rematchRequester: null,
-            questionId: nextQ.id,
-            askedCount: state.askedCount,
-            questionRound: state.quizQuestionRound,
-            scores: {}
-          }).catch(() => {});
-        }
-        updateScoreText();
-        syncQuizVisibility();
-        syncRematchBoxes();
-        renderQuizQuestion(false);
-        syncGameFocusMode();
-        appendSystemMessage("تمت موافقة الطرفين وبدأت الجولة الجديدة من تحدي المعلومات!");
-      }
-
-      function requestMutualNewXoRound() {
-        if (!activeXoRef) {
-          resetXo();
-          return;
-        }
-        state.xoRematchRequester = MY_CLIENT_ID;
-        state.xoRematchWaitingOther = true;
-        state.xoRematchPendingForMe = false;
-        syncRematchBoxes();
-        activeXoRef.update({
-          status: "rematch_requested",
-          rematchRequester: MY_CLIENT_ID
-        }).catch(() => {});
-        appendSystemMessage("طلبت بدء جولة جديدة في إكس أو • بانتظار موافقة الطرف الآخر.");
-      }
-
-      function approveMutualNewXoRound() {
-        state.xoBoard = Array(9).fill("");
-        state.xoOver = false;
-        state.xoAccepted = true;
-        state.xoRematchRequester = null;
-        state.xoRematchPendingForMe = false;
-        state.xoRematchWaitingOther = false;
-        document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-        if (activeXoRef) {
-          activeXoRef.update({
-            status: "accepted",
-            rematchRequester: null,
-            board: state.xoBoard
-          }).catch(() => {});
-        }
-        const mySym = getXoMySymbol();
-        const statusEl = document.getElementById("xoStatusText");
-        if (statusEl) {
-          statusEl.textContent = mySym === "X" ? "دورك الآن (المتحدي X)" : "بانتظار دور المتحدي (X)";
-        }
-        renderXoBoard();
-        syncXoUI();
-        syncRematchBoxes();
-        syncGameFocusMode();
-        appendSystemMessage("تمت موافقة الطرفين وبدأت الجولة الجديدة من إكس أو!");
+        appendSystemMessage("تم إغلاق لعبة إكس أو والعودة للشات.");
       }
 
       function resetQuiz() {
-        requestMutualNewQuizRound();
+        state.myScore = 0;
+        state.otherScore = 0;
+        state.askedCount = 0;
+        state.challengeAccepted = false;
+        state.quizInviteSentByMe = false;
+        state.quizIncomingPending = false;
+        state.quizInviterId = null;
+        state.quizRejectedNotice = "";
+        state.quizQuestionRound = 0;
+        state.currentQuiz = null;
+        document.getElementById("quizDrawer")?.classList.remove("open");
+        if (activeQuizRef) {
+          activeQuizRef.set({
+            status: "idle",
+            questionRound: 0,
+            scores: {}
+          });
+        }
+        updateScoreText();
+        syncQuizVisibility();
+        syncGameFocusMode();
       }
 
       function syncXoUI() {
@@ -5076,14 +4483,11 @@
         const res = checkXoWinner(state.xoBoard);
         if (res) {
           state.xoOver = true;
-          if (res !== "draw") {
-            const winnerLabel = res === "X" ? "المتحدي (X)" : "الخصم (O)";
-            returnToChatFromXo(`🏆 انتهت الجولة بفوز ${winnerLabel} وتمت العودة للشات تلقائياً.`);
-            return;
-          }
           renderXoOutcomeBanner(res);
           if (statusEl) {
-            statusEl.textContent = "تعادل بين المتحدي (X) والخصم (O)!";
+            statusEl.textContent = res === "draw"
+              ? "تعادل بين المتحدي (X) والخصم (O)!"
+              : `فاز ${res === "X" ? "المتحدي (X)" : "الخصم (O)"}!`;
           }
           return;
         }
@@ -5096,7 +4500,17 @@
       }
 
       function resetXo() {
-        requestMutualNewXoRound();
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+        const mySym = getXoMySymbol();
+        const statusEl = document.getElementById("xoStatusText");
+        if (statusEl) {
+          statusEl.textContent = mySym === "X" ? "دورك الآن (المتحدي X)" : "بانتظار دور المتحدي (X)";
+        }
+        renderXoBoard();
+        if (state.xoAccepted && activeXoRef) {
+          activeXoRef.child("board").set(state.xoBoard);
+        }
       }
 
       document.getElementById("logoExitBtn")?.addEventListener("click", () => {
@@ -5173,33 +4587,47 @@
       function syncMandatoryGameLock() {
         const msgInput = document.getElementById("msgInput");
         const submitBtn = document.querySelector('#chatForm button[type="submit"]');
+        const nowMs = Date.now();
         const lockedByGame = Boolean(currentPairRoomId && (hasPendingOrActiveQuiz() || hasPendingOrActiveXo()));
+        const lockedBySpam = !isOwner() && isSpamLockedNow(nowMs);
+        const remSec = Math.max(1, Math.ceil((spamLockUntilMs - nowMs) / 1000));
         if (msgInput) {
-          msgInput.disabled = (isBanned && !isOwner()) || lockedByGame;
-          msgInput.placeholder = lockedByGame
-            ? "الرد إجباري على اللعبة/التحدي أولاً (قبول أو رفض)..."
-            : "اكتب رسالتك هنا...";
+          msgInput.disabled = (isBanned && !isOwner()) || lockedByGame || lockedBySpam;
+          if (lockedBySpam) {
+            msgInput.placeholder = `⛔ تم إيقاف الإرسال بسبب التكرار والسبام • متبقي ${remSec} ثانية...`;
+          } else if (lockedByGame) {
+            msgInput.placeholder = "الرد إجباري على اللعبة/التحدي أولاً (قبول أو رفض)...";
+          } else {
+            msgInput.placeholder = "اكتب رسالتك هنا...";
+          }
         }
         if (submitBtn) {
-          submitBtn.disabled = (isBanned && !isOwner()) || lockedByGame;
+          submitBtn.disabled = (isBanned && !isOwner()) || lockedByGame || lockedBySpam;
         }
+        document.querySelectorAll(".quick-reply-chip").forEach((chip) => {
+          chip.disabled = lockedBySpam;
+        });
       }
 
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-close");
-          if (targetId === "quizDrawer") {
-            if (activeQuizRef) {
-              activeQuizRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-            }
-            returnToChatFromQuiz("تم إنهاء تحدي المعلومات والعودة للشات.");
+          if (targetId === "quizDrawer" && (state.myScore >= 10 || state.otherScore >= 10)) {
+            returnToChatFromQuiz();
             return;
           }
-          if (targetId === "xoDrawer") {
-            if (activeXoRef) {
-              activeXoRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-            }
-            returnToChatFromXo("تم إنهاء لعبة إكس أو والعودة للشات.");
+          if (targetId === "quizDrawer" && hasPendingOrActiveQuiz()) {
+            appendSystemMessage("الرد إجباري على تحدي المعلومات (قبول أو رفض) قبل إغلاقه أو العودة للشات.");
+            syncMandatoryGameLock();
+            return;
+          }
+          if (targetId === "xoDrawer" && state.xoOver) {
+            returnToChatFromXo();
+            return;
+          }
+          if (targetId === "xoDrawer" && hasPendingOrActiveXo()) {
+            appendSystemMessage("الرد إجباري على لعبة إكس أو (قبول أو رفض) قبل إغلاقها أو العودة للشات.");
+            syncMandatoryGameLock();
             return;
           }
           if (targetId) document.getElementById(targetId)?.classList.remove("open");
@@ -5452,56 +4880,18 @@
 
       document.getElementById("skipQuizToNextBtn")?.addEventListener("click", skipChallengeAndNextPartner);
       document.getElementById("skipXoToNextBtn")?.addEventListener("click", skipChallengeAndNextPartner);
-      document.getElementById("resetQuizBtn")?.addEventListener("click", requestMutualNewQuizRound);
-      document.getElementById("endQuizRoundBtn")?.addEventListener("click", () => {
-        if (activeQuizRef) {
-          activeQuizRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromQuiz("تم إنهاء جولة تحدي المعلومات والعودة للشات.");
-      });
-      document.getElementById("approveQuizRematchBtn")?.addEventListener("click", approveMutualNewQuizRound);
-      document.getElementById("declineQuizRematchBtn")?.addEventListener("click", () => {
-        if (activeQuizRef) {
-          activeQuizRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromQuiz("تم رفض الجولة الجديدة والعودة للشات.");
-      });
-
-      document.getElementById("resetXoBtn")?.addEventListener("click", requestMutualNewXoRound);
-      document.getElementById("endXoRoundBtn")?.addEventListener("click", () => {
-        if (activeXoRef) {
-          activeXoRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromXo("تم إنهاء جولة إكس أو والعودة للشات.");
-      });
-      document.getElementById("approveXoRematchBtn")?.addEventListener("click", approveMutualNewXoRound);
-      document.getElementById("declineXoRematchBtn")?.addEventListener("click", () => {
-        if (activeXoRef) {
-          activeXoRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromXo("تم رفض الجولة الجديدة والعودة للشات.");
-      });
-
+      document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
+      document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
       document.getElementById("quizPlayAgainBtn")?.addEventListener("click", () => {
         document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-        requestMutualNewQuizRound();
+        resetQuiz();
       });
-      document.getElementById("quizReturnChatBtn")?.addEventListener("click", () => {
-        if (activeQuizRef) {
-          activeQuizRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromQuiz("تم إنهاء تحدي المعلومات والعودة للشات.");
-      });
+      document.getElementById("quizReturnChatBtn")?.addEventListener("click", returnToChatFromQuiz);
       document.getElementById("xoPlayAgainBtn")?.addEventListener("click", () => {
         document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
-        requestMutualNewXoRound();
+        resetXo();
       });
-      document.getElementById("xoReturnChatBtn")?.addEventListener("click", () => {
-        if (activeXoRef) {
-          activeXoRef.update({ status: "ended_to_chat", endedBy: MY_CLIENT_ID }).catch(() => {});
-        }
-        returnToChatFromXo("تم إنهاء لعبة إكس أو والعودة للشات.");
-      });
+      document.getElementById("xoReturnChatBtn")?.addEventListener("click", returnToChatFromXo);
 
       function returnViewToChatBottomAfterSend() {
         const chatBox = document.getElementById("chatBox");
@@ -5556,8 +4946,19 @@
           input.value = "";
           return;
         }
+        if (!isOwner() && isSpamLockedNow()) {
+          const spamCheck = evaluateSpamProtection(val);
+          if (spamCheck.blocked) {
+            enforceSpamStop(spamCheck.reason, 12);
+            return;
+          }
+        }
+        const prevBoxCount = document.getElementById("chatBox")?.children.length || 0;
         sendChatMessageToDb(val);
-        input.value = "";
+        const afterBoxCount = document.getElementById("chatBox")?.children.length || 0;
+        if (isOwner() || !isSpamLockedNow() || afterBoxCount > prevBoxCount) {
+          input.value = "";
+        }
         if (activeTypingRef) {
           activeTypingRef.child(MY_CLIENT_ID).set(false).catch(() => {});
         }
@@ -5879,7 +5280,7 @@
       syncXoUI();
       renderXoBoard();
     })();
-</script>
-<script src="./qareeb-site-integrator.js"></script>
+  </script>
+  <script src="./qareeb-site-integrator.js"></script>
 </body>
 </html>
