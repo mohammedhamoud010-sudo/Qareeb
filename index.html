@@ -468,6 +468,16 @@
       display: flex;
     }
 
+    .chat-view.game-focus-active .chat-box > :not(.chat-quick-bar):not(.tool-drawer),
+    .chat-view.game-focus-active .composer {
+      display: none !important;
+    }
+
+    .chat-view.game-focus-active .chat-box {
+      min-height: 76dvh;
+      max-height: none;
+    }
+
     .partner-bar {
       background: var(--bg-card-2);
       border: 1px solid var(--border-gold);
@@ -1320,18 +1330,83 @@
       }
 
       const RIYADH_DISTRICTS = [
+        // شمال الرياض
         { name: "حي النرجس", lat: 24.8725, lon: 46.6392 },
         { name: "حي الياسمين", lat: 24.8260, lon: 46.6520 },
         { name: "حي الملقا", lat: 24.8035, lon: 46.6050 },
+        { name: "حي العقيق", lat: 24.7730, lon: 46.6120 },
+        { name: "حي الصحافة", lat: 24.7980, lon: 46.6350 },
+        { name: "حي حطين", lat: 24.7650, lon: 46.6050 },
+        { name: "حي النخيل", lat: 24.7450, lon: 46.6250 },
+        { name: "حي الغدير", lat: 24.7680, lon: 46.6580 },
+        { name: "حي الربيع", lat: 24.7920, lon: 46.6780 },
+        { name: "حي الندى", lat: 24.8200, lon: 46.6950 },
+        { name: "حي الوادي", lat: 24.7790, lon: 46.6920 },
+        { name: "حي التعاون", lat: 24.7620, lon: 46.6850 },
+        { name: "حي الازدهار", lat: 24.7850, lon: 46.7250 },
+        { name: "حي المغرزات", lat: 24.7480, lon: 46.6980 },
+        { name: "حي الورود", lat: 24.7280, lon: 46.6820 },
+        { name: "حي الملك فهد", lat: 24.7330, lon: 46.6550 },
+        { name: "حي المرسلات", lat: 24.7420, lon: 46.6800 },
+        { name: "حي النزهة", lat: 24.7520, lon: 46.6620 },
+        { name: "حي العارض", lat: 24.9150, lon: 46.6150 },
+        { name: "حي القيروان", lat: 24.8750, lon: 46.5850 },
+        { name: "حي بنبان", lat: 24.9650, lon: 46.5750 },
+        // وسط الرياض
         { name: "حي العليا", lat: 24.7136, lon: 46.6753 },
         { name: "حي السليمانية", lat: 24.7118, lon: 46.7042 },
+        { name: "حي الملز", lat: 24.6750, lon: 46.7250 },
+        { name: "حي المربع", lat: 24.6640, lon: 46.7050 },
+        { name: "حي الفوطة", lat: 24.6520, lon: 46.7080 },
+        { name: "حي الديرة", lat: 24.6300, lon: 46.7150 },
+        { name: "حي المنصورة", lat: 24.6220, lon: 46.7320 },
+        { name: "حي الفيصلية", lat: 24.6620, lon: 46.7380 },
+        { name: "حي الربوة", lat: 24.6960, lon: 46.7520 },
+        { name: "حي الزهراء", lat: 24.6820, lon: 46.7580 },
+        { name: "حي الصفا", lat: 24.6720, lon: 46.7680 },
+        { name: "حي الضباط", lat: 24.6860, lon: 46.7250 },
+        // شرق الرياض
         { name: "حي الروضة", lat: 24.7376, lon: 46.7628 },
         { name: "حي النسيم", lat: 24.7250, lon: 46.8320 },
         { name: "حي الجنادرية", lat: 24.7810, lon: 46.9350 },
+        { name: "حي الخليج", lat: 24.7580, lon: 46.7820 },
+        { name: "حي الحمراء", lat: 24.7750, lon: 46.7520 },
+        { name: "حي إشبيلية", lat: 24.7880, lon: 46.7750 },
+        { name: "حي غرناطة", lat: 24.7780, lon: 46.7280 },
+        { name: "حي الأندلس", lat: 24.7650, lon: 46.7980 },
+        { name: "حي قرطبة", lat: 24.8120, lon: 46.7420 },
+        { name: "حي المونسية", lat: 24.8320, lon: 46.7680 },
+        { name: "حي الرمال", lat: 24.8550, lon: 46.8150 },
+        { name: "حي القادسية", lat: 24.8150, lon: 46.8250 },
+        { name: "حي المعيزيلة", lat: 24.7950, lon: 46.8550 },
+        { name: "حي السلام", lat: 24.7020, lon: 46.8050 },
+        { name: "حي الريان", lat: 24.7180, lon: 46.7750 },
+        { name: "حي المنار", lat: 24.7220, lon: 46.8080 },
+        { name: "حي السعادة", lat: 24.6680, lon: 46.7950 },
+        { name: "حي النظيم", lat: 24.7420, lon: 46.9050 },
+        // جنوب الرياض
         { name: "حي الشفا", lat: 24.5620, lon: 46.6580 },
         { name: "حي العزيزية", lat: 24.6110, lon: 46.7590 },
+        { name: "حي الدار البيضاء", lat: 24.5680, lon: 46.7250 },
+        { name: "حي بدر", lat: 24.5520, lon: 46.6920 },
+        { name: "حي طيبة", lat: 24.5850, lon: 46.6350 },
+        { name: "حي المنصورية", lat: 24.5980, lon: 46.6980 },
+        { name: "حي نمار", lat: 24.5780, lon: 46.5880 },
+        { name: "حي المصانع", lat: 24.6020, lon: 46.6650 },
+        { name: "حي الشعلان", lat: 24.6380, lon: 46.7220 },
+        { name: "حي السويدي", lat: 24.6180, lon: 46.6580 },
+        { name: "حي شبرا", lat: 24.6080, lon: 46.6320 },
+        { name: "حي العريجاء", lat: 24.6320, lon: 46.6050 },
+        // غرب الرياض
         { name: "حي لبن", lat: 24.6420, lon: 46.5410 },
-        { name: "حي العقيق", lat: 24.7730, lon: 46.6120 }
+        { name: "حي ظهرة لبن", lat: 24.6780, lon: 46.5520 },
+        { name: "حي السويدي الغربي", lat: 24.6050, lon: 46.6150 },
+        { name: "حي الهدا", lat: 24.6680, lon: 46.6450 },
+        { name: "حي الخزامى", lat: 24.7150, lon: 46.5950 },
+        { name: "حي السفارات", lat: 24.6820, lon: 46.6220 },
+        { name: "حي أم الحمام", lat: 24.6950, lon: 46.6450 },
+        { name: "حي الرائد", lat: 24.7220, lon: 46.6280 },
+        { name: "حي جامعة الملك سعود", lat: 24.7180, lon: 46.6180 }
       ];
 
       const COUNTRY_FLAGS = {
@@ -1426,31 +1501,126 @@
         return "UN";
       }
 
-      function getCountryFlagBadge(countryCode, isOutsideSaudi = false) {
-        const cc = String(countryCode || "").trim().toUpperCase();
-        if (cc === "IL") return "🇵🇸";
-        if (cc === "SA" && !isOutsideSaudi) return "";
-        if (!cc || cc === "UN") return "🌍";
-        return regionCodeToFlag(cc);
+      
+      const SAUDI_CITIES = [
+        { name: "الرياض", lat: 24.7136, lon: 46.6753 },
+        { name: "جدة", lat: 21.4858, lon: 39.1925 },
+        { name: "مكة المكرمة", lat: 21.3891, lon: 39.8579 },
+        { name: "المدينة المنورة", lat: 24.5247, lon: 39.5692 },
+        { name: "الدمام", lat: 26.4207, lon: 50.0888 },
+        { name: "الخبر", lat: 26.2172, lon: 50.1971 },
+        { name: "الظهران", lat: 26.2361, lon: 50.0393 },
+        { name: "الأحساء", lat: 25.3833, lon: 49.5833 },
+        { name: "الجبيل", lat: 27.0046, lon: 49.6225 },
+        { name: "حفر الباطن", lat: 28.4328, lon: 45.9708 },
+        { name: "الطائف", lat: 21.2703, lon: 40.4158 },
+        { name: "أبها", lat: 18.2164, lon: 42.5053 },
+        { name: "خميس مشيط", lat: 18.3000, lon: 42.7333 },
+        { name: "نجران", lat: 17.4933, lon: 44.1277 },
+        { name: "جازان", lat: 16.8892, lon: 42.5511 },
+        { name: "الباحة", lat: 20.0129, lon: 41.4677 },
+        { name: "تبوك", lat: 28.3838, lon: 36.5550 },
+        { name: "حائل", lat: 27.5114, lon: 41.7208 },
+        { name: "بريدة", lat: 26.3260, lon: 43.9750 },
+        { name: "عنيزة", lat: 26.0941, lon: 43.9939 },
+        { name: "الرس", lat: 25.8694, lon: 43.4972 },
+        { name: "سكاكا", lat: 29.9697, lon: 40.2064 },
+        { name: "عرعر", lat: 30.9753, lon: 41.0381 },
+        { name: "ينبع", lat: 24.0895, lon: 38.0618 },
+        { name: "القنفذة", lat: 19.1264, lon: 41.0789 },
+        { name: "بيشة", lat: 20.0003, lon: 42.6078 },
+        { name: "المجمعة", lat: 25.9039, lon: 45.3469 },
+        { name: "الخرج", lat: 24.1556, lon: 47.3346 },
+        { name: "الدوادمي", lat: 24.5078, lon: 44.3706 },
+        { name: "شقراء", lat: 25.2494, lon: 45.2472 }
+      ];
+
+      const COUNTRY_NAMES_AR = {
+        SA: "السعودية",
+        PS: "فلسطين",
+        IL: "فلسطين",
+        AE: "الإمارات",
+        KW: "الكويت",
+        QA: "قطر",
+        BH: "البحرين",
+        OM: "عُمان",
+        EG: "مصر",
+        JO: "الأردن",
+        LB: "لبنان",
+        IQ: "العراق",
+        SY: "سوريا",
+        YE: "اليمن",
+        MA: "المغرب",
+        DZ: "الجزائر",
+        TN: "تونس",
+        LY: "ليبيا",
+        SD: "السودان",
+        MR: "موريتانيا",
+        TR: "تركيا",
+        US: "الولايات المتحدة",
+        GB: "بريطانيا",
+        UK: "بريطانيا",
+        CA: "كندا",
+        AU: "أستراليا",
+        FR: "فرنسا",
+        DE: "ألمانيا",
+        ES: "إسبانيا",
+        IT: "إيطاليا",
+        NL: "هولندا",
+        SE: "السويد",
+        NO: "النرويج",
+        CH: "سويسرا",
+        IN: "الهند",
+        PK: "باكستان",
+        ID: "إندونيسيا",
+        MY: "ماليزيا",
+        BR: "البرازيل",
+        AR: "الأرجنتين",
+        JP: "اليابان",
+        KR: "كوريا الجنوبية",
+        CN: "الصين",
+        RU: "روسيا",
+        UN: "دولة أخرى"
+      };
+
+      function findNearestSaudiCity(lat, lon) {
+        let best = SAUDI_CITIES[0];
+        let minDist = Infinity;
+        for (const c of SAUDI_CITIES) {
+          const dist = haversineKm(lat, lon, c.lat, c.lon);
+          if (dist < minDist) {
+            minDist = dist;
+            best = c;
+          }
+        }
+        return { city: best, distKm: minDist };
       }
 
+      function getCountryNameAndFlag(countryCode, isOutsideSaudi = false) {
+        const cc = String(countryCode || "").trim().toUpperCase() || "SA";
+        const flag = cc === "IL" || cc === "PS"
+          ? "🇵🇸"
+          : (COUNTRY_FLAGS[cc] || regionCodeToFlag(cc) || "🌍");
+        const countryName = COUNTRY_NAMES_AR[cc] || "دولة أخرى";
+        return { countryCode: cc, countryName, flag, isOutsideSaudi };
+      }
 
       const ICEBREAKERS_BASE = [
-        "لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟",
-        "أكثر عادة يومية حلال تحس إنها تروق مزاجك وتريح بالك؟",
-        "فيلم أو مسلسل أو برنامج هادف ترشحه للي يحب التشويق؟",
-        "وش أفضل أكلة حلال تحبها وقت الجوع المتأخر؟",
-        "لو تقدر تتقن مهارة مفيدة خلال شهر، وش تختار؟",
-        "تفضل الصباح الهادئ ولا سهر الليل المفيد؟",
-        "أجمل ذكرى طفولة بريئة للحين تتذكرها؟",
-        "لو صرت ضيف في بودكاست هادف، وش الموضوع اللي تتكلم فيه بحماس؟",
-        "أكثر شيء يضيع وقتك بدون ما تحس وتحب تضبطه؟",
-        "عصير طبيعي ولا شاي ولا مشروب ساخن حلال؟",
-        "ما أكثر هواية رياضية أو ذهنية تستمتع بممارستها في وقت فراغك؟",
-        "لو قيل لك اختر كتاباً واحداً تقرأه هذا الشهر، في أي مجال يكون؟",
-        "ما أجمل مدينة أو منطقة زرتها وتركَت أثراً طيباً في نفسك؟",
-        "كيف تحافظ على نشاطك وتركيزك خلال الأيام المزدحمة؟",
-        "ما أفضل نصيحة سمعتها في حياتك وحرصت على تطبيقها؟"
+        "أهلاً وسهلاً! كيف يومك اليوم وكيف نفسيتك؟",
+        "لو معك تذكرة سفر فورية اليوم لأي مكان تحبه، وين تروح؟",
+        "وش أكثر أكلة تحبها وقت الجوع ولا تمل منها؟",
+        "تفضل الصباح الهادي ولا سهر الليل؟",
+        "أكثر مشروب يضبط مزاجك: قهوة، شاي، ولا عصير؟",
+        "فيلم أو مسلسل أو برنامج تنصح فيه للي يبي يتابع شيء حلو؟",
+        "لو تقدر تتعلم مهارة جديدة خلال شهر، وش تختار؟",
+        "أجمل ذكرى حلوة من الطفولة للحين تبتسم إذا تذكرتها؟",
+        "وش هوايتك المفضلة اللي تريح بالك فيها في وقت فراغك؟",
+        "لو جالك يوم إجازة مفتوح بدون أي التزامات، وش تسوي فيه؟",
+        "أجمل مكان زرته أو تحب تزوره في المستقبل؟",
+        "كورة ولا ألعاب ولا طلعات وبر؟ وش جوك أكثر؟",
+        "وش أكثر شيء يضحكك بسرعة أو يغير جوك؟",
+        "لو اخترت كتاب أو بودكاست تسمعه، وش النوع اللي يشدك؟",
+        "أفضل نصيحة سمعتها بحياتك وتحب تشاركها؟"
       ];
 
       function getIceQuestion(index) {
@@ -1616,11 +1786,14 @@
         challengeAccepted: false,
         quizInviteSentByMe: false,
         quizIncomingPending: false,
+        quizInviterId: null,
         quizRejectedNotice: "",
+        quizQuestionRound: 0,
         currentQuiz: null,
         xoAccepted: false,
         xoInviteSentByMe: false,
         xoIncomingPending: false,
+        xoInviterId: null,
         xoRejectedNotice: "",
         xoBoard: Array(9).fill(""),
         xoOver: false
@@ -1670,17 +1843,39 @@
 
       function formatPartnerDistanceAndDistrict(otherData) {
         const d = otherData || {};
-        const districtName = sanitizePlainText(d.district || state.myDistrictName || "حي الجنادرية", 40);
         const oLat = typeof d.lat === "number" ? d.lat : state.myLat;
         const oLon = typeof d.lon === "number" ? d.lon : state.myLon;
+        const rawDistrict = sanitizePlainText(d.district || "", 45);
+        const inferredCode = String(
+          d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, rawDistrict) || "SA"
+        ).toUpperCase();
+        const outsideFlag = Boolean(d.isOutsideSaudi) || (inferredCode !== "SA" && inferredCode !== "IL" && inferredCode !== "PS");
+        const cInfo = getCountryNameAndFlag(inferredCode, outsideFlag);
         const distKm = haversineKm(state.myLat, state.myLon, oLat, oLon);
-        const isNear = (d.district && d.district === state.myDistrictName) || distKm <= 12;
+        const isNear = (rawDistrict && state.myDistrictName && rawDistrict === state.myDistrictName) || distKm <= 12;
         const relationLabel = isNear ? "قريب لكن غريب" : "بعيد وغريب";
-        const inferredCode = d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, districtName);
-        const outsideFlag = Boolean(d.isOutsideSaudi) || inferredCode === "IL" || inferredCode !== "SA";
-        const flagBadge = getCountryFlagBadge(inferredCode, outsideFlag);
-        const flagPrefix = flagBadge ? `${flagBadge} ` : "";
-        return `${flagPrefix}${relationLabel} • ${districtName}`;
+
+        if (inferredCode === "SA") {
+          const nearRiyadh = findNearestRiyadhDistrict(oLat, oLon);
+          const nearCity = findNearestSaudiCity(oLat, oLon);
+          let placeText = "الرياض • حي العليا";
+          if (nearRiyadh.distKm <= 48 && (!rawDistrict || rawDistrict.startsWith("حي ") || rawDistrict === "الرياض" || rawDistrict === "خارج الرياض")) {
+            const distName = rawDistrict && rawDistrict.startsWith("حي ") ? rawDistrict : nearRiyadh.district.name;
+            placeText = `الرياض • ${distName}`;
+          } else if (rawDistrict && rawDistrict !== "خارج الرياض") {
+            placeText = rawDistrict.includes("•") || rawDistrict.startsWith("حي ")
+              ? rawDistrict
+              : `${rawDistrict}`;
+          } else {
+            placeText = nearCity.city.name;
+          }
+          return `${cInfo.flag} ${cInfo.countryName} • ${placeText} (${relationLabel})`;
+        }
+
+        const extraPlace = rawDistrict && rawDistrict !== cInfo.countryName && rawDistrict !== "خارج الرياض"
+          ? ` • ${rawDistrict}`
+          : "";
+        return `${cInfo.flag} ${cInfo.countryName}${extraPlace} (${relationLabel})`;
       }
 
       function scrollChatToBottomNow(chatBox) {
@@ -1720,57 +1915,59 @@
       function updateLocationUI(lat, lon, explicitCountryCode = "") {
         state.myLat = Number(lat) || 24.7136;
         state.myLon = Number(lon) || 46.6753;
-        const nearest = findNearestRiyadhDistrict(state.myLat, state.myLon);
-        const detectedCode = String(explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "")).toUpperCase();
-        const isOutsideSaudi = detectedCode === "IL" || detectedCode !== "SA";
-        state.myCountryCode = detectedCode;
-        state.isOutsideSaudi = isOutsideSaudi;
-        const flagBadge = getCountryFlagBadge(detectedCode, isOutsideSaudi);
+        const nearestDistrict = findNearestRiyadhDistrict(state.myLat, state.myLon);
+        const nearestCity = findNearestSaudiCity(state.myLat, state.myLon);
+        const detectedCode = String(
+          explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "") || "SA"
+        ).toUpperCase();
+        const isOutsideSaudi = detectedCode !== "SA" && detectedCode !== "IL" && detectedCode !== "PS";
+        const cInfo = getCountryNameAndFlag(detectedCode, isOutsideSaudi);
 
-        if (nearest.distKm <= 48 && !isOutsideSaudi) {
-          state.inRiyadh = true;
-          state.myDistrictName = nearest.district.name;
-          state.myLocationText = `الرياض • ${nearest.district.name}`;
-          const elLabel = document.getElementById("myLocLabel");
-          const elDetail = document.getElementById("myLocDetail");
-          if (elLabel) elLabel.textContent = `الحي الحالي: ${state.myLocationText}`;
-          if (elDetail) elDetail.textContent = `يعرض اسم الحي (${nearest.district.name}) فقط بدون كيلومترات أو إحداثيات دقيقة.`;
-        } else if (isOutsideSaudi) {
-          state.inRiyadh = false;
-          const placeLabel = detectedCode === "IL" ? "فلسطين" : (detectedCode || "خارج المملكة");
-          state.myDistrictName = placeLabel;
-          state.myLocationText = `${flagBadge ? flagBadge + " " : ""}${placeLabel}`;
-          const elLabel = document.getElementById("myLocLabel");
-          const elDetail = document.getElementById("myLocDetail");
-          if (elLabel) elLabel.textContent = `الموقع الحالي: ${state.myLocationText}`;
-          if (elDetail) elDetail.textContent = "يعرض علم الدولة خارج المملكة بدون كيلومترات أو إحداثيات دقيقة.";
+        state.myCountryCode = cInfo.countryCode;
+        state.isOutsideSaudi = isOutsideSaudi;
+
+        const elLabel = document.getElementById("myLocLabel");
+        const elDetail = document.getElementById("myLocDetail");
+
+        if (cInfo.countryCode === "SA") {
+          if (nearestDistrict.distKm <= 48) {
+            state.inRiyadh = true;
+            state.myDistrictName = nearestDistrict.district.name;
+            state.myLocationText = `${cInfo.flag} ${cInfo.countryName} • الرياض • ${nearestDistrict.district.name}`;
+            if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
+            if (elDetail) elDetail.textContent = `يعرض الدولة والعلم والحي (${nearestDistrict.district.name}) بدون كيلومترات أو إحداثيات دقيقة.`;
+          } else {
+            state.inRiyadh = false;
+            state.myDistrictName = nearestCity.city.name;
+            state.myLocationText = `${cInfo.flag} ${cInfo.countryName} • ${nearestCity.city.name}`;
+            if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
+            if (elDetail) elDetail.textContent = `يعرض الدولة والعلم والمدينة (${nearestCity.city.name}) داخل المملكة بدون كيلومترات أو إحداثيات دقيقة.`;
+          }
         } else {
           state.inRiyadh = false;
-          state.myDistrictName = "خارج الرياض";
-          state.myLocationText = "خارج الرياض";
-          const elLabel = document.getElementById("myLocLabel");
-          const elDetail = document.getElementById("myLocDetail");
-          if (elLabel) elLabel.textContent = "الموقع الحالي: خارج الرياض";
-          if (elDetail) elDetail.textContent = "يعرض المنطقة العامة فقط بدون كيلومترات أو إحداثيات دقيقة.";
+          state.myDistrictName = cInfo.countryName;
+          state.myLocationText = `${cInfo.flag} ${cInfo.countryName}`;
+          if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = `يعرض اسم الدولة (${cInfo.countryName}) وعلمها (${cInfo.flag}) بدون كيلومترات أو إحداثيات دقيقة.`;
         }
         pushMyPresenceData();
       }
 
       function detectLocation() {
         const elLabel = document.getElementById("myLocLabel");
-        if (elLabel) elLabel.textContent = "جاري تحديد اسم الحي...";
+        if (elLabel) elLabel.textContent = "جاري تحديد موقعك...";
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               updateLocationUI(pos.coords.latitude, pos.coords.longitude);
             },
             () => {
-              updateLocationUI(24.7136, 46.6753);
+              updateLocationUI(24.7136, 46.6753, "SA");
             },
             { timeout: 5000 }
           );
         } else {
-          updateLocationUI(24.7136, 46.6753);
+          updateLocationUI(24.7136, 46.6753, "SA");
         }
       }
 
@@ -1898,6 +2095,34 @@
         selectedReportMsgIndex = 0;
       }
 
+      function isAnyGameActiveOrPending() {
+        const quizDrawerOpen = document.getElementById("quizDrawer")?.classList.contains("open");
+        const xoDrawerOpen = document.getElementById("xoDrawer")?.classList.contains("open");
+        const quizActive = Boolean(quizDrawerOpen && (state.challengeAccepted || state.quizIncomingPending || state.quizInviteSentByMe));
+        const xoActive = Boolean(xoDrawerOpen && (state.xoAccepted || state.xoIncomingPending || state.xoInviteSentByMe));
+        return quizActive || xoActive;
+      }
+
+      function syncGameFocusMode() {
+        const chatSec = document.getElementById("chatSection");
+        if (!chatSec) return;
+        chatSec.classList.toggle("game-focus-active", isAnyGameActiveOrPending());
+      }
+
+      function getQuizRoleLabels() {
+        const iAmChallenger = state.quizInviterId === MY_CLIENT_ID;
+        return {
+          iAmChallenger,
+          myLabel: iAmChallenger ? "المتحدي" : "الخصم",
+          otherLabel: iAmChallenger ? "الخصم" : "المتحدي"
+        };
+      }
+
+      function getXoMySymbol() {
+        if (!state.xoInviterId) return "X";
+        return state.xoInviterId === MY_CLIENT_ID ? "X" : "O";
+      }
+
       function resetLocalChallengeStates() {
         state.myScore = 0;
         state.otherScore = 0;
@@ -1905,12 +2130,15 @@
         state.challengeAccepted = false;
         state.quizInviteSentByMe = false;
         state.quizIncomingPending = false;
+        state.quizInviterId = null;
         state.quizRejectedNotice = "";
+        state.quizQuestionRound = 0;
         state.currentQuiz = null;
 
         state.xoAccepted = false;
         state.xoInviteSentByMe = false;
         state.xoIncomingPending = false;
+        state.xoInviterId = null;
         state.xoRejectedNotice = "";
         state.xoBoard = Array(9).fill("");
         state.xoOver = false;
@@ -1919,6 +2147,7 @@
         syncQuizVisibility();
         syncXoUI();
         renderXoBoard();
+        syncGameFocusMode();
       }
 
       function bindPairRoom(partnerId, roomId) {
@@ -1974,11 +2203,13 @@
         activeQuizRef.on("value", (snap) => {
           const data = snap.val() || {};
           const inviterId = data.inviterId || null;
+          state.quizInviterId = inviterId;
           const status = data.status || "idle";
 
           if (status === "invited") {
             state.challengeAccepted = false;
             state.quizRejectedNotice = "";
+            document.getElementById("quizDrawer")?.classList.add("open");
             if (inviterId === MY_CLIENT_ID) {
               state.quizInviteSentByMe = true;
               state.quizIncomingPending = false;
@@ -1991,12 +2222,19 @@
             state.quizInviteSentByMe = false;
             state.quizIncomingPending = false;
             state.quizRejectedNotice = "";
+            document.getElementById("quizDrawer")?.classList.add("open");
             if (typeof data.askedCount === "number" && data.askedCount > 0) {
               state.askedCount = data.askedCount;
             }
+            const nextRound = Number(data.questionRound || 1);
             if (typeof data.questionId === "number") {
               state.usedQuizIds.add(data.questionId);
-              if (!state.currentQuiz || state.currentQuiz.id !== data.questionId) {
+              if (
+                !state.currentQuiz ||
+                state.currentQuiz.id !== data.questionId ||
+                state.quizQuestionRound !== nextRound
+              ) {
+                state.quizQuestionRound = nextRound;
                 state.currentQuiz = buildQuestionFromId(data.questionId);
                 state.currentQuiz.displayNum = state.askedCount || 1;
               }
@@ -2009,8 +2247,9 @@
             state.quizInviteSentByMe = false;
             state.quizIncomingPending = false;
             state.quizRejectedNotice = data.rejectedBy === MY_CLIENT_ID
-              ? "رفضت تحدي المعلومات."
-              : "الطرف الثاني رفض تحدي المعلومات.";
+              ? "رفضت التحدي وتم إغلاق اللعبة، رجعنا للشات."
+              : "الطرف الثاني رفض التحدي وتم إغلاق اللعبة، رجعنا للشات.";
+            document.getElementById("quizDrawer")?.classList.remove("open");
           } else {
             state.challengeAccepted = false;
             state.quizInviteSentByMe = false;
@@ -2024,17 +2263,20 @@
           state.otherScore = otherScoreKey ? Number(scores[otherScoreKey] || 0) : 0;
           updateScoreText();
           syncQuizVisibility();
+          syncGameFocusMode();
         });
 
         activeXoRef = db.ref(`rooms/${roomId}/challenges/xo`);
         activeXoRef.on("value", (snap) => {
           const data = snap.val() || {};
           const inviterId = data.inviterId || null;
+          state.xoInviterId = inviterId;
           const status = data.status || "idle";
 
           if (status === "invited") {
             state.xoAccepted = false;
             state.xoRejectedNotice = "";
+            document.getElementById("xoDrawer")?.classList.add("open");
             if (inviterId === MY_CLIENT_ID) {
               state.xoInviteSentByMe = true;
               state.xoIncomingPending = false;
@@ -2047,20 +2289,30 @@
             state.xoInviteSentByMe = false;
             state.xoIncomingPending = false;
             state.xoRejectedNotice = "";
+            document.getElementById("xoDrawer")?.classList.add("open");
             const remoteBoard = Array.isArray(data.board) ? data.board.slice(0, 9) : Array(9).fill("");
             while (remoteBoard.length < 9) remoteBoard.push("");
             state.xoBoard = remoteBoard.map((v) => (v === "X" || v === "O" ? v : ""));
             const res = checkXoWinner(state.xoBoard);
             state.xoOver = Boolean(res);
+            const mySym = getXoMySymbol();
             const statusEl = document.getElementById("xoStatusText");
             if (statusEl) {
               if (res) {
-                statusEl.textContent = res === "X" ? "فاز اللاعب (X)!" : res === "O" ? "فاز اللاعب (O)!" : "تعادل!";
+                if (res === "draw") {
+                  statusEl.textContent = "تعادل بين المتحدي (X) والخصم (O)!";
+                } else {
+                  const winnerName = res === "X" ? "المتحدي (X)" : "الخصم (O)";
+                  statusEl.textContent = `فاز ${winnerName}!`;
+                }
               } else {
                 const xCount = state.xoBoard.filter((c) => c === "X").length;
                 const oCount = state.xoBoard.filter((c) => c === "O").length;
                 const turn = xCount <= oCount ? "X" : "O";
-                statusEl.textContent = turn === "X" ? "دور اللاعب الأول (X)" : "دور اللاعب الثاني (O)";
+                const turnOwner = turn === "X" ? "المتحدي (X)" : "خصمك (O)";
+                statusEl.textContent = turn === mySym
+                  ? `دورك الآن (${turnOwner})`
+                  : `بانتظار دور ${turnOwner}`;
               }
             }
             renderXoBoard();
@@ -2069,8 +2321,9 @@
             state.xoInviteSentByMe = false;
             state.xoIncomingPending = false;
             state.xoRejectedNotice = data.rejectedBy === MY_CLIENT_ID
-              ? "رفضت لعبة إكس أو."
-              : "الطرف الثاني رفض لعبة إكس أو.";
+              ? "رفضت اللعبة وتم إغلاقها، رجعنا للشات."
+              : "الطرف الثاني رفض اللعبة وتم إغلاقها، رجعنا للشات.";
+            document.getElementById("xoDrawer")?.classList.remove("open");
           } else {
             state.xoAccepted = false;
             state.xoInviteSentByMe = false;
@@ -2082,6 +2335,7 @@
           }
 
           syncXoUI();
+          syncGameFocusMode();
         });
       }
 
@@ -2939,9 +3193,11 @@
 
       function updateScoreText() {
         const scoreEl = document.getElementById("quizScoreLabel");
-        if (scoreEl) {
-          scoreEl.textContent = `أنت: ${state.myScore} / 10 — الطرف الآخر: ${state.otherScore} / 10`;
-        }
+        if (!scoreEl) return;
+        const roles = getQuizRoleLabels();
+        const challengerScore = roles.iAmChallenger ? state.myScore : state.otherScore;
+        const opponentScore = roles.iAmChallenger ? state.otherScore : state.myScore;
+        scoreEl.textContent = `المتحدي: ${challengerScore} / 10 — الخصم: ${opponentScore} / 10`;
       }
 
       function syncQuizVisibility() {
@@ -2963,12 +3219,12 @@
           if (stageEl) stageEl.classList.remove("active");
           if (inviteBtn) {
             inviteBtn.disabled = Boolean(state.quizInviteSentByMe);
-            inviteBtn.textContent = state.quizInviteSentByMe ? "⏳ بانتظار قبول الطرف الثاني..." : "⚡ إرسال دعوة تحدي المعلومات";
+            inviteBtn.textContent = state.quizInviteSentByMe ? "⏳ بانتظار قبول الخصم..." : "⚡ إرسال دعوة تحدي المعلومات";
           }
           if (statusEl) {
             if (state.quizRejectedNotice) statusEl.textContent = state.quizRejectedNotice;
-            else if (state.quizIncomingPending) statusEl.textContent = "وصلتك دعوة تحدي معلومات • اختر قبول أو رفض";
-            else if (state.quizInviteSentByMe) statusEl.textContent = "تم إرسال الدعوة • بانتظار قبول الطرف الثاني";
+            else if (state.quizIncomingPending) statusEl.textContent = "وصلتك دعوة تحدي معلومات من المتحدي • اختر قبول أو رفض";
+            else if (state.quizInviteSentByMe) statusEl.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم";
             else statusEl.textContent = "حالة التحدي: لم يتم إرسال دعوة بعد";
           }
         }
@@ -2976,13 +3232,18 @@
 
       function renderQuizQuestion(forceNew = false) {
         syncQuizVisibility();
+        syncGameFocusMode();
         if (!state.challengeAccepted) return;
 
         if (forceNew || !state.currentQuiz) {
           state.currentQuiz = pickNonRepeatingQuestion();
+          state.quizQuestionRound = (state.quizQuestionRound || 0) + 1;
           if (activeQuizRef) {
-            activeQuizRef.child("questionId").set(state.currentQuiz.id);
-            activeQuizRef.child("askedCount").set(state.askedCount);
+            activeQuizRef.update({
+              questionId: state.currentQuiz.id,
+              askedCount: state.askedCount,
+              questionRound: state.quizQuestionRound
+            });
           }
         }
 
@@ -3006,7 +3267,8 @@
         }
 
         if (noteEl) {
-          noteEl.textContent = "التحدي مقبول من الطرف الثاني! الأسئلة مختارة من 10,000 سؤال ولا تتكرر.";
+          const roles = getQuizRoleLabels();
+          noteEl.textContent = `أنت (${roles.myLabel}) ضد (${roles.otherLabel}) • الأسرع بالإجابة الصحيحة يأخذ النقطة ويتغير السؤال فوراً (الفوز من 10).`;
         }
       }
 
@@ -3020,36 +3282,44 @@
         const grid = document.getElementById("quizOptionsGrid");
         const noteEl = document.getElementById("quizStatusNote");
         const buttons = grid ? Array.from(grid.querySelectorAll(".opt-btn")) : [];
-
-        buttons.forEach((btn) => { btn.disabled = true; });
+        const roles = getQuizRoleLabels();
 
         if (selectedIdx === item.ans) {
+          buttons.forEach((btn) => { btn.disabled = true; });
           state.myScore += 1;
           if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("correct");
-          if (noteEl) noteEl.textContent = "إجابة صحيحة! +1 نقطة لك، جاري الانتقال لسؤال جديد...";
+          if (noteEl) noteEl.textContent = `⚡ إجابة أسرع صحيحة من (${roles.myLabel})! +1 نقطة، جاري تغيير السؤال...`;
+
+          if (activeQuizRef) {
+            const nextRound = (state.quizQuestionRound || 1) + 1;
+            const nextQ = state.myScore < 10 ? pickNonRepeatingQuestion() : item;
+            state.currentQuiz = nextQ;
+            state.quizQuestionRound = nextRound;
+            activeQuizRef.child("scores/" + MY_CLIENT_ID).set(state.myScore);
+            if (state.myScore < 10) {
+              setTimeout(() => {
+                if (!state.challengeAccepted || state.myScore >= 10 || state.otherScore >= 10) return;
+                activeQuizRef.update({
+                  questionId: nextQ.id,
+                  askedCount: state.askedCount,
+                  questionRound: nextRound
+                });
+                renderQuizQuestion(false);
+              }, 450);
+            }
+          }
+          updateScoreText();
+
+          if (state.myScore >= 10) {
+            if (noteEl) noteEl.textContent = `🏆 فاز (${roles.myLabel}) بوصوله إلى 10 نقاط أولاً!`;
+          }
         } else {
-          state.otherScore += 1;
-          if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("wrong");
-          if (buttons[item.ans]) buttons[item.ans].classList.add("correct");
-          if (noteEl) noteEl.textContent = `الإجابة الصحيحة: ${item.correctText} • نقطة للطرف الآخر، جاري الانتقال...`;
+          if (buttons[selectedIdx]) {
+            buttons[selectedIdx].disabled = true;
+            buttons[selectedIdx].classList.add("wrong");
+          }
+          if (noteEl) noteEl.textContent = `إجابة غير صحيحة • السؤال مستمر للطرف الأسرع بالإجابة الصحيحة!`;
         }
-
-        if (activeQuizRef) {
-          activeQuizRef.child("scores/" + MY_CLIENT_ID).set(state.myScore);
-        }
-        updateScoreText();
-
-        if (state.myScore >= 10 || state.otherScore >= 10) {
-          const winnerText = state.myScore >= 10
-            ? "🏆 مبروك! وصلت إلى 10 نقاط وفزت بالتحدي!"
-            : "🏆 انتهى التحدي بوصول الطرف الآخر إلى 10 نقاط!";
-          if (noteEl) noteEl.textContent = `${winnerText} اضغط «إعادة من 0» لبدء تحدٍ جديد.`;
-          return;
-        }
-
-        setTimeout(() => {
-          renderQuizQuestion(true);
-        }, 700);
       }
 
       function resetQuiz() {
@@ -3059,16 +3329,21 @@
         state.challengeAccepted = false;
         state.quizInviteSentByMe = false;
         state.quizIncomingPending = false;
+        state.quizInviterId = null;
         state.quizRejectedNotice = "";
+        state.quizQuestionRound = 0;
         state.currentQuiz = null;
+        document.getElementById("quizDrawer")?.classList.remove("open");
         if (activeQuizRef) {
           activeQuizRef.set({
             status: "idle",
+            questionRound: 0,
             scores: {}
           });
         }
-        syncQuizVisibility();
         updateScoreText();
+        syncQuizVisibility();
+        syncGameFocusMode();
       }
 
       function syncXoUI() {
@@ -3090,12 +3365,12 @@
           if (stage) stage.classList.remove("active");
           if (sendBtn) {
             sendBtn.disabled = Boolean(state.xoInviteSentByMe);
-            sendBtn.textContent = state.xoInviteSentByMe ? "⏳ بانتظار قبول الطرف الثاني..." : "⚡ إرسال دعوة إكس أو";
+            sendBtn.textContent = state.xoInviteSentByMe ? "⏳ بانتظار قبول خصمك..." : "⚡ إرسال دعوة إكس أو";
           }
           if (status) {
             if (state.xoRejectedNotice) status.textContent = state.xoRejectedNotice;
-            else if (state.xoIncomingPending) status.textContent = "وصلتك دعوة لعبة إكس أو • اختر قبول أو رفض";
-            else if (state.xoInviteSentByMe) status.textContent = "تم إرسال الدعوة • بانتظار قبول الطرف الثاني";
+            else if (state.xoIncomingPending) status.textContent = "وصلتك دعوة إكس أو (أنت الخصم = O، المرسل المتحدي = X) • اختر قبول أو رفض";
+            else if (state.xoInviteSentByMe) status.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم";
             else status.textContent = "حالة الدعوة: لم يتم الإرسال بعد";
           }
         }
@@ -3123,6 +3398,7 @@
             if (b) b.classList.remove("active");
           }
         });
+        syncGameFocusMode();
       }
 
       function renderXoBoard() {
@@ -3157,6 +3433,16 @@
         const xCount = state.xoBoard.filter((c) => c === "X").length;
         const oCount = state.xoBoard.filter((c) => c === "O").length;
         const turn = xCount <= oCount ? "X" : "O";
+        const mySym = getXoMySymbol();
+
+        if (turn !== mySym) {
+          if (statusEl) {
+            statusEl.textContent = turn === "X"
+              ? "ليس دورك! هذا دور المتحدي (X)"
+              : "ليس دورك! هذا دور الخصم (O)";
+          }
+          return;
+        }
 
         state.xoBoard[idx] = turn;
         renderXoBoard();
@@ -3168,21 +3454,28 @@
         if (res) {
           state.xoOver = true;
           if (statusEl) {
-            statusEl.textContent = res === "X" ? "فاز اللاعب (X)!" : res === "O" ? "فاز اللاعب (O)!" : "تعادل!";
+            statusEl.textContent = res === "draw"
+              ? "تعادل بين المتحدي (X) والخصم (O)!"
+              : `فاز ${res === "X" ? "المتحدي (X)" : "الخصم (O)"}!`;
           }
           return;
         }
 
         if (statusEl) {
-          statusEl.textContent = turn === "X" ? "دور اللاعب الثاني (O)" : "دور اللاعب الأول (X)";
+          statusEl.textContent = turn === "X"
+            ? "بانتظار دور الخصم (O)"
+            : "بانتظار دور المتحدي (X)";
         }
       }
 
       function resetXo() {
         state.xoBoard = Array(9).fill("");
         state.xoOver = false;
+        const mySym = getXoMySymbol();
         const statusEl = document.getElementById("xoStatusText");
-        if (statusEl) statusEl.textContent = "دورك الآن (X)";
+        if (statusEl) {
+          statusEl.textContent = mySym === "X" ? "دورك الآن (المتحدي X)" : "بانتظار دور المتحدي (X)";
+        }
         renderXoBoard();
         if (state.xoAccepted && activeXoRef) {
           activeXoRef.child("board").set(state.xoBoard);
@@ -3223,7 +3516,20 @@
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-close");
           if (targetId) document.getElementById(targetId)?.classList.remove("open");
+          if (targetId === "quizDrawer") {
+            state.challengeAccepted = false;
+            state.quizInviteSentByMe = false;
+            state.quizIncomingPending = false;
+            syncQuizVisibility();
+          }
+          if (targetId === "xoDrawer") {
+            state.xoAccepted = false;
+            state.xoInviteSentByMe = false;
+            state.xoIncomingPending = false;
+            syncXoUI();
+          }
           document.querySelectorAll(".chat-quick-bar .btn").forEach((b) => b.classList.remove("active"));
+          syncGameFocusMode();
         });
       });
 
@@ -3250,14 +3556,17 @@
           return;
         }
         state.quizInviteSentByMe = true;
+        state.quizInviterId = MY_CLIENT_ID;
         state.quizRejectedNotice = "";
         syncQuizVisibility();
+        syncGameFocusMode();
         activeQuizRef.set({
           status: "invited",
           inviterId: MY_CLIENT_ID,
+          questionRound: 0,
           scores: {}
         });
-        appendSystemMessage("أرسلت دعوة تحدي المعلومات • بانتظار قبول الطرف الثاني.");
+        appendSystemMessage("أرسلت دعوة تحدي المعلومات (أنت المتحدي) • بانتظار قبول الخصم.");
       });
 
       document.getElementById("acceptIncomingQuizBtn")?.addEventListener("click", () => {
@@ -3267,14 +3576,17 @@
         state.quizRejectedNotice = "";
         const firstQ = pickNonRepeatingQuestion();
         state.currentQuiz = firstQ;
+        state.quizQuestionRound = 1;
         activeQuizRef.update({
           status: "accepted",
           acceptedBy: MY_CLIENT_ID,
           questionId: firstQ.id,
-          askedCount: state.askedCount
+          askedCount: state.askedCount,
+          questionRound: state.quizQuestionRound
         });
         syncQuizVisibility();
         renderQuizQuestion(false);
+        syncGameFocusMode();
         appendSystemMessage("تم قبول تحدي المعلومات وبدأت الأسئلة.");
       });
 
@@ -3282,6 +3594,7 @@
         state.challengeAccepted = false;
         state.quizIncomingPending = false;
         state.quizRejectedNotice = "رفضت تحدي المعلومات.";
+        document.getElementById("quizDrawer")?.classList.remove("open");
         if (activeQuizRef) {
           activeQuizRef.update({
             status: "rejected",
@@ -3289,7 +3602,8 @@
           });
         }
         syncQuizVisibility();
-        appendSystemMessage("تم رفض تحدي المعلومات.");
+        syncGameFocusMode();
+        appendSystemMessage("تم رفض التحدي والعودة للشات.");
       });
 
       document.getElementById("sendXoInviteBtn")?.addEventListener("click", () => {
@@ -3298,14 +3612,16 @@
           return;
         }
         state.xoInviteSentByMe = true;
+        state.xoInviterId = MY_CLIENT_ID;
         state.xoRejectedNotice = "";
         syncXoUI();
+        syncGameFocusMode();
         activeXoRef.set({
           status: "invited",
           inviterId: MY_CLIENT_ID,
           board: Array(9).fill("")
         });
-        appendSystemMessage("أرسلت دعوة لعبة إكس أو • بانتظار قبول الطرف الثاني.");
+        appendSystemMessage("أرسلت دعوة لعبة إكس أو (أنت المتحدي = X) • بانتظار قبول الخصم.");
       });
 
       document.getElementById("acceptIncomingXoBtn")?.addEventListener("click", () => {
@@ -3322,6 +3638,7 @@
         });
         syncXoUI();
         renderXoBoard();
+        syncGameFocusMode();
         appendSystemMessage("تم قبول لعبة إكس أو وبدأت اللوحة.");
       });
 
@@ -3329,6 +3646,7 @@
         state.xoIncomingPending = false;
         state.xoAccepted = false;
         state.xoRejectedNotice = "رفضت لعبة إكس أو.";
+        document.getElementById("xoDrawer")?.classList.remove("open");
         if (activeXoRef) {
           activeXoRef.update({
             status: "rejected",
@@ -3336,7 +3654,8 @@
           });
         }
         syncXoUI();
-        appendSystemMessage("تم رفض لعبة إكس أو.");
+        syncGameFocusMode();
+        appendSystemMessage("تم رفض اللعبة والعودة للشات.");
       });
 
       document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
