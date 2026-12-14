@@ -1561,7 +1561,249 @@
         sendChatMessageToDb(val);
         input.value = "";
       });
+<!-- عنصر مؤشر الكتابة (يظهر للطرف الآخر فقط أثناء الكتابة) -->
+<div id="qareebTypingBar" style="display:none; font-size:12px; color:#d4af37; padding:4px 10px;">
+  يكتب…
+</div>
 
+<!-- أزرار تشغيل تحدي المعلومات وXO -->
+<div id="qareebChallengeBar" style="display:flex; gap:8px; margin:8px 0;">
+  <button type="button" onclick="startQareebChallenge('trivia')" style="flex:1; padding:8px; border-radius:8px; border:1px solid #d4af37; background:#1c1910; color:#f5d77f; font-weight:bold; cursor:pointer;">
+    تحدي المعلومات
+  </button>
+  <button type="button" onclick="startQareebChallenge('xo')" style="flex:1; padding:8px; border-radius:8px; border:1px solid #555; background:#191919; color:#fff; font-weight:bold; cursor:pointer;">
+    لعبة XO
+  </button>
+</div>
+
+<!-- حاوية الدعوة واللعب المتزامن -->
+<div id="qareebChallengeStage" style="display:none; margin:10px 0; padding:12px; border:1px solid #444; border-radius:12px; background:#141414; color:#fff;">
+  <div id="qareebChallengeHeader" style="font-weight:bold; margin-bottom:8px; color:#d4af37;"></div>
+  <div id="qareebChallengeBody"></div>
+</div>
+
+<script>
+(function initQareebSyncAddon() {
+  const PLAYER_ID = "p1"; // غيّرها إلى "p2" في جهاز الطرف الثاني عند التجربة
+  let activeMatch = null;
+  let typingTimeout = null;
+
+  const QUIZ_LIST = [
+    { q: "ما هي عاصمة المملكة العربية السعودية؟", opts: ["الرياض", "جدة", "الدمام"], ans: 0 },
+    { q: "كم عدد لاعبي كرة القدم في الملعب لكل فريق؟", opts: ["9", "11", "12"], ans: 1 },
+    { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الحصان", "الغزال"], ans: 0 }
+  ];
+
+  // إرسال حزمة مزامنة عبر دالة الإرسال الموجودة في صفحتك
+  function pushMatchPacket(packet) {
+    activeMatch = packet;
+    drawMatchStage(activeMatch);
+
+    if (typeof sendChatMessageToDb === "function") {
+      sendChatMessageToDb("__QAREEB_SYNC__:" + JSON.stringify(packet));
+    }
+  }
+
+  // استقبال حزم المزامنة (يمكن استدعاؤها عند وصول رسالة تبدأ بـ __QAREEB_SYNC__:)
+  window.handleQareebSyncMessage = function(rawText) {
+    if (typeof rawText !== "string" || !rawText.startsWith("__QAREEB_SYNC__:")) return false;
+    try {
+      const data = JSON.parse(rawText.replace("__QAREEB_SYNC__:", ""));
+      if (!data || data.sender === PLAYER_ID) return true;
+
+      if (data.kind === "typing") {
+        const bar = document.getElementById("qareebTypingBar");
+        if (bar) bar.style.display = data.isTyping ? "block" : "none";
+        return true;
+      }
+
+      if (data.kind === "match") {
+        activeMatch = data.state;
+        drawMatchStage(activeMatch);
+        return true;
+      }
+    } catch (_) {}
+    return true;
+  };
+
+  // تفعيل مؤشر "يكتب..." على خانة الإدخال داخل chatForm
+  const formEl = document.getElementById("chatForm");
+  const textInput = formEl ? formEl.querySelector("input, textarea") : document.getElementById("msgInput");
+
+  if (textInput) {
+    textInput.addEventListener("input", () => {
+      const typingNow = textInput.value.trim().length > 0;
+      if (typeof sendChatMessageToDb === "function") {
+        sendChatMessageToDb("__QAREEB_SYNC__:" + JSON.stringify({
+          kind: "typing",
+          sender: PLAYER_ID,
+          isTyping: typingNow
+        }));
+      }
+
+      clearTimeout(typingTimeout);
+      if (typingNow) {
+        typingTimeout = setTimeout(() => {
+          if (typeof sendChatMessageToDb === "function") {
+            sendChatMessageToDb("__QAREEB_SYNC__:" + JSON.stringify({
+              kind: "typing",
+              sender: PLAYER_ID,
+              isTyping: false
+            }));
+          }
+        }, 1500);
+      }
+    });
+  }
+
+  if (formEl) {
+    formEl.addEventListener("submit", () => {
+      clearTimeout(typingTimeout);
+      const bar = document.getElementById("qareebTypingBar");
+      if (bar) bar.style.display = "none";
+      if (typeof sendChatMessageToDb === "function") {
+        sendChatMessageToDb("__QAREEB_SYNC__:" + JSON.stringify({
+          kind: "typing",
+          sender: PLAYER_ID,
+          isTyping: false
+        }));
+      }
+    });
+  }
+
+  window.startQareebChallenge = function(mode) {
+    const qIdx = Math.floor(Math.random() * QUIZ_LIST.length);
+    pushMatchPacket({
+      kind: "match",
+      sender: PLAYER_ID,
+      state: {
+        mode,
+        status: "invited",
+        inviter: PLAYER_ID,
+        qIdx,
+        scores: { p1: 0, p2: 0 },
+        board: Array(9).fill(null),
+        turn: "X"
+      }
+    });
+  };
+
+  window.replyQareebInvite = function(accepted) {
+    if (!activeMatch || !activeMatch.state) return;
+    pushMatchPacket({
+      kind: "match",
+      sender: PLAYER_ID,
+      state: {
+        ...activeMatch.state,
+        status: accepted ? "playing" : "declined"
+      }
+    });
+  };
+
+  window.answerQareebQuiz = function(choiceIdx) {
+    const st = activeMatch && activeMatch.state;
+    if (!st || st.mode !== "trivia" || st.status !== "playing") return;
+    const item = QUIZ_LIST[st.qIdx] || QUIZ_LIST[0];
+    const nextScores = { ...st.scores };
+    if (choiceIdx === item.ans) {
+      nextScores[PLAYER_ID] = (nextScores[PLAYER_ID] || 0) + 1;
+    }
+    pushMatchPacket({
+      kind: "match",
+      sender: PLAYER_ID,
+      state: {
+        ...st,
+        qIdx: (st.qIdx + 1) % QUIZ_LIST.length,
+        scores: nextScores
+      }
+    });
+  };
+
+  window.playQareebXo = function(cellIdx) {
+    const st = activeMatch && activeMatch.state;
+    if (!st || st.mode !== "xo" || st.status !== "playing") return;
+    if (st.board[cellIdx] || getXoResult(st.board)) return;
+    const nextBoard = [...st.board];
+    nextBoard[cellIdx] = st.turn;
+    pushMatchPacket({
+      kind: "match",
+      sender: PLAYER_ID,
+      state: {
+        ...st,
+        board: nextBoard,
+        turn: st.turn === "X" ? "O" : "X"
+      }
+    });
+  };
+
+  function getXoResult(b) {
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    for (const [a, c, d] of wins) {
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    }
+    return null;
+  }
+
+  function drawMatchStage(packet) {
+    const stage = document.getElementById("qareebChallengeStage");
+    const header = document.getElementById("qareebChallengeHeader");
+    const body = document.getElementById("qareebChallengeBody");
+    const st = packet && packet.state;
+
+    if (!st || st.status === "declined") {
+      stage.style.display = "none";
+      return;
+    }
+
+    stage.style.display = "block";
+    const titleText = st.mode === "trivia" ? "تحدي المعلومات" : "لعبة XO";
+
+    if (st.status === "invited") {
+      if (st.inviter === PLAYER_ID) {
+        header.textContent = titleText;
+        body.innerHTML = `<p style="margin:0;">تم إرسال الدعوة للخصم، بانتظار قبوله…</p>`;
+      } else {
+        header.textContent = `دعوة ${titleText}`;
+        body.innerHTML = `
+          <p style="margin:0 0 8px 0;">الخصم أرسل لك دعوة <b>${titleText}</b>، تقبل؟</p>
+          <button type="button" onclick="replyQareebInvite(true)" style="padding:6px 14px; border:none; border-radius:8px; background:#22c55e; color:#000; font-weight:bold; cursor:pointer; margin-left:8px;">اقبل</button>
+          <button type="button" onclick="replyQareebInvite(false)" style="padding:6px 14px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer;">رفض</button>
+        `;
+      }
+      return;
+    }
+
+    if (st.mode === "trivia") {
+      const item = QUIZ_LIST[st.qIdx] || QUIZ_LIST[0];
+      header.textContent = `تحدي المعلومات — نقاطك: ${st.scores[PLAYER_ID] || 0}`;
+      body.innerHTML = `<div style="margin-bottom:8px;">${item.q}</div>` + item.opts.map((opt, idx) =>
+        `<button type="button" onclick="answerQareebQuiz(${idx})" style="display:block; width:100%; text-align:right; margin:5px 0; padding:8px; border-radius:8px; border:1px solid #555; background:#222; color:#fff; cursor:pointer;">${opt}</button>`
+      ).join("");
+      return;
+    }
+
+    if (st.mode === "xo") {
+      const win = getXoResult(st.board);
+      const draw = !win && st.board.every(x => x !== null);
+      header.textContent = win
+        ? `انتهت XO — الفائز: ${win}`
+        : draw
+          ? "انتهت XO — تعادل!"
+          : `لعبة XO — الدور على: ${st.turn}`;
+
+      body.innerHTML = `<div style="display:grid; grid-template-columns:repeat(3,64px); gap:6px; justify-content:center;">` +
+        st.board.map((cell, i) =>
+          `<button type="button" onclick="playQareebXo(${i})" style="width:64px; height:64px; font-size:22px; font-weight:bold; border-radius:8px; border:1px solid #666; background:#1f1f1f; color:#fff; cursor:pointer;">${cell || ""}</button>`
+        ).join("") +
+      `</div>`;
+    }
+  }
+})();
+</script>
       watchMyBanStatus();
       detectLocation();
       syncRealUsersCount();
