@@ -363,7 +363,7 @@
       line-height: 1.6;
     }
 
-    .challenge-prompt-card {
+    .invite-card {
       background: rgba(245, 196, 81, 0.11);
       border: 1px solid var(--gold);
       border-radius: 14px;
@@ -375,7 +375,7 @@
       width: 100%;
     }
 
-    .challenge-prompt-card.show {
+    .invite-card.show {
       display: flex;
     }
 
@@ -595,7 +595,7 @@
       border: 1px solid var(--border-gold);
       border-radius: 20px;
       padding: 14px 16px 22px;
-      margin-bottom: 24px;
+      margin-bottom: 58px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -653,14 +653,14 @@
 
     <section class="card lobby" id="lobbySection">
       <div class="ban-banner" id="banBanner">
-        🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.
+        🚫 تم حظر هذا الجهاز من استخدام الدردشة بسبب تكرار البلاغات أو مخالفة الضوابط.
       </div>
 
       <div class="hero-box">
         <div class="tag-gold">✦ تواصل عشوائي بدون أسماء</div>
         <h1 class="hero-title">تواصل مع القريب والأقرب لك.. وين ما كنت</h1>
         <p class="hero-desc">
-          دردشة مباشرة بهوية مجهولة («أنت» و«الطرف الآخر») لربط الناس الحقيقية فقط، مع عرض الحي والمسافة التقريبية بالكيلومتر، وبنك 5,000 سؤال لكسر الجليد و10,000 سؤال متنوع بدون تكرار.
+          دردشة مباشرة بهوية مجهولة («أنت» و«الطرف الآخر») لربط الناس الحقيقية فقط بدون أي بوتات أو ردود تلقائية، مع عرض الحي والمسافة التقريبية بالكيلومتر، وبنك 5,000 سؤال لكسر الجليد و10,000 سؤال متنوع بدون تكرار.
         </p>
       </div>
 
@@ -668,7 +668,7 @@
         <div class="loc-row">
           <div>
             <div class="loc-text" id="myLocLabel">جاري تحديد موقعك التقريبي...</div>
-            <div class="loc-sub" id="myLocDetail">يدعم تحديد أحياء الرياض وحساب المسافة بالكيلومتر.</div>
+            <div class="loc-sub" id="myLocDetail">يدعم تحديد أحياء الرياض بدقة وحساب المسافة بالكيلومتر، ويعمل لجميع المستخدمين.</div>
           </div>
           <button class="btn btn-soft" id="detectLocBtn" type="button">🎯 تحديث الموقع</button>
         </div>
@@ -680,4 +680,36 @@
     <section class="card chat-view" id="chatSection">
       <div class="partner-bar">
         <div class="partner-info">
-          <div class="partner-
+          <div class="partner-title"><span>●</span><span>الطرف الآخر</span></div>
+          <div class="partner-loc" id="partnerLocText">بانتظار اتصال مستخدم حقيقي...</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-danger" id="reportBtn" type="button" style="padding: 8px 12px; font-size: 12.5px;">🚩 بلاغ</button>
+          <button class="btn btn-soft" id="endBtn" type="button" style="padding: 8px 12px; font-size: 12.5px;">إنهاء</button>
+        </div>
+      </div>
+
+      <div class="mode-bar">
+        <button class="btn btn-soft" id="toggleIceBtn" type="button">❄️ كسر الجليد (5,000)</button>
+        <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات (10,000 سؤال)</button>
+        <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
+      </div>
+
+      <div class="tool-drawer" id="iceDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title" id="iceCounter">سؤال كسر الجليد #1 من 5,000</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-gold" id="nextIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">سؤال جديد</button>
+            <button class="btn btn-soft" id="sendIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">إرسال للشات</button>
+            <button class="btn btn-soft" data-close="iceDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+        <div class="ice-box">
+          <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟</div>
+        </div>
+      </div>
+
+      <div class="tool-drawer" id="quizDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — الفوز من 10</span>
+          <div style="display: flex
