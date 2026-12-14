@@ -560,17 +560,25 @@
 
     .chat-box {
       flex: 1 1 auto;
-      min-height: 79dvh;
-      max-height: 90dvh;
+      min-height: 84dvh;
+      max-height: 93dvh;
       overflow-y: auto;
       overflow-x: hidden;
+      scroll-behavior: smooth;
       background: rgba(252, 248, 238, 0.95);
       border: 1.5px solid rgba(158, 110, 18, 0.30);
       border-radius: 24px;
-      padding: 14px 14px 20px;
+      padding: 14px 14px 22px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .chat-box.compact {
+      min-height: 62dvh;
+      max-height: 72dvh;
+      padding: 10px 12px 14px;
+      gap: 7px;
     }
 
     .chat-quick-bar {
@@ -602,10 +610,14 @@
         gap: 8px;
       }
       .chat-box {
-        min-height: 82dvh;
-        max-height: 92dvh;
+        min-height: 86dvh;
+        max-height: 94dvh;
         border-radius: 20px;
-        padding: 14px 12px 18px;
+        padding: 14px 12px 20px;
+      }
+      .chat-box.compact {
+        min-height: 64dvh;
+        max-height: 74dvh;
       }
       .msg {
         max-width: 88%;
@@ -723,15 +735,33 @@
     .footer {
       background: var(--bg-card);
       border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 14px 16px 22px;
-      margin-bottom: 58px;
+      border-radius: 16px;
+      padding: 8px 12px 10px;
+      margin-bottom: 8px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: 12.5px;
+      gap: 5px;
+      font-size: 11px;
       color: var(--text-muted);
+    }
+    .footer-dhikr {
+      font-size: 11px !important;
+    }
+    .footer-warn {
+      font-size: 11px !important;
+    }
+    .follow-label {
+      font-size: 11.5px !important;
+      margin-top: 0 !important;
+    }
+    .social-links {
+      gap: 8px !important;
+    }
+    .social-links a {
+      padding: 4px 10px !important;
+      font-size: 11px !important;
+      border-radius: 10px !important;
     }
 
     .footer-dhikr {
@@ -846,7 +876,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v22</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v23</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -892,6 +922,7 @@
           <button class="btn btn-soft" id="toggleIceBtn" type="button">❄️ كسر الجليد</button>
           <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات</button>
           <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
+          <button class="btn btn-soft" id="compactChatBtn" type="button">🔎 تصغير</button>
           <button class="btn btn-danger" id="reportBtn" type="button">🚩 بلاغ</button>
           <button class="btn btn-soft" id="endBtn" type="button">إنهاء</button>
         </div>
@@ -2373,6 +2404,18 @@
       document.getElementById("detectLocBtn")?.addEventListener("click", detectLocation);
       document.getElementById("topLocBtn")?.addEventListener("click", detectLocation);
       document.getElementById("startChatBtn")?.addEventListener("click", openChat);
+      document.getElementById("compactChatBtn")?.addEventListener("click", () => {
+        const chatBox = document.getElementById("chatBox");
+        const btn = document.getElementById("compactChatBtn");
+        if (!chatBox) return;
+        const isCompact = chatBox.classList.toggle("compact");
+        if (btn) {
+          btn.classList.toggle("active", isCompact);
+          btn.textContent = isCompact ? "⛶ تكبير" : "🔎 تصغير";
+        }
+        chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+      });
+
       document.getElementById("endBtn")?.addEventListener("click", endChat);
       document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن أقرب مطابقة ثنائية"));
       document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
@@ -2519,19 +2562,29 @@
 
       function returnViewToChatBottomAfterSend() {
         const chatBox = document.getElementById("chatBox");
+        const composer = document.getElementById("chatForm");
         const snapNow = () => {
           if (chatBox) {
+            chatBox.scrollTo({
+              top: chatBox.scrollHeight,
+              behavior: "smooth"
+            });
             chatBox.scrollTop = chatBox.scrollHeight;
           }
-          window.scrollTo({
-            top: document.documentElement.scrollHeight,
-            behavior: "auto"
-          });
+          if (composer) {
+            const rect = composer.getBoundingClientRect();
+            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            if (rect.bottom > vh - 4 || rect.top < 24) {
+              window.scrollTo({
+                top: Math.max(0, window.scrollY + (rect.bottom - vh + 10)),
+                behavior: "smooth"
+              });
+            }
+          }
         };
         snapNow();
         requestAnimationFrame(snapNow);
-        setTimeout(snapNow, 60);
-        setTimeout(snapNow, 220);
+        setTimeout(snapNow, 80);
       }
 
       document.getElementById("msgInput")?.addEventListener("keydown", (e) => {
