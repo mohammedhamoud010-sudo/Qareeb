@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>قَـريـب — منصة التواصل الذهبية (v10)</title>
+  <title>قَـريـب — منصة التواصل الذهبية (v11)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -656,6 +656,75 @@
       font-weight: 800;
       border-radius: 12px;
       padding: 7px 14px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .social-links a:hover {
+      background: rgba(245, 196, 81, 0.22);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .ad-promo-box {
+      margin-top: 4px;
+      background: rgba(245, 196, 81, 0.07);
+      border: 1px solid var(--border-gold);
+      border-radius: 15px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ad-promo-title {
+      color: var(--gold-bright);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .ad-promo-text {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .ad-promo-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ad-pill-btn {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
+      color: #161105;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      border: none;
+      border-radius: 11px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ad-ghost-btn {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-gold);
+      border-radius: 11px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
   </style>
 </head>
@@ -665,7 +734,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • v10</div>
+          <div class="brand-title">قَـريـب • v11</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -826,6 +895,17 @@
         <a href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">تيك توك (@qareeb_app)</a>
         <a href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">تويتر / X (@qareeb__app)</a>
       </div>
+      <div class="ad-promo-box" id="promoAdsSection">
+        <div class="ad-promo-title">📣 للدعاية والإعلان والترويج عبر الحسابات الرسمية</div>
+        <div class="ad-promo-text">
+          للترويج والدعاية والإعلانات والرعايات، تواصل معنا مباشرة عبر حسابات <strong>قَـريـب</strong> الرسمية:
+        </div>
+        <div class="ad-promo-actions">
+          <a class="ad-pill-btn" href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">دعاية وإعلان • تيك توك</a>
+          <a class="ad-pill-btn" href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">دعاية وإعلان • منصة X</a>
+          <button class="ad-ghost-btn" id="copyPromoHandlesBtn" type="button">نسخ حسابات الدعاية والإعلان</button>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -834,6 +914,10 @@
       const params = new URLSearchParams(window.location.search);
       if (params.get("owner") === "qareeb2026") {
         localStorage.setItem("qareeb_owner_flag", "true");
+        try {
+          const cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch (e) {}
       }
       const isOwner = () => localStorage.getItem("qareeb_owner_flag") === "true";
       if (isOwner()) {
@@ -858,7 +942,7 @@
       const db = firebase.database();
 
       function getOrCreateClientId() {
-        const key = "qareeb_client_id_v10";
+        const key = "qareeb_client_id_v11";
         let existing = "";
         try {
           existing = localStorage.getItem(key) || "";
@@ -884,6 +968,7 @@
       let inChatSession = false;
       const renderedMsgKeys = new Set();
       const recentMatchedIds = new Set();
+      const recentMsgTimestamps = [];
       let sessionStartTime = Date.now();
 
       function applyBanUI(banned) {
@@ -1216,27 +1301,60 @@
           .replace(/"/g, "&quot;");
       }
 
+      function sanitizePlainText(val, maxLen = 600) {
+        return String(val ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+      }
+
       function appendChatMessage(sender, text, timeStr) {
         const chatBox = document.getElementById("chatBox");
         if (!chatBox) return;
+        const cleanText = sanitizePlainText(text, 600);
+        if (!cleanText) return;
         const div = document.createElement("div");
         div.className = `msg ${sender === "أنت" ? "me" : "other"}`;
-        const now = timeStr || new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-        div.innerHTML = `<div>${escapeHtml(text)}</div><div class="msg-meta">${escapeHtml(sender)} • ${escapeHtml(now)}</div>`;
+        const now = sanitizePlainText(
+          timeStr || new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+          40
+        );
+        const bodyEl = document.createElement("div");
+        bodyEl.textContent = cleanText;
+        const metaEl = document.createElement("div");
+        metaEl.className = "msg-meta";
+        metaEl.textContent = `${sanitizePlainText(sender, 30)} • ${now}`;
+        div.appendChild(bodyEl);
+        div.appendChild(metaEl);
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
       }
 
+      function isRateLimitedMsg() {
+        const nowMs = Date.now();
+        while (recentMsgTimestamps.length > 0 && nowMs - recentMsgTimestamps[0] > 10000) {
+          recentMsgTimestamps.shift();
+        }
+        if (recentMsgTimestamps.length >= 8) {
+          return true;
+        }
+        recentMsgTimestamps.push(nowMs);
+        return false;
+      }
+
       function sendChatMessageToDb(text) {
         if (isBanned && !isOwner()) return;
+        const cleanText = sanitizePlainText(text, 600);
+        if (!cleanText) return;
         if (!activeRoomRef || !latestPartnerId) {
           appendSystemMessage("بانتظار اكتمال المطابقة الثنائية مع الطرف الآخر قبل إرسال الرسائل.");
+          return;
+        }
+        if (!isOwner() && isRateLimitedMsg()) {
+          appendSystemMessage("تم إرسال رسائل كثيرة خلال ثوانٍ قليلة • تمهل قليلاً للمحافظة على استقرار الغرفة.");
           return;
         }
         const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
         activeRoomRef.push({
           senderId: MY_CLIENT_ID,
-          text: text,
+          text: cleanText,
           time: now,
           createdAt: firebase.database.ServerValue.TIMESTAMP
         });
@@ -2083,6 +2201,19 @@
 
       document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
       document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
+
+      document.getElementById("copyPromoHandlesBtn")?.addEventListener("click", () => {
+        const handlesText = "تيك توك: @qareeb_app | منصة X: @qareeb__app";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(handlesText).then(() => {
+            alert("✅ تم نسخ حسابات الدعاية والإعلان: " + handlesText);
+          }).catch(() => {
+            alert(handlesText);
+          });
+        } else {
+          alert(handlesText);
+        }
+      });
 
       document.getElementById("chatForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
