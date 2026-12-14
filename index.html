@@ -846,7 +846,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v19</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v20</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -1354,7 +1354,15 @@
         return `${relationLabel} • ${districtName}`;
       }
 
-      function triggerChatZoomFocus(lastMsgEl = null) {
+      function scrollChatToBottomNow(chatBox) {
+        if (!chatBox) return;
+        chatBox.scrollTop = chatBox.scrollHeight;
+        requestAnimationFrame(() => {
+          chatBox.scrollTop = chatBox.scrollHeight;
+        });
+      }
+
+      function triggerChatZoomFocus(lastMsgEl = null, isOwnSend = false) {
         const chatBox = document.getElementById("chatBox");
         if (!chatBox) return;
         chatBox.classList.remove("chat-zoom-focus");
@@ -1365,7 +1373,16 @@
           void lastMsgEl.offsetWidth;
           lastMsgEl.classList.add("msg-pop");
         }
-        chatBox.scrollTop = chatBox.scrollHeight;
+        scrollChatToBottomNow(chatBox);
+        if (isOwnSend) {
+          const composer = document.getElementById("chatForm");
+          if (composer) {
+            composer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          setTimeout(() => {
+            scrollChatToBottomNow(chatBox);
+          }, 90);
+        }
         setTimeout(() => {
           chatBox.classList.remove("chat-zoom-focus");
         }, 420);
@@ -1465,7 +1482,7 @@
         div.appendChild(bodyEl);
         div.appendChild(metaEl);
         chatBox.appendChild(div);
-        triggerChatZoomFocus(div);
+        triggerChatZoomFocus(div, sender === "أنت");
       }
 
       function isRateLimitedMsg() {
@@ -2511,7 +2528,7 @@
         }
         sendChatMessageToDb(val);
         input.value = "";
-        triggerChatZoomFocus();
+        triggerChatZoomFocus(null, true);
       });
 
       watchMyBanStatus();
