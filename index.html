@@ -560,14 +560,14 @@
 
     .chat-box {
       flex: 1 1 auto;
-      min-height: 72dvh;
-      max-height: 84dvh;
+      min-height: 79dvh;
+      max-height: 90dvh;
       overflow-y: auto;
       overflow-x: hidden;
       background: rgba(252, 248, 238, 0.95);
       border: 1.5px solid rgba(158, 110, 18, 0.30);
       border-radius: 24px;
-      padding: 14px 14px 18px;
+      padding: 14px 14px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -602,10 +602,10 @@
         gap: 8px;
       }
       .chat-box {
-        min-height: 75dvh;
-        max-height: 86dvh;
+        min-height: 82dvh;
+        max-height: 92dvh;
         border-radius: 20px;
-        padding: 14px 12px;
+        padding: 14px 12px 18px;
       }
       .msg {
         max-width: 88%;
@@ -846,7 +846,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v21</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v22</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -2519,27 +2519,34 @@
 
       function returnViewToChatBottomAfterSend() {
         const chatBox = document.getElementById("chatBox");
-        const composer = document.getElementById("chatForm");
         const snapNow = () => {
           if (chatBox) {
             chatBox.scrollTop = chatBox.scrollHeight;
           }
-          if (composer) {
-            const rect = composer.getBoundingClientRect();
-            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-            if (rect.bottom > vh - 4 || rect.top < 40) {
-              window.scrollTo({
-                top: Math.max(0, window.scrollY + (rect.bottom - vh + 12)),
-                behavior: "auto"
-              });
-            }
-          }
+          window.scrollTo({
+            top: document.documentElement.scrollHeight,
+            behavior: "auto"
+          });
         };
         snapNow();
         requestAnimationFrame(snapNow);
-        setTimeout(snapNow, 50);
-        setTimeout(snapNow, 180);
+        setTimeout(snapNow, 60);
+        setTimeout(snapNow, 220);
       }
+
+      document.getElementById("msgInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const form = document.getElementById("chatForm");
+          if (form) {
+            if (typeof form.requestSubmit === "function") {
+              form.requestSubmit();
+            } else {
+              form.dispatchEvent(new Event("submit", { cancelable: true }));
+            }
+          }
+        }
+      });
 
       document.getElementById("chatForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
