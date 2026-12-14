@@ -809,7 +809,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v15</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v17</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -1308,11 +1308,13 @@
 
       function formatPartnerDistanceAndDistrict(otherData) {
         const d = otherData || {};
-        const districtName = sanitizePlainText(d.district || state.myDistrictName || "حي قريب", 40);
+        const districtName = sanitizePlainText(d.district || state.myDistrictName || "حي الجنادرية", 40);
         const oLat = typeof d.lat === "number" ? d.lat : state.myLat;
         const oLon = typeof d.lon === "number" ? d.lon : state.myLon;
-        const km = Math.max(0, Math.round(haversineKm(state.myLat, state.myLon, oLat, oLon)));
-        return `يبعد عنك ${km} كم • ${districtName}`;
+        const distKm = haversineKm(state.myLat, state.myLon, oLat, oLon);
+        const isNear = (d.district && d.district === state.myDistrictName) || distKm <= 12;
+        const relationLabel = isNear ? "قريب لكن غريب" : "بعيد وغريب";
+        return `${relationLabel} • ${districtName}`;
       }
 
       function triggerChatZoomFocus() {
@@ -1501,7 +1503,12 @@
         state.partnerLocText = distLabel;
         if (pLoc) pLoc.textContent = distLabel;
 
-        appendSystemMessage("تمت المطابقة الثنائية بنجاح • هذه الغرفة خاصة بك وبالطرف الآخر فقط.");
+        db.ref(`rooms/${roomId}/meta`).update({
+          active: true,
+          members: [MY_CLIENT_ID, partnerId],
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+        appendSystemMessage("تمت المطابقة الثنائية بنجاح • الغرفة شغالة وخاصة بك وبالطرف الآخر فقط.");
 
         activeRoomRef = db.ref(`rooms/${roomId}/messages`);
         activeRoomRef.limitToLast(40).on("child_added", (snap) => {
@@ -1636,8 +1643,10 @@
         const activeEntries = {};
         Object.keys(rawMap).forEach((id) => {
           const entry = rawMap[id];
-          if (entry && entry.online !== false) {
+          if (isEntryFresh(entry)) {
             activeEntries[id] = entry;
+          } else if (entry && id !== MY_CLIENT_ID) {
+            db.ref("presence/" + id).remove().catch(() => {});
           }
         });
 
@@ -1665,14 +1674,18 @@
         }
 
         if (currentPairRoomId && latestPartnerId && !activeEntries[latestPartnerId]) {
+          const leftRoomId = currentPairRoomId;
+          const chatBox = document.getElementById("chatBox");
+          if (chatBox) chatBox.innerHTML = "";
           detachPairListeners();
           resetLocalChallengeStates();
           latestPartnerId = null;
+          db.ref("rooms/" + leftRoomId).remove().catch(() => {});
           const pLoc = document.getElementById("partnerLocText");
-          state.partnerLocText = "غادر الطرف الآخر • جاري البحث عن مطابقة جديدة...";
+          state.partnerLocText = "تم طرد/خروج الطرف الآخر • جاري مطابقتك مع شخص آخر...";
           if (pLoc) pLoc.textContent = state.partnerLocText;
-          appendSystemMessage("غادر الطرف الآخر الغرفة • جاري مطابقتك مع شخص متاح حسب عدد المتصلين.");
-          pushMyPresenceData({ searching: true, partnerId: null, roomId: null });
+          appendSystemMessage("خرج الطرف الآخر وتم طرده وإنهاء الغرفة • جاري البحث عن طرف جديد.");
+          pushMyPresenceData({ searching: true, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
           return;
         }
 
@@ -1761,20 +1774,112 @@
         return BANNED_WORDS.some((w) => lower.includes(w));
       }
 
+      let presenceHeartbeatTimer = null;
+      let awayKickTimer = null;
+      const AWAY_KICK_MS = 5000;
+
+      function isEntryFresh(entry) {
+        if (!entry || entry.online === false || entry.kicked === true) return false;
+        if (typeof entry.awaySince === "number" && (Date.now() - entry.awaySince) >= AWAY_KICK_MS) {
+          return false;
+        }
+        const ts = entry.lastSeen || entry.joinedAt;
+        if (typeof ts === "number" && (Date.now() - ts) > 12000) {
+          return false;
+        }
+        return true;
+      }
+
+      function kickSelfForLeaving(roomToClear = null) {
+        const myRef = db.ref("presence/" + MY_CLIENT_ID);
+        const roomIdToWipe = roomToClear || currentPairRoomId;
+        detachPairListeners();
+        resetLocalChallengeStates();
+        inChatSession = false;
+        latestPartnerId = null;
+
+        if (roomIdToWipe) {
+          db.ref("rooms/" + roomIdToWipe).remove().catch(() => {});
+        }
+        myRef.remove().catch(() => {});
+
+        const lobby = document.getElementById("lobbySection");
+        const chat = document.getElementById("chatSection");
+        if (chat) chat.classList.remove("active");
+        if (lobby) lobby.style.display = "flex";
+      }
+
+      function touchMyPresence() {
+        if (!inChatSession && document.visibilityState === "hidden") return;
+        const myRef = db.ref("presence/" + MY_CLIENT_ID);
+        myRef.update({
+          online: true,
+          kicked: false,
+          awaySince: null,
+          searching: inChatSession && !currentPairRoomId,
+          district: state.myDistrictName,
+          lat: state.myLat,
+          lon: state.myLon,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      }
+
       function syncRealUsersCount() {
         const presenceRef = db.ref("presence");
         const myRef = presenceRef.child(MY_CLIENT_ID);
 
         myRef.set({
           online: true,
+          kicked: false,
+          awaySince: null,
           searching: inChatSession,
           partnerId: null,
           roomId: null,
           district: state.myDistrictName,
-          joinedAt: firebase.database.ServerValue.TIMESTAMP
+          lat: state.myLat,
+          lon: state.myLon,
+          joinedAt: firebase.database.ServerValue.TIMESTAMP,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
         });
 
         myRef.onDisconnect().remove();
+
+        if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+        presenceHeartbeatTimer = setInterval(() => {
+          touchMyPresence();
+        }, 2500);
+
+        document.addEventListener("visibilitychange", () => {
+          const roomSnap = currentPairRoomId;
+          if (document.visibilityState === "hidden") {
+            myRef.update({
+              awaySince: firebase.database.ServerValue.TIMESTAMP,
+              lastSeen: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
+            if (awayKickTimer) clearTimeout(awayKickTimer);
+            awayKickTimer = setTimeout(() => {
+              if (document.visibilityState === "hidden") {
+                kickSelfForLeaving(roomSnap);
+              }
+            }, AWAY_KICK_MS);
+          } else {
+            if (awayKickTimer) {
+              clearTimeout(awayKickTimer);
+              awayKickTimer = null;
+            }
+            touchMyPresence();
+          }
+        });
+
+        window.addEventListener("pagehide", () => {
+          const roomSnap = currentPairRoomId;
+          if (roomSnap) {
+            db.ref("rooms/" + roomSnap).remove().catch(() => {});
+          }
+          try {
+            myRef.remove();
+          } catch (e) {}
+        });
 
         presenceRef.on("value", (snap) => {
           attemptPairMatching(snap.val() || {});
