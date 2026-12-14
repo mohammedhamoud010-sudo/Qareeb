@@ -563,14 +563,37 @@
       min-height: 72dvh;
       max-height: 84dvh;
       overflow-y: auto;
-      background: rgba(252, 248, 238, 0.92);
+      overflow-x: hidden;
+      background: rgba(252, 248, 238, 0.95);
       border: 1.5px solid rgba(158, 110, 18, 0.30);
       border-radius: 24px;
-      padding: 18px 16px;
+      padding: 14px 14px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      gap: 10px;
+    }
+
+    .chat-quick-bar {
+      position: sticky;
+      top: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(250, 244, 230, 0.96);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 4px 14px rgba(35, 29, 20, 0.06);
+    }
+
+    .chat-quick-bar .btn {
+      padding: 7px 10px;
+      font-size: 11.5px;
+      border-radius: 11px;
+      flex: 1 1 auto;
+      min-width: fit-content;
     }
 
     @media (max-width: 600px) {
@@ -590,10 +613,24 @@
       }
     }
 
+    .chat-box {
+      transform-origin: center bottom;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
     .chat-box.chat-zoom-focus {
-      transform: scale(1.015);
+      transform: scale(1.007);
       border-color: var(--gold-bright);
-      box-shadow: 0 14px 36px rgba(245, 196, 81, 0.22);
+      box-shadow: 0 10px 26px rgba(158, 110, 18, 0.16);
+    }
+
+    .msg.msg-pop {
+      animation: msgPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes msgPopIn {
+      0% { transform: scale(0.97); }
+      100% { transform: scale(1); }
     }
 
     .composer {
@@ -809,7 +846,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v17</div>
+          <div class="brand-title">قَـريـب • النسخة التاريخية v19</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -846,109 +883,109 @@
     </section>
 
     <section class="card chat-view" id="chatSection">
-      <div class="mode-bar">
-        <button class="btn btn-soft" id="toggleIceBtn" type="button">❄️ كسر الجليد (5,000)</button>
-        <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات (10,000 سؤال)</button>
-        <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
-        <button class="btn btn-danger" id="reportBtn" type="button" style="padding: 9px 12px; font-size: 12.5px;">🚩 بلاغ</button>
-        <button class="btn btn-soft" id="endBtn" type="button" style="padding: 9px 12px; font-size: 12.5px;">إنهاء</button>
-      </div>
-
-      <div class="tool-drawer" id="iceDrawer">
-        <div class="drawer-head">
-          <span class="drawer-title" id="iceCounter">سؤال كسر الجليد #1 من 5,000</span>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-gold" id="nextIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">سؤال جديد</button>
-            <button class="btn btn-soft" id="sendIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">إرسال للشات</button>
-            <button class="btn btn-soft" data-close="iceDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
-          </div>
-        </div>
-        <div class="ice-box">
-          <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان، وين تروح؟</div>
-        </div>
-      </div>
-
-      <div class="tool-drawer" id="quizDrawer">
-        <div class="drawer-head">
-          <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — الفوز من 10</span>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 7px 11px; font-size: 12px;">إعادة من 0</button>
-            <button class="btn btn-soft" data-close="quizDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
-          </div>
-        </div>
-
-        <div class="quiz-gate" id="quizGateBox">
-          <div class="quiz-gate-title">تحدي المعلومات يتطلب قبول الطرف الثاني أولاً</div>
-          <div class="quiz-gate-desc">
-            لن يبدأ تحدي المعلومات إلا بعد إرسال الدعوة وقبول الطرف الثاني لها في غرفتكما الثنائية.
-          </div>
-
-          <div class="invite-card" id="quizIncomingBox">
-            <div style="font-size: 14px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك لتحدي المعلومات: هل تقبل؟</div>
-            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-              <button class="btn btn-gold" id="acceptIncomingQuizBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✅ قبول التحدي</button>
-              <button class="btn btn-danger" id="rejectIncomingQuizBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✕ رفض التحدي</button>
-            </div>
-          </div>
-
-          <div class="loc-sub" id="approvalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة التحدي: لم يتم إرسال دعوة بعد</div>
-          <button class="btn btn-gold" id="acceptChallengeBtn" type="button">⚡ إرسال دعوة تحدي المعلومات</button>
-        </div>
-
-        <div class="quiz-stage" id="quizStageBox">
-          <div class="quiz-meta">
-            <span id="quizNumberLabel">سؤال #1 من 10,000 • ثقافة عامة</span>
-            <span class="score-pill" id="quizScoreLabel">أنت: 0 / 10 — الطرف الآخر: 0 / 10</span>
-          </div>
-          <div class="quiz-q" id="quizQuestionText"></div>
-          <div class="options-grid" id="quizOptionsGrid">
-            <button class="opt-btn" type="button" data-idx="0"></button>
-            <button class="opt-btn" type="button" data-idx="1"></button>
-            <button class="opt-btn" type="button" data-idx="2"></button>
-            <button class="opt-btn" type="button" data-idx="3"></button>
-          </div>
-          <div class="loc-sub" id="quizStatusNote">اختر الإجابة الصحيحة للانتقال تلقائياً إلى سؤال جديد بدون تكرار.</div>
-        </div>
-      </div>
-
-      <div class="tool-drawer" id="xoDrawer">
-        <div class="drawer-head">
-          <span class="drawer-title">❌⭕ لعبة إكس أو</span>
-          <div style="display: flex; gap: 6px;">
-            <button class="btn btn-soft" id="resetXoBtn" type="button" style="padding: 7px 11px; font-size: 12px;">جولة جديدة</button>
-            <button class="btn btn-soft" data-close="xoDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
-          </div>
-        </div>
-
-        <div class="quiz-gate" id="xoGateBox">
-          <div class="quiz-gate-title">لعبة إكس أو تتطلب قبول الطرف الثاني أولاً</div>
-          <div class="quiz-gate-desc">
-            أرسل دعوة إكس أو؛ ولن تفتح اللوحة إلا بعد قبول الطرف الثاني في غرفتكما الثنائية.
-          </div>
-
-          <div class="invite-card" id="xoIncomingBox">
-            <div style="font-size: 14px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك للعب إكس أو: هل تقبل؟</div>
-            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-              <button class="btn btn-gold" id="acceptIncomingXoBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✅ قبول اللعبة</button>
-              <button class="btn btn-danger" id="rejectIncomingXoBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✕ رفض اللعبة</button>
-            </div>
-          </div>
-
-          <div class="loc-sub" id="xoApprovalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة الدعوة: لم يتم الإرسال بعد</div>
-          <button class="btn btn-gold" id="sendXoInviteBtn" type="button">⚡ إرسال دعوة إكس أو</button>
-        </div>
-
-        <div class="xo-stage" id="xoStageBox">
-          <div class="loc-sub" id="xoStatusText" style="text-align: center;">دورك الآن (X)</div>
-          <div class="xo-board" id="xoBoard"></div>
-        </div>
-      </div>
-
       <div class="partner-above-chat" id="partnerAboveChat">
         <span class="partner-above-badge" id="partnerLocText">جاري البحث عن أقرب مطابقة ثنائية...</span>
       </div>
 
-      <div class="chat-box" id="chatBox" aria-live="polite"></div>
+      <div class="chat-box" id="chatBox" aria-live="polite">
+        <div class="chat-quick-bar">
+          <button class="btn btn-soft" id="toggleIceBtn" type="button">❄️ كسر الجليد</button>
+          <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات</button>
+          <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
+          <button class="btn btn-danger" id="reportBtn" type="button">🚩 بلاغ</button>
+          <button class="btn btn-soft" id="endBtn" type="button">إنهاء</button>
+        </div>
+
+        <div class="tool-drawer" id="iceDrawer">
+          <div class="drawer-head">
+            <span class="drawer-title" id="iceCounter">سؤال كسر الجليد #1 من 5,000</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-gold" id="nextIceBtn" type="button" style="padding: 6px 11px; font-size: 12px;">سؤال جديد</button>
+              <button class="btn btn-soft" id="sendIceBtn" type="button" style="padding: 6px 11px; font-size: 12px;">إرسال للشات</button>
+              <button class="btn btn-soft" data-close="iceDrawer" type="button" style="padding: 6px 10px; font-size: 12px;">✕</button>
+            </div>
+          </div>
+          <div class="ice-box">
+            <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان، وين تروح؟</div>
+          </div>
+        </div>
+
+        <div class="tool-drawer" id="quizDrawer">
+          <div class="drawer-head">
+            <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — من 10</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 6px 10px; font-size: 12px;">إعادة</button>
+              <button class="btn btn-soft" data-close="quizDrawer" type="button" style="padding: 6px 10px; font-size: 12px;">✕</button>
+            </div>
+          </div>
+
+          <div class="quiz-gate" id="quizGateBox">
+            <div class="quiz-gate-title">خصم ثاني • قبول أو رفض التحدي</div>
+            <div class="quiz-gate-desc">
+              أرسل الدعوة للطرف الثاني أو اقبل/ارفض الدعوة الواردة مباشرة.
+            </div>
+
+            <div class="invite-card" id="quizIncomingBox">
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك لتحدي المعلومات: قبول أو رفض؟</div>
+              <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-gold" id="acceptIncomingQuizBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✅ قبول</button>
+                <button class="btn btn-danger" id="rejectIncomingQuizBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✕ رفض</button>
+              </div>
+            </div>
+
+            <div class="loc-sub" id="approvalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة التحدي: لم يتم إرسال دعوة بعد</div>
+            <button class="btn btn-gold" id="acceptChallengeBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة التحدي</button>
+          </div>
+
+          <div class="quiz-stage" id="quizStageBox">
+            <div class="quiz-meta">
+              <span id="quizNumberLabel">سؤال #1 من 10,000 • ثقافة عامة</span>
+              <span class="score-pill" id="quizScoreLabel">أنت: 0 / 10 — الطرف الآخر: 0 / 10</span>
+            </div>
+            <div class="quiz-q" id="quizQuestionText"></div>
+            <div class="options-grid" id="quizOptionsGrid">
+              <button class="opt-btn" type="button" data-idx="0"></button>
+              <button class="opt-btn" type="button" data-idx="1"></button>
+              <button class="opt-btn" type="button" data-idx="2"></button>
+              <button class="opt-btn" type="button" data-idx="3"></button>
+            </div>
+            <div class="loc-sub" id="quizStatusNote">اختر الإجابة الصحيحة للانتقال تلقائياً إلى سؤال جديد بدون تكرار.</div>
+          </div>
+        </div>
+
+        <div class="tool-drawer" id="xoDrawer">
+          <div class="drawer-head">
+            <span class="drawer-title">❌⭕ لعبة إكس أو</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn btn-soft" id="resetXoBtn" type="button" style="padding: 6px 10px; font-size: 12px;">جولة جديدة</button>
+              <button class="btn btn-soft" data-close="xoDrawer" type="button" style="padding: 6px 10px; font-size: 12px;">✕</button>
+            </div>
+          </div>
+
+          <div class="quiz-gate" id="xoGateBox">
+            <div class="quiz-gate-title">خصم ثاني • قبول أو رفض إكس أو</div>
+            <div class="quiz-gate-desc">
+              أرسل دعوة إكس أو للطرف الثاني أو اقبل/ارفض الدعوة مباشرة.
+            </div>
+
+            <div class="invite-card" id="xoIncomingBox">
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك للعب إكس أو: قبول أو رفض؟</div>
+              <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-gold" id="acceptIncomingXoBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✅ قبول</button>
+                <button class="btn btn-danger" id="rejectIncomingXoBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✕ رفض</button>
+              </div>
+            </div>
+
+            <div class="loc-sub" id="xoApprovalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة الدعوة: لم يتم الإرسال بعد</div>
+            <button class="btn btn-gold" id="sendXoInviteBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة إكس أو</button>
+          </div>
+
+          <div class="xo-stage" id="xoStageBox">
+            <div class="loc-sub" id="xoStatusText" style="text-align: center;">دورك الآن (X)</div>
+            <div class="xo-board" id="xoBoard"></div>
+          </div>
+        </div>
+      </div>
 
       <form class="composer" id="chatForm">
         <button class="btn btn-gold" id="nextPartnerBtn" type="button">⏭ التالي</button>
@@ -1317,17 +1354,21 @@
         return `${relationLabel} • ${districtName}`;
       }
 
-      function triggerChatZoomFocus() {
+      function triggerChatZoomFocus(lastMsgEl = null) {
         const chatBox = document.getElementById("chatBox");
         if (!chatBox) return;
         chatBox.classList.remove("chat-zoom-focus");
         void chatBox.offsetWidth;
         chatBox.classList.add("chat-zoom-focus");
-        chatBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (lastMsgEl) {
+          lastMsgEl.classList.remove("msg-pop");
+          void lastMsgEl.offsetWidth;
+          lastMsgEl.classList.add("msg-pop");
+        }
         chatBox.scrollTop = chatBox.scrollHeight;
         setTimeout(() => {
           chatBox.classList.remove("chat-zoom-focus");
-        }, 900);
+        }, 420);
       }
 
       function updateLocationUI(lat, lon) {
@@ -1368,6 +1409,19 @@
         } else {
           updateLocationUI(24.7136, 46.6753);
         }
+      }
+
+      function clearChatMessagesOnly() {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        Array.from(chatBox.children).forEach((child) => {
+          if (
+            !child.classList.contains("chat-quick-bar") &&
+            !child.classList.contains("tool-drawer")
+          ) {
+            child.remove();
+          }
+        });
       }
 
       function appendSystemMessage(text) {
@@ -1411,7 +1465,7 @@
         div.appendChild(bodyEl);
         div.appendChild(metaEl);
         chatBox.appendChild(div);
-        chatBox.scrollTop = chatBox.scrollHeight;
+        triggerChatZoomFocus(div);
       }
 
       function isRateLimitedMsg() {
@@ -1915,8 +1969,7 @@
         resetLocalChallengeStates();
         latestPartnerId = null;
 
-        const chatBox = document.getElementById("chatBox");
-        if (chatBox) chatBox.innerHTML = "";
+        clearChatMessagesOnly();
 
         if (prevPartnerId && presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
           db.ref("presence/" + prevPartnerId).update({
@@ -2312,7 +2365,7 @@
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-close");
           if (targetId) document.getElementById(targetId)?.classList.remove("open");
-          document.querySelectorAll(".mode-bar .btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".chat-quick-bar .btn").forEach((b) => b.classList.remove("active"));
         });
       });
 
