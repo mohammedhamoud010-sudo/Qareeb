@@ -2876,7 +2876,11 @@
 
       let presenceHeartbeatTimer = null;
       let awayKickTimer = null;
-      const AWAY_KICK_MS = 5000;
+      let idleKickTimer = null;
+      let lastActivityAtMs = Date.now();
+      let kickedForIdle = false;
+      const AWAY_KICK_MS = 10000; // 10 ثواني للمغادرة إلى الواجهة
+      const IDLE_KICK_MS = 20 * 60 * 1000; // ثلث ساعة (20 دقيقة) للخمول والطرد لإعادة الدخول
 
       function isEntryFresh(entry) {
         if (!entry || entry.online === false || entry.kicked === true) return false;
@@ -2890,7 +2894,8 @@
         return true;
       }
 
-      function kickSelfForLeaving(roomToClear = null) {
+      function kickSelfForLeaving(roomToClear = null, options = {}) {
+        const isIdleKick = Boolean(options.idle);
         const myRef = db.ref("presence/" + MY_CLIENT_ID);
         const roomIdToWipe = roomToClear || currentPairRoomId;
         detachPairListeners();
@@ -2907,9 +2912,52 @@
         const chat = document.getElementById("chatSection");
         if (chat) chat.classList.remove("active");
         if (lobby) lobby.style.display = "flex";
+
+        if (isIdleKick) {
+          kickedForIdle = true;
+          const locDetailEl = document.getElementById("myLocDetail");
+          if (locDetailEl) {
+            locDetailEl.textContent = "تم إخراجك من الجلسة بعد خمول أكثر من ثلث ساعة (20 دقيقة) • اضغط على بدء الدردشة للدخول من جديد.";
+            locDetailEl.style.color = "#8f1d1d";
+            locDetailEl.style.fontWeight = "800";
+          }
+          alert("تم إخراجك من الموقع/الجلسة بسبب الخمول لأكثر من ثلث ساعة (20 دقيقة). يمكنك الدخول من جديد عند العودة.");
+        }
+      }
+
+      function scheduleIdleKickTimer() {
+        if (idleKickTimer) {
+          clearTimeout(idleKickTimer);
+          idleKickTimer = null;
+        }
+        idleKickTimer = setTimeout(() => {
+          const elapsed = Date.now() - lastActivityAtMs;
+          if (elapsed >= IDLE_KICK_MS) {
+            kickSelfForLeaving(currentPairRoomId, { idle: true });
+          } else {
+            scheduleIdleKickTimer();
+          }
+        }, IDLE_KICK_MS);
+      }
+
+      function recordUserActivity(shouldRejoinPresence = false) {
+        lastActivityAtMs = Date.now();
+        if (kickedForIdle) {
+          kickedForIdle = false;
+          const locDetailEl = document.getElementById("myLocDetail");
+          if (locDetailEl) {
+            locDetailEl.style.color = "";
+            locDetailEl.style.fontWeight = "";
+          }
+          if (shouldRejoinPresence && !isBanned) {
+            touchMyPresence();
+          }
+        }
+        scheduleIdleKickTimer();
       }
 
       function touchMyPresence() {
+        if (kickedForIdle) return;
         if (!inChatSession && document.visibilityState === "hidden") return;
         const myRef = db.ref("presence/" + MY_CLIENT_ID);
         const ipVal = myDetectedIp || getCachedClientIp() || null;
@@ -2945,6 +2993,13 @@
         });
 
         myRef.onDisconnect().remove();
+        scheduleIdleKickTimer();
+
+        ["pointerdown", "keydown", "touchstart", "scroll", "wheel"].forEach((evName) => {
+          document.addEventListener(evName, () => {
+            recordUserActivity(false);
+          }, { passive: true });
+        });
 
         if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
         presenceHeartbeatTimer = setInterval(() => {
@@ -2961,7 +3016,7 @@
             if (awayKickTimer) clearTimeout(awayKickTimer);
             awayKickTimer = setTimeout(() => {
               if (document.visibilityState === "hidden") {
-                kickSelfForLeaving(roomSnap);
+                kickSelfForLeaving(roomSnap, { idle: false });
               }
             }, AWAY_KICK_MS);
           } else {
@@ -2969,6 +3024,7 @@
               clearTimeout(awayKickTimer);
               awayKickTimer = null;
             }
+            recordUserActivity(true);
             touchMyPresence();
           }
         });
@@ -3504,6 +3560,9 @@
           setPrivacyModalOpen(true);
           return;
         }
+        kickedForIdle = false;
+        lastActivityAtMs = Date.now();
+        scheduleIdleKickTimer();
         inChatSession = true;
         const lobby = document.getElementById("lobbySection");
         const chat = document.getElementById("chatSection");
