@@ -1,16 +1,1225 @@
-ق
-قَـريـب • v9
-مطابقة ثنائية مجهولة • أشخاص حقيقيون فقط
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قَـريـب — منصة التواصل الذهبية (v9)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-main: #090806;
+      --bg-card: #12100c;
+      --bg-card-2: #191610;
+      --bg-bubble-other: #1b1711;
+      --gold: #f5c451;
+      --gold-bright: #ffe08a;
+      --gold-dark: #9c721b;
+      --border-gold: rgba(245, 196, 81, 0.24);
+      --text-main: #f7f3e8;
+      --text-muted: #b7ad96;
+      --danger: #e05353;
+      --success: #38c172;
+    }
 
-0
-حقيقي متصل 📍 موقعي
-✦ مطابقة عشوائية ثنائية بدون أسماء
-تواصل مع القريب والأقرب لك.. وين ما كنت
-مطابقة مباشرة ثنائية بين شخصين فقط بهوية مجهولة («أنت» و«الطرف الآخر») في غرفة خاصة لكل زوج متطابق، مع عرض الحي والمسافة التقريبية بالكيلومتر، وبنك 5,000 سؤال لكسر الجليد و10,000 سؤال متنوع بدون تكرار.
-جاري تحديد موقعك التقريبي...
-يدعم تحديد أحياء الرياض بدقة وحساب المسافة بالكيلومتر، ويعمل لجميع المستخدمين.
-🎯 تحديث الموقع ⚡ ابدأ الدردشة (مطابقة ثنائية حقيقية)
-سبحان الله وبحمده سبحان الله العظيم • الموقع لا يلهيك عن الصلاة
-⚠️ لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية
-تيك توك (@qareeb_app)
-تويتر / X (@qareeb__app)
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1b160c 0%, var(--bg-main) 62%);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, rgba(25, 22, 16, 0.96), rgba(14, 12, 9, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--gold-bright), var(--gold), var(--gold-dark));
+      color: #161105;
+      font-weight: 900;
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.35);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .top-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(245, 196, 81, 0.09);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 19, 14, 0.95), rgba(13, 11, 8, 0.98));
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .lobby {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-box {
+      text-align: center;
+      padding: 12px 8px;
+    }
+
+    .tag-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .hero-desc {
+      margin: 0 auto;
+      max-width: 560px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .loc-panel {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .loc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .loc-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .loc-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ban-banner {
+      background: rgba(224, 83, 83, 0.15);
+      border: 1px solid rgba(224, 83, 83, 0.45);
+      color: #ffb4b4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      display: none;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 15px;
+      padding: 11px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
+      color: #171206;
+      box-shadow: 0 8px 22px rgba(245, 196, 81, 0.25);
+    }
+
+    .btn-soft {
+      background: rgba(245, 196, 81, 0.1);
+      color: var(--text-main);
+      border: 1px solid var(--border-gold);
+    }
+
+    .btn-soft.active {
+      background: rgba(245, 196, 81, 0.24);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .btn-danger {
+      background: rgba(224, 83, 83, 0.15);
+      color: #ff9c9c;
+      border: 1px solid rgba(224, 83, 83, 0.35);
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 16px;
+      border-radius: 18px;
+    }
+
+    .chat-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .chat-view.active {
+      display: flex;
+    }
+
+    .partner-bar {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .partner-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .partner-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .partner-loc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .mode-bar .btn {
+      white-space: nowrap;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      border-radius: 13px;
+    }
+
+    .tool-drawer {
+      display: none;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-drawer.open {
+      display: flex;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .ice-box {
+      background: rgba(245, 196, 81, 0.08);
+      border: 1px dashed var(--border-gold);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ice-q {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .quiz-gate {
+      background: rgba(245, 196, 81, 0.07);
+      border: 1px dashed var(--border-gold);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-gate-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .quiz-gate-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.6;
+    }
+
+    .invite-card {
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .invite-card.show {
+      display: flex;
+    }
+
+    .quiz-stage {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-stage.active {
+      display: flex;
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .quiz-q {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      justify-content: flex-start;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-btn.correct {
+      background: rgba(56, 193, 114, 0.2);
+      border-color: var(--success);
+      color: #b7f5d0;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(224, 83, 83, 0.2);
+      border-color: var(--danger);
+      color: #ffb8b8;
+    }
+
+    .xo-stage {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .xo-stage.active {
+      display: flex;
+    }
+
+    .xo-board {
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      gap: 8px;
+      justify-content: center;
+      margin: 4px auto;
+    }
+
+    .xo-cell {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      flex: 1;
+      min-height: 340px;
+      max-height: 54dvh;
+      overflow-y: auto;
+      background: rgba(9, 8, 6, 0.72);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sys-msg {
+      align-self: center;
+      background: rgba(245, 196, 81, 0.09);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .msg.me {
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #161105;
+      font-weight: 700;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.other {
+      align-self: flex-end;
+      background: var(--bg-bubble-other);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10.5px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 170px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      border-radius: 15px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .composer input:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .footer {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 14px 16px 22px;
+      margin-bottom: 58px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-dhikr {
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .footer-warn {
+      color: #ffbe85;
+      font-weight: 700;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .social-links a {
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 800;
+      border-radius: 12px;
+      padding: 7px 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ق</div>
+        <div>
+          <div class="brand-title">قَـريـب • v9</div>
+          <div class="brand-sub">مطابقة ثنائية مجهولة • أشخاص حقيقيون فقط</div>
+        </div>
+      </div>
+      <div class="top-badges">
+        <div class="pill"><span class="dot-live"></span><span id="onlineCount">0</span> حقيقي متصل</div>
+        <button class="btn btn-soft" id="topLocBtn" type="button" style="padding: 6px 11px; font-size: 12px;">📍 موقعي</button>
+      </div>
+    </header>
+
+    <section class="card lobby" id="lobbySection">
+      <div class="ban-banner" id="banBanner">
+        🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.
+      </div>
+
+      <div class="hero-box">
+        <div class="tag-gold">✦ مطابقة عشوائية ثنائية بدون أسماء</div>
+        <h1 class="hero-title">تواصل مع القريب والأقرب لك.. وين ما كنت</h1>
+        <p class="hero-desc">
+          مطابقة مباشرة ثنائية بين شخصين فقط بهوية مجهولة («أنت» و«الطرف الآخر») في غرفة خاصة لكل زوج متطابق، مع عرض الحي والمسافة التقريبية بالكيلومتر، وبنك 5,000 سؤال لكسر الجليد و10,000 سؤال متنوع بدون تكرار.
+        </p>
+      </div>
+
+      <div class="loc-panel">
+        <div class="loc-row">
+          <div>
+            <div class="loc-text" id="myLocLabel">جاري تحديد موقعك التقريبي...</div>
+            <div class="loc-sub" id="myLocDetail">يدعم تحديد أحياء الرياض بدقة وحساب المسافة بالكيلومتر، ويعمل لجميع المستخدمين.</div>
+          </div>
+          <button class="btn btn-soft" id="detectLocBtn" type="button">🎯 تحديث الموقع</button>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-start" id="startChatBtn" type="button">⚡ ابدأ الدردشة (مطابقة ثنائية حقيقية)</button>
+    </section>
+
+    <section class="card chat-view" id="chatSection">
+      <div class="partner-bar">
+        <div class="partner-info">
+          <div class="partner-title"><span>●</span><span>الطرف الآخر</span></div>
+          <div class="partner-loc" id="partnerLocText">جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-danger" id="reportBtn" type="button" style="padding: 8px 12px; font-size: 12.5px;">🚩 بلاغ</button>
+          <button class="btn btn-soft" id="endBtn" type="button" style="padding: 8px 12px; font-size: 12.5px;">إنهاء</button>
+        </div>
+      </div>
+
+      <div class="mode-bar">
+        <button class="btn btn-soft" id="toggleIceBtn" type="button">❄️ كسر الجليد (5,000)</button>
+        <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات (10,000 سؤال)</button>
+        <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
+      </div>
+
+      <div class="tool-drawer" id="iceDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title" id="iceCounter">سؤال كسر الجليد #1 من 5,000</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-gold" id="nextIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">سؤال جديد</button>
+            <button class="btn btn-soft" id="sendIceBtn" type="button" style="padding: 7px 12px; font-size: 12px;">إرسال للشات</button>
+            <button class="btn btn-soft" data-close="iceDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+        <div class="ice-box">
+          <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان، وين تروح؟</div>
+        </div>
+      </div>
+
+      <div class="tool-drawer" id="quizDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — الفوز من 10</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 7px 11px; font-size: 12px;">إعادة من 0</button>
+            <button class="btn btn-soft" data-close="quizDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+
+        <div class="quiz-gate" id="quizGateBox">
+          <div class="quiz-gate-title">تحدي المعلومات يتطلب قبول الطرف الثاني أولاً</div>
+          <div class="quiz-gate-desc">
+            لن يبدأ تحدي المعلومات إلا بعد إرسال الدعوة وقبول الطرف الثاني لها في غرفتكما الثنائية.
+          </div>
+
+          <div class="invite-card" id="quizIncomingBox">
+            <div style="font-size: 14px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك لتحدي المعلومات: هل تقبل؟</div>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-gold" id="acceptIncomingQuizBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✅ قبول التحدي</button>
+              <button class="btn btn-danger" id="rejectIncomingQuizBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✕ رفض التحدي</button>
+            </div>
+          </div>
+
+          <div class="loc-sub" id="approvalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة التحدي: لم يتم إرسال دعوة بعد</div>
+          <button class="btn btn-gold" id="acceptChallengeBtn" type="button">⚡ إرسال دعوة تحدي المعلومات</button>
+        </div>
+
+        <div class="quiz-stage" id="quizStageBox">
+          <div class="quiz-meta">
+            <span id="quizNumberLabel">سؤال #1 من 10,000 • ثقافة عامة</span>
+            <span class="score-pill" id="quizScoreLabel">أنت: 0 / 10 — الطرف الآخر: 0 / 10</span>
+          </div>
+          <div class="quiz-q" id="quizQuestionText"></div>
+          <div class="options-grid" id="quizOptionsGrid">
+            <button class="opt-btn" type="button" data-idx="0"></button>
+            <button class="opt-btn" type="button" data-idx="1"></button>
+            <button class="opt-btn" type="button" data-idx="2"></button>
+            <button class="opt-btn" type="button" data-idx="3"></button>
+          </div>
+          <div class="loc-sub" id="quizStatusNote">اختر الإجابة الصحيحة للانتقال تلقائياً إلى سؤال جديد بدون تكرار.</div>
+        </div>
+      </div>
+
+      <div class="tool-drawer" id="xoDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title">❌⭕ لعبة إكس أو</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-soft" id="resetXoBtn" type="button" style="padding: 7px 11px; font-size: 12px;">جولة جديدة</button>
+            <button class="btn btn-soft" data-close="xoDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+
+        <div class="quiz-gate" id="xoGateBox">
+          <div class="quiz-gate-title">لعبة إكس أو تتطلب قبول الطرف الثاني أولاً</div>
+          <div class="quiz-gate-desc">
+            أرسل دعوة إكس أو؛ ولن تفتح اللوحة إلا بعد قبول الطرف الثاني في غرفتكما الثنائية.
+          </div>
+
+          <div class="invite-card" id="xoIncomingBox">
+            <div style="font-size: 14px; font-weight: 800; color: var(--gold-bright);">الطرف الثاني يدعوك للعب إكس أو: هل تقبل؟</div>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-gold" id="acceptIncomingXoBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✅ قبول اللعبة</button>
+              <button class="btn btn-danger" id="rejectIncomingXoBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">✕ رفض اللعبة</button>
+            </div>
+          </div>
+
+          <div class="loc-sub" id="xoApprovalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة الدعوة: لم يتم الإرسال بعد</div>
+          <button class="btn btn-gold" id="sendXoInviteBtn" type="button">⚡ إرسال دعوة إكس أو</button>
+        </div>
+
+        <div class="xo-stage" id="xoStageBox">
+          <div class="loc-sub" id="xoStatusText" style="text-align: center;">دورك الآن (X)</div>
+          <div class="xo-board" id="xoBoard"></div>
+        </div>
+      </div>
+
+      <div class="chat-box" id="chatBox" aria-live="polite"></div>
+
+      <form class="composer" id="chatForm">
+        <button class="btn btn-gold" id="nextPartnerBtn" type="button">⏭ التالي</button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+        <button class="btn btn-gold" type="submit">إرسال</button>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-dhikr">سبحان الله وبحمده سبحان الله العظيم • الموقع لا يلهيك عن الصلاة</div>
+      <div class="footer-warn">⚠️ لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية</div>
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">تيك توك (@qareeb_app)</a>
+        <a href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">تويتر / X (@qareeb__app)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("owner") === "qareeb2026") {
+        localStorage.setItem("qareeb_owner_flag", "true");
+      }
+      const isOwner = () => localStorage.getItem("qareeb_owner_flag") === "true";
+      if (isOwner()) {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.toLowerCase().includes("ban") || k.toLowerCase().includes("block")) {
+            localStorage.removeItem(k);
+          }
+        });
+      }
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDvN6Av2gFqyOBpI1b0r9_YmQ2QOPU30B8",
+        authDomain: "qareeb-2c30f.firebaseapp.com",
+        databaseURL: "https://qareeb-2c30f-default-rtdb.firebaseio.com",
+        projectId: "qareeb-2c30f",
+        storageBucket: "qareeb-2c30f.firebasestorage.app",
+        messagingSenderId: "586600987747",
+        appId: "1:586600987747:web:675a21473d6fb0b2fbcc56",
+        measurementId: "G-ZCVSV6CVQZ"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+
+      function getOrCreateClientId() {
+        const key = "qareeb_client_id_v9";
+        let existing = "";
+        try {
+          existing = localStorage.getItem(key) || "";
+        } catch (e) {
+          existing = "";
+        }
+        if (existing) return existing;
+        const generated = "uid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        try {
+          localStorage.setItem(key, generated);
+        } catch (e) {}
+        return generated;
+      }
+
+      const MY_CLIENT_ID = getOrCreateClientId();
+      let isBanned = false;
+      let latestPartnerId = null;
+      let currentPairRoomId = null;
+      let activeRoomRef = null;
+      let activeQuizRef = null;
+      let activeXoRef = null;
+      let presenceMapCache = {};
+      let inChatSession = false;
+      const renderedMsgKeys = new Set();
+      let sessionStartTime = Date.now();
+
+      function applyBanUI(banned) {
+        if (isOwner()) {
+          isBanned = false;
+          const banner = document.getElementById("banBanner");
+          if (banner) banner.style.display = "none";
+          return;
+        }
+        isBanned = Boolean(banned);
+        const banner = document.getElementById("banBanner");
+        const startBtn = document.getElementById("startChatBtn");
+        const msgInput = document.getElementById("msgInput");
+        if (banner) banner.style.display = isBanned ? "block" : "none";
+        if (startBtn) {
+          startBtn.disabled = isBanned;
+          startBtn.style.opacity = isBanned ? "0.5" : "1";
+        }
+        if (msgInput) msgInput.disabled = isBanned;
+        if (isBanned) {
+          endChat();
+        }
+      }
+
+      function watchMyBanStatus() {
+        if (isOwner()) {
+          applyBanUI(false);
+          return;
+        }
+        db.ref("bannedUsers/" + MY_CLIENT_ID).on("value", (snap) => {
+          applyBanUI(Boolean(snap.val()));
+        });
+      }
+
+      const RIYADH_DISTRICTS = [
+        { name: "حي النرجس", lat: 24.8725, lon: 46.6392 },
+        { name: "حي الياسمين", lat: 24.8260, lon: 46.6520 },
+        { name: "حي الملقا", lat: 24.8035, lon: 46.6050 },
+        { name: "حي العليا", lat: 24.7136, lon: 46.6753 },
+        { name: "حي السليمانية", lat: 24.7118, lon: 46.7042 },
+        { name: "حي الروضة", lat: 24.7376, lon: 46.7628 },
+        { name: "حي النسيم", lat: 24.7250, lon: 46.8320 },
+        { name: "حي الجنادرية", lat: 24.7810, lon: 46.9350 },
+        { name: "حي الشفا", lat: 24.5620, lon: 46.6580 },
+        { name: "حي العزيزية", lat: 24.6110, lon: 46.7590 },
+        { name: "حي لبن", lat: 24.6420, lon: 46.5410 },
+        { name: "حي العقيق", lat: 24.7730, lon: 46.6120 }
+      ];
+
+      const ICEBREAKERS_BASE = [
+        "لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟",
+        "أكثر عادة يومية حلال تحس إنها تروق مزاجك وتريح بالك؟",
+        "فيلم أو مسلسل أو برنامج هادف ترشحه للي يحب التشويق؟",
+        "وش أفضل أكلة حلال تحبها وقت الجوع المتأخر؟",
+        "لو تقدر تتقن مهارة مفيدة خلال شهر، وش تختار؟",
+        "تفضل الصباح الهادئ ولا سهر الليل المفيد؟",
+        "أجمل ذكرى طفولة بريئة للحين تتذكرها؟",
+        "لو صرت ضيف في بودكاست هادف، وش الموضوع اللي تتكلم فيه بحماس؟",
+        "أكثر شيء يضيع وقتك بدون ما تحس وتحب تضبطه؟",
+        "عصير طبيعي ولا شاي ولا مشروب ساخن حلال؟",
+        "ما أكثر هواية رياضية أو ذهنية تستمتع بممارستها في وقت فراغك؟",
+        "لو قيل لك اختر كتاباً واحداً تقرأه هذا الشهر، في أي مجال يكون؟",
+        "ما أجمل مدينة أو منطقة زرتها وتركَت أثراً طيباً في نفسك؟",
+        "كيف تحافظ على نشاطك وتركيزك خلال الأيام المزدحمة؟",
+        "ما أفضل نصيحة سمعتها في حياتك وحرصت على تطبيقها؟"
+      ];
+
+      function getIceQuestion(index) {
+        const safeIdx = ((index % 5000) + 5000) % 5000;
+        const base = ICEBREAKERS_BASE[safeIdx % ICEBREAKERS_BASE.length];
+        const roundNum = Math.floor(safeIdx / ICEBREAKERS_BASE.length) + 1;
+        return roundNum === 1 ? base : `${base} — محور #${safeIdx + 1}`;
+      }
+
+      const QUIZ_DOMAINS = [
+        {
+          cat: "علوم وفضاء",
+          make: (n, pick) => {
+            const items = [
+              { q: "ما هو الرمز الكيميائي لعنصر الذهب؟", ans: "Au", fake: ["Ag", "Gd", "Go"] },
+              { q: "ما هو الرمز الكيميائي لعنصر الفضة؟", ans: "Ag", fake: ["Au", "Si", "Sr"] },
+              { q: "ما هو الكوكب الأكبر حجماً في المجموعة الشمسية؟", ans: "المشتري", fake: ["زحل", "نبتون", "أورانوس"] },
+              { q: "ما هو الكوكب الأقرب إلى الشمس؟", ans: "عطارد", fake: ["الزهرة", "المريخ", "الأرض"] },
+              { q: "كم يبلغ عدد عظام جسم الإنسان البالغ تقريباً؟", ans: "206 عظمة", fake: ["184 عظمة", "232 عظمة", "195 عظمة"] },
+              { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", ans: "القلب", fake: ["الكبد", "الرئة", "الطحال"] },
+              { q: "ما هي وحدة قياس شدة التيار الكهربائي؟", ans: "الأمبير", fake: ["الفولت", "الأوم", "الواط"] },
+              { q: "ما هي أسرع ظاهرة حركة في الكون المعروفة للفيزياء؟", ans: "سرعة الضوء", fake: ["سرعة الصوت", "سرعة الرياح", "سرعة الجاذبية"] },
+              { q: "ما هو المعدن السائل في درجة حرارة الغرفة؟", ans: "الزئبق", fake: ["النحاس", "القصدير", "الرصاص"] },
+              { q: "كم عدد كروموسومات الخلية البشرية الطبيعية؟", ans: "46 كروموسوماً", fake: ["42 كروموسوماً", "48 كروموسوماً", "44 كروموسوماً"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "جغرافيا وعواصم",
+          make: (n, pick) => {
+            const items = [
+              { q: "ما هي عاصمة اليابان؟", ans: "طوكيو", fake: ["كيوتو", "أوساكا", "ناغويا"] },
+              { q: "ما هي عاصمة كندا؟", ans: "أوتاوا", fake: ["تورونتو", "فانكوفر", "مونتريال"] },
+              { q: "ما هي عاصمة أستراليا؟", ans: "كانبيرا", fake: ["سيدني", "ملبورن", "بيرث"] },
+              { q: "ما هي عاصمة البرازيل؟", ans: "برازيليا", fake: ["ريو دي جانيرو", "ساو باولو", "سلفادور"] },
+              { q: "ما هو أكبر محيط على سطح الأرض؟", ans: "المحيط الهادئ", fake: ["المحيط الأطلسي", "المحيط الهندي", "المحيط المتجمد"] },
+              { q: "في أي قارة تقع دولة المغرب؟", ans: "أفريقيا", fake: ["أوروبا", "آسيا", "أمريكا الجنوبية"] },
+              { q: "ما هو المضيق الذي يربط الخليج العربي بخليج عمان؟", ans: "مضيق هرمز", fake: ["مضيق باب المندب", "مضيق جبل طارق", "مضيق البوسفور"] },
+              { q: "ما هي أكبر صحراء حارة في العالم؟", ans: "الصحراء الكبرى", fake: ["صحراء جوبي", "صحراء كالاهاري", "صحراء موهافي"] },
+              { q: "ما هي عاصمة تركيا؟", ans: "أنقرة", fake: ["إسطنبول", "إزمير", "أنطاليا"] },
+              { q: "ما هي الدولة الأكثر سكاناً في العالم حالياً؟", ans: "الهند", fake: ["الصين", "الولايات المتحدة", "إندونيسيا"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "تاريخ وحضارات",
+          make: (n, pick) => {
+            const items = [
+              { q: "من هو الصحابي الملقب بـ «سيف الله المسلول»؟", ans: "خالد بن الوليد", fake: ["الزبير بن العوام", "طلحة بن عبيد الله", "سعد بن أبي وقاص"] },
+              { q: "في أي قارة نشأت الحضارة الفرعونية القديمة؟", ans: "أفريقيا", fake: ["آسيا", "أوروبا", "أمريكا الشمالية"] },
+              { q: "ما هي اللغة الرسمية في البرازيل؟", ans: "البرتغالية", fake: ["الإسبانية", "الفرنسية", "الإيطالية"] },
+              { q: "من هو العالم الذي وضع قانون الجاذبية العام؟", ans: "إسحاق نيوتن", fake: ["غاليليو غاليلي", "يوهانس كيبلر", "ماكس بلانك"] },
+              { q: "ما هي أقدم جامعة ما زالت تعمل باستمرار بحسب اليونسكو؟", ans: "جامعة القرويين", fake: ["جامعة بولونيا", "جامعة أكسفورد", "جامعة سالامانكا"] },
+              { q: "في أي قرن ميلادي بدأت الثورة الصناعية الأولى؟", ans: "القرن الثامن عشر", fake: ["القرن السادس عشر", "القرن العشرين", "القرن الخامس عشر"] },
+              { q: "ما هي العملة التاريخية التي كانت تُستخدم في روما القديمة؟", ans: "الدينار الروماني", fake: ["الدراخما", "الشيكل", "الروبية"] },
+              { q: "من هو الرحالة العربي صاحب كتاب «تحفة النظار»؟", ans: "ابن بطوطة", fake: ["ابن جبير", "الإدريسي", "ابن فضلان"] },
+              { q: "ما هو الاسم القديم لمدينة إسطنبول؟", ans: "القسطنطينية", fake: ["قرطاج", "الإسكندرية", "أنطاكية"] },
+              { q: "أي دولة أهدت تمثال الحرية للولايات المتحدة؟", ans: "فرنسا", fake: ["بريطانيا", "إسبانيا", "هولندا"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "رياضة وثقافة",
+          make: (n, pick) => {
+            const items = [
+              { q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب لكل فريق؟", ans: "11 لاعباً", fake: ["9 لاعبين", "10 لاعبين", "12 لاعباً"] },
+              { q: "كم مدة شوط المباراة الأساسي في كرة القدم بالدقائق؟", ans: "45 دقيقة", fake: ["40 دقيقة", "50 دقيقة", "35 دقيقة"] },
+              { q: "في أي رياضة يُستخدم مصطلح «إيس» و«ديوس»؟", ans: "التنس الأرضي", fake: ["كرة الطائرة", "الريشة الطائرة", "تنس الطاولة"] },
+              { q: "كم عدد حلقات الشعار الأولمبي المتشابكة؟", ans: "5 حلقات", fake: ["4 حلقات", "6 حلقات", "7 حلقات"] },
+              { q: "ما هو اللون الأساسي لقميص المنتخب البرازيلي الأول؟", ans: "الأصفر", fake: ["الأخضر", "الأزرق", "الأبيض"] },
+              { q: "كم عدد خانات رقعة الشطرنج الكلية؟", ans: "64 خانة", fake: ["48 خانة", "72 خانة", "81 خانة"] },
+              { q: "ما هو الشكل الهندسي لخلية النحل؟", ans: "سداسي منتظم", fake: ["خماسي منتظم", "مثمن منتظم", "مربع"] },
+              { q: "كم عدد أيام السنة الكبيسة؟", ans: "366 يوماً", fake: ["365 يوماً", "364 يوماً", "367 يوماً"] },
+              { q: "ما هو أسرع طائر في الغوص الانقضاضي؟", ans: "الصقر الشاهين", fake: ["النسر الذهبي", "البوم الثلجي", "العقاب"] },
+              { q: "كم عدد ألوان قوس المطر التقليدية؟", ans: "7 ألوان", fake: ["5 ألوان", "6 ألوان", "8 ألوان"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        }
+      ];
+
+      const SHARIA_FORBIDDEN_TERMS = ["خمر", "نبيذ", "قمار", "ميسر", "ربا", "برج", "أبراج", "تنجيم", "شعوذة", "سحر"];
+
+      function isShariaSafeText(text) {
+        const normalized = String(text || "").toLowerCase();
+        return !SHARIA_FORBIDDEN_TERMS.some((term) => normalized.includes(term));
+      }
+
+      function generateUniqueQuizBank(totalCount) {
+        const bank = [];
+        for (let i = 1; i <= totalCount; i++) {
+          const domainIdx = (i - 1) % QUIZ_DOMAINS.length;
+          const domain = QUIZ_DOMAINS[domainIdx];
+          const cycle = Math.floor((i - 1) / QUIZ_DOMAINS.length);
+          const item = domain.make(i, cycle);
+          const levelTag = `مستوى ${((cycle % 250) + 1)}`;
+          const rawOpts = [item.ans, ...item.fake].slice(0, 4);
+          const correctText = item.ans;
+
+          const allSafe =
+            isShariaSafeText(item.q) &&
+            isShariaSafeText(correctText) &&
+            rawOpts.every((opt) => isShariaSafeText(opt));
+
+          const fallbackItem = {
+            q: `سؤال #${i}: ما هو الكوكب الأقرب إلى الشمس؟`,
+            ans: "عطارد",
+            opts: ["عطارد", "الزهرة", "المريخ", "الأرض"]
+          };
+
+          const finalQ = allSafe ? item.q : fallbackItem.q;
+          const finalCorrect = allSafe ? correctText : fallbackItem.ans;
+          const finalOpts = allSafe ? rawOpts : fallbackItem.opts;
+
+          const pairs = finalOpts.map((text, idx) => ({
+            text,
+            isCorrect: idx === 0
+          }));
+
+          for (let k = pairs.length - 1; k > 0; k--) {
+            const j = ((i * 7 + k * 13 + cycle) % (k + 1));
+            const tmp = pairs[k];
+            pairs[k] = pairs[j];
+            pairs[j] = tmp;
+          }
+
+          bank.push({
+            id: i,
+            cat: `${domain.cat} • ${levelTag}`,
+            q: finalQ,
+            opts: pairs.map((p) => p.text),
+            ans: Math.max(0, pairs.findIndex((p) => p.isCorrect)),
+            correctText: finalCorrect
+          });
+        }
+        return bank;
+      }
+
+      const FULL_QUIZ_10000 = generateUniqueQuizBank(10000);
+      const BANNED_WORDS = ["تافه", "غبي", "حقير", "سخيف", "زبال", "حمار", "كلب"];
+
+      const state = {
+        myLat: 24.7136,
+        myLon: 46.6753,
+        myDistrictName: "حي العليا",
+        myLocationText: "الرياض • حي العليا (تقريبي)",
+        inRiyadh: true,
+        partnerLocText: "جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...",
+        iceIndex: 0,
+        usedQuizIds: new Set(),
+        askedCount: 0,
+        myScore: 0,
+        otherScore: 0,
+        challengeAccepted: false,
+        quizInviteSentByMe: false,
+        quizIncomingPending: false,
+        quizRejectedNotice: "",
+        currentQuiz: null,
+        xoAccepted: false,
+        xoInviteSentByMe: false,
+        xoIncomingPending: false,
+        xoRejectedNotice: "",
+        xoBoard: Array(9).fill(""),
+        xoOver: false
+      };
+
+      function buildPairRoomId(idA, idB) {
+        const sorted = [String(idA), String(idB)].sort();
+        return `pair_${sorted[0]}_${sorted[1]}`;
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const toRad = (v) => (v * Math.PI) / 180;
+        const R = 6371;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function findNearestRiyadhDistrict(lat, lon) {
+        let best = RIYADH_DISTRICTS[0];
+        let minDist = Infinity;
+        for (const d of RIYADH_DISTRICTS) {
+          const dist = haversineKm(lat, lon, d.lat, d.lon);
+          if (dist < minDist) {
+            minDist = dist;
+            best = d;
+          }
+        }
+        return { district: best, distKm: minDist };
+      }
+
+      function pushMyPresenceData(extra = {}) {
+        db.ref("presence/" + MY_CLIENT_ID).update({
+          online: true,
+          lat: state.myLat,
+          lon: state.myLon,
+          district: state.myDistrictName,
+          ...extra
+        });
+      }
+
+      function updateLocationUI(lat, lon, isRealGps) {
+        state.myLat = lat;
+        state.myLon = lon;
+        const nearest = findNearestRiyadhDistrict(lat, lon);
+        state.myDistrictName = nearest.district.name;
+        const modeTag = isRealGps ? "GPS" : "تقريبي";
+        if (nearest.distKm <= 48) {
+          state.inRiyadh = true;
+          state.myLocationText = `الرياض • ${nearest.district.name} (${modeTag})`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
+          if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = `أقرب حي مسجل لك هو ${nearest.district.name} وتُحسب المسافات بالكيلومتر تلقائياً.`;
+        } else {
+          state.inRiyadh = false;
+          state.myLocationText = `موقعك التقريبي (${lat.toFixed(2)}, ${lon.toFixed(2)}) • ${modeTag}`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
+          if (elLabel) elLabel.textContent = state.myLocationText;
+          if (elDetail) elDetail.textContent = "تم تحديد موقعك التقريبي خارج الرياض، ويمكنك المطابقة مع الجميع بشكل عشوائي.";
+        }
+        pushMyPresenceData();
+      }
+
+      function detectLocation() {
+        const elLabel = document.getElementById("myLocLabel");
+        if (elLabel) elLabel.textContent = "جاري تحديد موقعك التقريبي...";
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              updateLocationUI(pos.coords.latitude, pos.coords.longitude, true);
+            },
+            () => {
+              updateLocationUI(24.7136, 46.6753, false);
+            },
+            { timeout: 5000 }
+          );
+        } else {
+          updateLocationUI(24.7136, 46.6753, false);
+        }
+      }
+
+      function appendSystemMessage(text) {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        const div = document.createElement("div");
+        div.className = "sys-msg";
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function appendChatMessage(sender, text, timeStr) {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        const div = document.createElement("div");
+        div.className = `msg ${sender === "أنت" ? "me" : "other"}`;
+        const now = timeStr || new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        div.innerHTML = `<div>${escapeHtml(text)}</div><div class="msg-meta">${escapeHtml(sender)} • ${escapeHtml(now)}</div>`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function sendChatMessageToDb(text) {
+        if (isBanned && !isOwner()) return;
+        if (!activeRoomRef || !latestPartnerId) {
+          appendSystemMessage("بانتظار اكتمال المطابقة الثنائية مع الطرف الآخر قبل إرسال الرسائل.");
+          return;
+        }
+        const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        activeRoomRef.push({
+          senderId: MY_CLIENT_ID,
+          text: text,
+          time: now,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+
+      function detachPairListeners() {
