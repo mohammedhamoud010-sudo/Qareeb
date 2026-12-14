@@ -394,15 +394,56 @@
     }
 
     .ban-banner {
-      background: rgba(224, 83, 83, 0.15);
-      border: 1px solid rgba(224, 83, 83, 0.45);
-      color: #ffb4b4;
-      border-radius: 16px;
-      padding: 12px 14px;
+      background: rgba(201, 59, 59, 0.12);
+      border: 1.5px solid rgba(201, 59, 59, 0.45);
+      color: #7c1919;
+      border-radius: 18px;
+      padding: 14px 16px;
       font-size: 13px;
       font-weight: 800;
-      text-align: center;
+      text-align: right;
       display: none;
+    }
+
+    .ban-notice-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #8f1d1d;
+      margin-bottom: 6px;
+    }
+
+    .ban-notice-timer {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(201, 59, 59, 0.3);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #6b1111;
+    }
+
+    .ban-rules-box {
+      background: rgba(251, 247, 238, 0.92);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .ban-rules-title {
+      color: var(--gold-bright);
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .ban-rules-list {
+      margin: 0;
+      padding-right: 18px;
     }
 
     .btn {
@@ -1003,7 +1044,18 @@
 
     <section class="card lobby" id="lobbySection">
       <div class="ban-banner" id="banBanner">
-        🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.
+        <div class="ban-notice-title" id="banNoticeTitle">🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.</div>
+        <div class="ban-notice-timer" id="banNoticeTimer">جاري التحقق من مدة الحظر وحالة الحساب...</div>
+        <div class="ban-rules-box">
+          <div class="ban-rules-title">📌 قوانين المنصة والأشياء التي يجب عدم مخالفتها لعدم تكرار الحظر:</div>
+          <ul class="ban-rules-list">
+            <li>عدم السب أو الشتم أو القذف أو إساءة اللفظ بأي شكل أو تشفير.</li>
+            <li>عدم العنصرية أو التنمر أو السخرية أو التمييز أو المضايقة والإزعاج.</li>
+            <li>عدم طلب السناب أو أرقام الجوال أو الحسابات الخارجية أو محاولة نقل المحادثة خارج الموقع.</li>
+            <li>عدم نشر أي محتوى غير لائق أو مخالف لآداب الحديث والأنظمة.</li>
+            <li>تدرج العقوبات: الحظر الأول 24 ساعة، الثاني 3 أيام، الثالث أسبوع، والرابع والأخير نهائي.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="hero-box">
@@ -1050,6 +1102,7 @@
           <button class="btn btn-soft" id="toggleQuizBtn" type="button">🏆 تحدي المعلومات</button>
           <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
           <button class="btn btn-soft" id="compactChatBtn" type="button">🔎 تصغير</button>
+          <button class="btn btn-soft" id="violationNoticeBtn" type="button">🔔 إشعارات</button>
           <button class="btn btn-danger" id="reportBtn" type="button">🚩 بلاغ</button>
           <button class="btn btn-soft" id="endBtn" type="button">إنهاء</button>
         </div>
@@ -1171,13 +1224,35 @@
         </div>
         <div class="privacy-modal-body">
           <div><strong>1. الهوية والخصوصية:</strong> تعمل المنصة بهوية مجهولة دون طلب اسمك الحقيقي أو رقم هاتفك، ويظهر للطرف الآخر وصف عام دون كشف بياناتك الشخصية.</div>
-          <div><strong>2. الموقع التقريبي:</strong> يُستخدم الموقع التقريبي (اسم الحي أو المنطقة العامة فقط) للمطابقة حسب الأقرب ولا يتم عرض الإحداثيات الدقيقة أو المسافات التفصيلية للآخرين.</div>
-          <div><strong>3. الرسائل والغرف:</strong> تتم المحادثات والألعاب داخل غرف ثنائية مؤقتة بين طرفين، ويتم تنظيف الجلسة عند إنهاء المحادثة أو الخروج.</div>
-          <div><strong>4. السلامة والمسؤولية القانونية:</strong> يُمنع منعاً باتاً السب أو القذف أو إساءة اللفظ أو نشر أي محتوى مخالف، ويتحمل المستخدم كامل المسؤولية النظامية والقانونية عما يكتبه. في حال ورود بلاغات أو مخالفات قد يتم حظر الحساب أو الجهاز.</div>
-          <div><strong>5. التواصل والاستفسارات:</strong> لمتابعة التحديثات أو الاستفسارات والدعاية والإعلان يمكنك التواصل عبر حساباتنا الرسمية الموضحة في أسفل الصفحة.</div>
+          <div><strong>2. احترام الأطراف والالتزام بالشروط:</strong> يجب احترام الأطراف الأخرى في جميع المحادثات والألعاب وعدم مخالفة شروط وقوانين المنصة بأي شكل من الأشكال، فاحترام الآخرين والالتزام بالشروط أساس استخدام الموقع.</div>
+          <div><strong>3. الموقع التقريبي:</strong> يُستخدم الموقع التقريبي (اسم الحي أو المنطقة العامة فقط) للمطابقة حسب الأقرب ولا يتم عرض الإحداثيات الدقيقة أو المسافات التفصيلية للآخرين.</div>
+          <div><strong>4. الرسائل والغرف:</strong> تتم المحادثات والألعاب داخل غرف ثنائية مؤقتة بين طرفين، ويتم تنظيف الجلسة عند إنهاء المحادثة أو الخروج.</div>
+          <div><strong>5. السلامة والمسؤولية القانونية:</strong> يُمنع منعاً باتاً السب أو القذف أو إساءة اللفظ أو نشر أي محتوى مخالف، ويتحمل المستخدم كامل المسؤولية النظامية والقانونية عما يكتبه. في حال ورود بلاغات أو مخالفات قد يتم حظر الحساب أو الجهاز.</div>
+          <div><strong>6. التواصل والاستفسارات:</strong> لمتابعة التحديثات أو الاستفسارات والدعاية والإعلان يمكنك التواصل عبر حساباتنا الرسمية الموضحة في أسفل الصفحة.</div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button class="btn btn-gold" id="acceptInsideModalBtn" type="button" style="padding: 8px 16px; font-size: 13px;">موافق على سياسة الخصوصية</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="privacy-modal-backdrop" id="violationNoticeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="violationNoticeModalTitle">
+      <div class="privacy-modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="privacy-modal-title" id="violationNoticeModalTitle">🔔 إرسال إشعار مخالفة وتذكير بالمحاولات والقوانين</h2>
+          <button class="btn btn-soft" id="closeViolationNoticeModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إغلاق</button>
+        </div>
+        <div class="loc-sub" style="font-weight: 800; color: var(--text-main);">اختر المادة التي تمت مخالفتها:</div>
+        <div class="report-reasons-list" id="violationArticlesList">
+          <button class="report-reason-btn selected" type="button" data-article="المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ">المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ</button>
+          <button class="report-reason-btn" type="button" data-article="المادة (2) — العنصرية أو التنمر أو السخرية أو المضايقة">المادة (2) — العنصرية أو التنمر أو السخرية أو المضايقة</button>
+          <button class="report-reason-btn" type="button" data-article="المادة (3) — طلب السناب أو أرقام الجوال أو التواصل الخارجي">المادة (3) — طلب السناب أو أرقام الجوال أو التواصل الخارجي</button>
+          <button class="report-reason-btn" type="button" data-article="المادة (4) — نشر محتوى غير لائق أو مخالف للآداب والأنظمة">المادة (4) — نشر محتوى غير لائق أو مخالف للآداب والأنظمة</button>
+        </div>
+        <div class="ai-verdict-box" id="violationNoticePreviewBox"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px; flex-wrap:wrap;">
+          <button class="btn btn-soft" id="previewViolationNoticeBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">👁️ معاينة الإشعار</button>
+          <button class="btn btn-gold" id="sendViolationNoticeBtn" type="button" style="padding: 8px 16px; font-size: 13px;">📨 إرسال الإشعار للمخالف</button>
         </div>
       </div>
     </div>
@@ -1255,6 +1330,221 @@
       }
 
       const MY_CLIENT_ID = getOrCreateClientId();
+
+      const MAX_REPORT_STRIKES = 4;
+      const BAN_TIERS = [
+        { level: 1, label: "الحظر الأول (24 ساعة)", durationMs: 24 * 60 * 60 * 1000, permanent: false },
+        { level: 2, label: "الحظر الثاني (3 أيام)", durationMs: 3 * 24 * 60 * 60 * 1000, permanent: false },
+        { level: 3, label: "الحظر الثالث (أسبوع)", durationMs: 7 * 24 * 60 * 60 * 1000, permanent: false },
+        { level: 4, label: "الحظر الرابع والأخير (نهائي)", durationMs: null, permanent: true }
+      ];
+
+      const PLATFORM_RULES_TEXT =
+        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول 24 ساعة، الثاني 3 أيام، الثالث أسبوع، الرابع نهائي).";
+
+      const IP_STORAGE_KEY = "qareeb_client_ip_v11";
+      let myDetectedIp = "";
+      let mySanitizedIpKey = "";
+      let activeBanRecord = null;
+      let banCountdownInterval = null;
+
+      function getBanTierForLevel(level) {
+        const idx = Math.max(1, Math.min(BAN_TIERS.length, Number(level) || 1)) - 1;
+        return BAN_TIERS[idx];
+      }
+
+      function formatRemainingDuration(remainingMs) {
+        const totalSec = Math.max(0, Math.floor(Number(remainingMs || 0) / 1000));
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+        const parts = [];
+        if (days > 0) parts.push(days === 1 ? "يوم واحد" : days === 2 ? "يومان" : `${days} أيام`);
+        if (hours > 0) parts.push(hours === 1 ? "ساعة واحدة" : hours === 2 ? "ساعتان" : `${hours} ساعات`);
+        if (minutes > 0) parts.push(minutes === 1 ? "دقيقة واحدة" : `${minutes} دقائق`);
+        if (days === 0 && hours === 0) parts.push(`${seconds} ثانية`);
+        return parts.join(" و ") || "أقل من ثانية";
+      }
+
+      function normalizeBanRecord(rawBan) {
+        if (!rawBan) return null;
+        if (typeof rawBan === "boolean") {
+          return { permanent: true, level: 4, label: "حظر نهائي", expiresAt: null, reason: "مخالفة القوانين" };
+        }
+        const level = Number(rawBan.banLevel || rawBan.warningsCount || 1);
+        const tier = getBanTierForLevel(level);
+        const permanent = Boolean(rawBan.permanent || rawBan.permanentBan || tier.permanent);
+        const bannedAtMs = Number(rawBan.bannedAtClientMs || rawBan.bannedAt || 0);
+        let expiresAtMs = rawBan.expiresAt ? Number(rawBan.expiresAt) : null;
+        if (!permanent && !expiresAtMs && bannedAtMs && tier.durationMs) {
+          expiresAtMs = bannedAtMs + tier.durationMs;
+        }
+        return {
+          permanent,
+          level,
+          label: rawBan.banLabel || tier.label,
+          expiresAt: permanent ? null : expiresAtMs,
+          reason: rawBan.reason || "مخالفة القوانين"
+        };
+      }
+
+      function isBanCurrentlyActive(banObj) {
+        const norm = normalizeBanRecord(banObj);
+        if (!norm) return false;
+        if (norm.permanent) return true;
+        if (!norm.expiresAt) return true;
+        return Date.now() < norm.expiresAt;
+      }
+
+      function renderBanBannerDetails(banObj) {
+        const titleEl = document.getElementById("banNoticeTitle");
+        const timerEl = document.getElementById("banNoticeTimer");
+        const norm = normalizeBanRecord(banObj);
+        if (!norm) {
+          if (titleEl) titleEl.textContent = "🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.";
+          if (timerEl) timerEl.textContent = "تحقق من التزامك بالقوانين لتجنب الحظر.";
+          return;
+        }
+        if (titleEl) {
+          titleEl.textContent = `🚫 ${norm.label} — السبب: ${norm.reason}`;
+        }
+        if (timerEl) {
+          if (norm.permanent) {
+            timerEl.textContent = "مدة الحظر: نهائي (الحظر الرابع والأخير) — لا يمكن الدخول مرة أخرى.";
+          } else if (norm.expiresAt) {
+            const rem = norm.expiresAt - Date.now();
+            if (rem > 0) {
+              timerEl.textContent = `مدة الحظر المتبقية: ${formatRemainingDuration(rem)} • اقرأ القوانين بالأسفل والتزم بها حتى انتهاء المدة.`;
+            } else {
+              timerEl.textContent = "انتهت مدة الحظر المؤقت — جاري تحديث حالة الدخول...";
+            }
+          } else {
+            timerEl.textContent = `مدة الحظر: ${norm.label} • اقرأ القوانين بالأسفل والتزم بها.`;
+          }
+        }
+      }
+
+      function sanitizeIpForDb(ip) {
+        return String(ip || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+      }
+
+      function formatArabicAttempts(n) {
+        const num = Math.max(0, Number(n) || 0);
+        if (num === 0) return "صفر مخالفات";
+        if (num === 1) return "مخالفة واحدة";
+        if (num === 2) return "مخالفتان";
+        return `${num} مخالفات`;
+      }
+
+      function getCachedClientIp() {
+        if (myDetectedIp) return myDetectedIp;
+        try {
+          const cached = localStorage.getItem(IP_STORAGE_KEY) || "";
+          if (cached) {
+            myDetectedIp = cached;
+            mySanitizedIpKey = sanitizeIpForDb(cached);
+          }
+        } catch (e) {}
+        return myDetectedIp;
+      }
+
+      function persistClientIp(ip) {
+        const cleanIp = String(ip || "").trim();
+        if (!cleanIp) return;
+        myDetectedIp = cleanIp;
+        mySanitizedIpKey = sanitizeIpForDb(cleanIp);
+        try {
+          localStorage.setItem(IP_STORAGE_KEY, cleanIp);
+        } catch (e) {}
+        if (MY_CLIENT_ID) {
+          db.ref("presence/" + MY_CLIENT_ID).update({ clientIp: cleanIp }).catch(() => {});
+        }
+      }
+
+      async function detectAndBindClientIp() {
+        getCachedClientIp();
+        if (myDetectedIp) {
+          checkIpBanStatus();
+        }
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+          clearTimeout(timer);
+          if (res && res.ok) {
+            const data = await res.json();
+            if (data && data.ip) {
+              persistClientIp(data.ip);
+              checkIpBanStatus();
+            }
+          }
+        } catch (e) {}
+        return myDetectedIp;
+      }
+
+      function checkIpBanStatus() {
+        if (isOwner()) return;
+        const ipKey = mySanitizedIpKey || sanitizeIpForDb(getCachedClientIp());
+        if (!ipKey) return;
+        db.ref("bannedIps/" + ipKey).on("value", (snap) => {
+          const val = snap.val();
+          if (!val || isOwner()) return;
+          if (isBanCurrentlyActive(val)) {
+            activeBanRecord = val;
+            applyBanUI(true, val);
+          } else {
+            db.ref("bannedIps/" + ipKey).remove().catch(() => {});
+            if (!activeBanRecord || !isBanCurrentlyActive(activeBanRecord)) {
+              activeBanRecord = null;
+              applyBanUI(false, null);
+            }
+          }
+        });
+      }
+
+      function applyTieredBanForTarget(targetId, payload) {
+        const extra = payload || {};
+        const strikeCount = Math.max(1, Number(extra.warningsCount || 1));
+        const tier = getBanTierForLevel(strikeCount);
+        const nowMs = Date.now();
+        const expiresAtMs = tier.permanent ? null : (nowMs + tier.durationMs);
+
+        const targetPresenceIp = (presenceMapCache[targetId] && presenceMapCache[targetId].clientIp)
+          || (targetId === MY_CLIENT_ID ? (myDetectedIp || getCachedClientIp()) : "")
+          || "";
+        const cleanIp = sanitizePlainText(targetPresenceIp, 80);
+        const ipKey = sanitizeIpForDb(cleanIp);
+
+        const banRecord = {
+          bannedAt: firebase.database.ServerValue.TIMESTAMP,
+          bannedAtClientMs: nowMs,
+          expiresAt: expiresAtMs,
+          banLevel: tier.level,
+          banLabel: tier.label,
+          permanent: tier.permanent,
+          permanentBan: tier.permanent,
+          reportedBy: extra.reportedBy || MY_CLIENT_ID,
+          reason: extra.reason || "مخالفة القوانين",
+          reportedMessage: extra.reportedMessage || "",
+          warningsCount: strikeCount,
+          clientIp: cleanIp || null
+        };
+
+        const promises = [
+          db.ref("bannedUsers/" + targetId).set(banRecord).catch(() => {})
+        ];
+        if (ipKey) {
+          promises.push(
+            db.ref("bannedIps/" + ipKey).set({
+              ...banRecord,
+              clientId: targetId
+            }).catch(() => {})
+          );
+        }
+        return Promise.all(promises).then(() => ({ banRecord, tier }));
+      }
+
       let isBanned = false;
       let latestPartnerId = null;
       let currentPairRoomId = null;
@@ -1271,25 +1561,55 @@
       let selectedReportMsgIndex = 0;
       let sessionStartTime = Date.now();
 
-      function applyBanUI(banned) {
+      function startBanCountdownLoop() {
+        if (banCountdownInterval) {
+          clearInterval(banCountdownInterval);
+          banCountdownInterval = null;
+        }
+        banCountdownInterval = setInterval(() => {
+          if (!activeBanRecord || isOwner()) return;
+          if (!isBanCurrentlyActive(activeBanRecord)) {
+            activeBanRecord = null;
+            applyBanUI(false, null);
+            return;
+          }
+          renderBanBannerDetails(activeBanRecord);
+        }, 1000);
+      }
+
+      function applyBanUI(banned, banRecord = null) {
         if (isOwner()) {
           isBanned = false;
+          activeBanRecord = null;
           const banner = document.getElementById("banBanner");
           if (banner) banner.style.display = "none";
           return;
         }
-        isBanned = Boolean(banned);
+        const active = Boolean(banned) && (!banRecord || isBanCurrentlyActive(banRecord));
+        isBanned = active;
+        if (active && banRecord) {
+          activeBanRecord = banRecord;
+        } else if (!active) {
+          activeBanRecord = null;
+        }
+        renderBanBannerDetails(active ? (banRecord || activeBanRecord) : null);
+
         const banner = document.getElementById("banBanner");
         const startBtn = document.getElementById("startChatBtn");
         const msgInput = document.getElementById("msgInput");
+        const privacyBox = document.getElementById("privacyAgreeCheckbox");
         if (banner) banner.style.display = isBanned ? "block" : "none";
         if (startBtn) {
-          startBtn.disabled = isBanned;
+          startBtn.disabled = isBanned || !isPrivacyAccepted();
           startBtn.style.opacity = isBanned ? "0.5" : "1";
         }
         if (msgInput) msgInput.disabled = isBanned;
         if (isBanned) {
+          if (privacyBox) privacyBox.disabled = true;
+          startBanCountdownLoop();
           endChat();
+        } else {
+          if (privacyBox) privacyBox.disabled = false;
         }
       }
 
@@ -1300,9 +1620,10 @@
         db.ref("userWarnings/" + MY_CLIENT_ID).on("value", (snap) => {
           const val = snap.val();
           const count = Number((val && val.count) || 0);
-          if (count === 2 && !shownTwoStrikeEntryNotice) {
+          if (count > 0 && count < MAX_REPORT_STRIKES && !shownTwoStrikeEntryNotice) {
             shownTwoStrikeEntryNotice = true;
-            const warningText = "تم البلاغ عليك مرتين ولم يتبقى لك محاولة واحدة وسيتم حظرك نهائيا من الموقع.";
+            const nextTier = getBanTierForLevel(count + 1);
+            const warningText = `تنبيه: تم تسجيل ${formatArabicAttempts(count)} عليك. المخالفة القادمة ستؤدي إلى (${nextTier.label}). ${PLATFORM_RULES_TEXT}`;
             const locDetailEl = document.getElementById("myLocDetail");
             if (locDetailEl) {
               locDetailEl.textContent = warningText;
@@ -1320,12 +1641,27 @@
 
       function watchMyBanStatus() {
         if (isOwner()) {
-          applyBanUI(false);
+          applyBanUI(false, null);
           return;
         }
         db.ref("bannedUsers/" + MY_CLIENT_ID).on("value", (snap) => {
-          applyBanUI(Boolean(snap.val()));
+          const val = snap.val();
+          if (!val) {
+            if (!activeBanRecord || !isBanCurrentlyActive(activeBanRecord)) {
+              applyBanUI(false, null);
+            }
+            return;
+          }
+          if (isBanCurrentlyActive(val)) {
+            applyBanUI(true, val);
+          } else {
+            db.ref("bannedUsers/" + MY_CLIENT_ID).remove().catch(() => {});
+            if (!activeBanRecord || !isBanCurrentlyActive(activeBanRecord)) {
+              applyBanUI(false, null);
+            }
+          }
         });
+        detectAndBindClientIp();
         watchMyWarningStatus();
       }
 
@@ -1830,6 +2166,7 @@
       }
 
       function pushMyPresenceData(extra = {}) {
+        const ipVal = myDetectedIp || getCachedClientIp() || null;
         db.ref("presence/" + MY_CLIENT_ID).update({
           online: true,
           district: state.myDistrictName,
@@ -1837,6 +2174,7 @@
           isOutsideSaudi: state.isOutsideSaudi,
           lat: state.myLat,
           lon: state.myLon,
+          ...(ipVal ? { clientIp: ipVal } : {}),
           ...extra
         });
       }
@@ -2190,6 +2528,14 @@
             }
             return;
           }
+          if (val.senderId === "SYSTEM_VIOLATION_NOTICE") {
+            if (val.targetUserId === MY_CLIENT_ID && val.otherText) {
+              appendSystemMessage(val.otherText);
+            } else if (val.sentBy === MY_CLIENT_ID && val.senderText) {
+              appendSystemMessage(val.senderText);
+            }
+            return;
+          }
           const isMe = val.senderId === MY_CLIENT_ID;
           const label = isMe ? "أنت" : "الطرف الآخر";
           appendChatMessage(label, val.text, val.time);
@@ -2512,6 +2858,7 @@
       function touchMyPresence() {
         if (!inChatSession && document.visibilityState === "hidden") return;
         const myRef = db.ref("presence/" + MY_CLIENT_ID);
+        const ipVal = myDetectedIp || getCachedClientIp() || null;
         myRef.update({
           online: true,
           kicked: false,
@@ -2520,6 +2867,7 @@
           district: state.myDistrictName,
           lat: state.myLat,
           lon: state.myLon,
+          ...(ipVal ? { clientIp: ipVal } : {}),
           lastSeen: firebase.database.ServerValue.TIMESTAMP
         }).catch(() => {});
       }
@@ -2678,16 +3026,16 @@
 
         warnRef.transaction((curr) => {
           const prevCount = Number((curr && curr.count) || 0);
+          const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
           return {
-            count: prevCount + 1,
+            count: nextCount,
             lastReason: "طلب سناب أو تواصل خارجي ❌",
             lastMessage: cleanMsg,
             updatedAt: firebase.database.ServerValue.TIMESTAMP
           };
         }).then((txRes) => {
           const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
-          const MAX_STRIKES = 3;
-          const remainingStrikes = Math.max(0, MAX_STRIKES - strikeCount);
+          const tier = getBanTierForLevel(strikeCount);
 
           db.ref("reports").push({
             reportedUserId: offenderId,
@@ -2695,39 +3043,36 @@
             roomId: roomSnap,
             reason: "طلب سناب أو تواصل خارجي ❌",
             reportedMessage: cleanMsg,
-            aiVerdict: strikeCount >= MAX_STRIKES ? "snap_violation_banned" : "snap_violation_warned",
-            aiSummary: strikeCount >= MAX_STRIKES
-              ? `مخالفة طلب سناب («${cleanMsg}») — تم الحظر بعد استنفاد ${MAX_STRIKES} مخالفات.`
-              : `مخالفة طلب سناب («${cleanMsg}») — مخالفة ${strikeCount} من ${MAX_STRIKES}.`,
+            aiVerdict: tier.permanent ? "snap_violation_permanent_ban" : "snap_violation_tiered_ban",
+            aiSummary: `مخالفة طلب سناب («${cleanMsg}») — تم تطبيق ${tier.label}.`,
             strikeCount,
+            banLevel: tier.level,
             createdAt: firebase.database.ServerValue.TIMESTAMP
           }).catch(() => {});
 
-          if (strikeCount < MAX_STRIKES) {
-            const remWord = remainingStrikes === 1 ? "محاولة واحدة متبقية" : `${remainingStrikes} محاولات متبقية`;
-            const snapWarnMsg = `❌ ممنوع طلب السناب داخل الموقع («${cleanMsg}») — تنبيه (${strikeCount} من ${MAX_STRIKES}): متبقي ${remWord} ثم يتم الحظر وإضافتك لقائمة البلاغات.`;
-            appendSystemMessage(snapWarnMsg);
+          applyTieredBanForTarget(offenderId, {
+            reportedBy: "SYSTEM_AUTO_SNAP_GUARD",
+            reason: "طلب سناب أو تواصل خارجي ❌",
+            reportedMessage: cleanMsg,
+            warningsCount: strikeCount
+          }).then(() => {
+            const statusNote = `❌ تم تطبيق ${tier.label} على المخالف لطلب السناب («${cleanMsg}») • ${PLATFORM_RULES_TEXT}`;
             if (activeRoomRef) {
               activeRoomRef.push({
-                senderId: "SYSTEM_SNAP_WARN",
-                text: snapWarnMsg,
+                senderId: "SYSTEM_REPORT_NOTICE",
+                targetUserId: offenderId,
+                reporterId: MY_CLIENT_ID,
+                otherText: `تم تطبيق ${tier.label} عليك بسبب مخالفة القوانين. ${PLATFORM_RULES_TEXT}`,
+                reporterText: statusNote,
+                text: `تم تطبيق ${tier.label} بسبب مخالفة القوانين.`,
                 time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
                 createdAt: firebase.database.ServerValue.TIMESTAMP
               }).catch(() => {});
             }
-          } else {
-            db.ref("bannedUsers/" + offenderId).set({
-              bannedAt: firebase.database.ServerValue.TIMESTAMP,
-              reportedBy: "SYSTEM_AUTO_SNAP_GUARD",
-              reason: "طلب سناب أو تواصل خارجي ❌",
-              reportedMessage: cleanMsg,
-              warningsCount: strikeCount
-            }).then(() => {
-              connectRandomPartner(`❌ تم حظر المخالف لطلب السناب («${cleanMsg}») وإضافته لقائمة البلاغات • جاري البحث عن مطابقة جديدة`);
-            }).catch(() => {
-              connectRandomPartner(`❌ تم حظر المخالف لطلب السناب («${cleanMsg}») وإضافته لقائمة البلاغات • جاري البحث عن مطابقة جديدة`);
-            });
-          }
+            connectRandomPartner(`${statusNote} • جاري البحث عن مطابقة جديدة`);
+          }).catch(() => {
+            connectRandomPartner(`❌ تم تطبيق ${tier.label} على المخالف • جاري البحث عن مطابقة جديدة`);
+          });
         }).catch(() => {});
       }
 
@@ -2932,75 +3277,58 @@
           const warnRef = db.ref("userWarnings/" + targetId);
           warnRef.transaction((curr) => {
             const prevCount = Number((curr && curr.count) || 0);
+            const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
             return {
-              count: prevCount + 1,
+              count: nextCount,
               lastReason: selectedReportReason,
               lastMessage: targetMsg,
               updatedAt: firebase.database.ServerValue.TIMESTAMP
             };
           }).then((txRes) => {
             const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
-            const MAX_STRIKES = 3;
-            const remainingStrikes = Math.max(0, MAX_STRIKES - strikeCount);
+            const tier = getBanTierForLevel(strikeCount);
+            const outcomeText = `تم البلاغ بنجاح — تم تطبيق ${tier.label}`;
+            const otherNoticeText = `تم تطبيق ${tier.label} عليك بسبب مخالفة القوانين. ${PLATFORM_RULES_TEXT}`;
+            const reporterNoticeText = `${outcomeText} على الطرف المخالف.`;
 
-            if (strikeCount < MAX_STRIKES) {
-              const remPhraseForOther = remainingStrikes === 2 ? "محاولتين" : "محاولة واحدة";
-              const remPhraseForReporter = remainingStrikes === 2 ? "باقي لنا محاولتين" : "باقي لنا محاولة واحدة";
+            if (verdictBox) {
+              verdictBox.className = "ai-verdict-box dirty";
+              verdictBox.textContent = reporterNoticeText;
+            }
 
-              const otherNoticeText = `تم البلاغ عليك وباقي لك ${remPhraseForOther}`;
-              const reporterNoticeText = `تم البلاغ بنجاح — ${remPhraseForReporter}`;
+            if (activeRoomRef) {
+              activeRoomRef.push({
+                senderId: "SYSTEM_REPORT_NOTICE",
+                targetUserId: targetId,
+                reporterId: MY_CLIENT_ID,
+                otherText: otherNoticeText,
+                reporterText: reporterNoticeText,
+                text: otherNoticeText,
+                time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+              }).catch(() => {});
+            }
 
-              if (verdictBox) {
-                verdictBox.className = "ai-verdict-box dirty";
-                verdictBox.textContent = reporterNoticeText;
-              }
-
-              if (activeRoomRef) {
-                activeRoomRef.push({
-                  senderId: "SYSTEM_REPORT_NOTICE",
-                  targetUserId: targetId,
-                  reporterId: MY_CLIENT_ID,
-                  otherText: otherNoticeText,
-                  reporterText: reporterNoticeText,
-                  text: otherNoticeText,
-                  time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
-                  createdAt: firebase.database.ServerValue.TIMESTAMP
-                }).catch(() => {});
-              }
-
-              appendSystemMessage(reporterNoticeText);
+            applyTieredBanForTarget(targetId, {
+              reportedBy: MY_CLIENT_ID,
+              reason: selectedReportReason,
+              reportedMessage: targetMsg,
+              warningsCount: strikeCount
+            }).then(() => {
               setTimeout(() => {
                 setReportModalOpen(false);
-              }, 1100);
-            } else {
-              const finalBanText = "تم حظره بشكل نهائي";
-              if (verdictBox) {
-                verdictBox.className = "ai-verdict-box dirty";
-                verdictBox.textContent = finalBanText;
-              }
-              db.ref("bannedUsers/" + targetId).set({
-                bannedAt: firebase.database.ServerValue.TIMESTAMP,
-                reportedBy: MY_CLIENT_ID,
-                reason: selectedReportReason,
-                reportedMessage: targetMsg,
-                warningsCount: strikeCount,
-                permanentBan: true
-              }).then(() => {
-                setTimeout(() => {
-                  setReportModalOpen(false);
-                  connectRandomPartner(`${finalBanText} • جاري البحث عن مطابقة جديدة`);
-                }, 900);
-              }).catch(() => {
-                setTimeout(() => {
-                  setReportModalOpen(false);
-                  connectRandomPartner(`${finalBanText} • جاري البحث عن مطابقة جديدة`);
-                }, 900);
-              });
-            }
+                connectRandomPartner(`${reporterNoticeText} • جاري البحث عن مطابقة جديدة`);
+              }, 900);
+            }).catch(() => {
+              setTimeout(() => {
+                setReportModalOpen(false);
+                connectRandomPartner(`${reporterNoticeText} • جاري البحث عن مطابقة جديدة`);
+              }, 900);
+            });
           }).catch(() => {
             setTimeout(() => {
               setReportModalOpen(false);
-              connectRandomPartner("تم حظره بشكل نهائي • جاري البحث عن مطابقة جديدة");
+              connectRandomPartner("تم تنفيذ البلاغ • جاري البحث عن مطابقة جديدة");
             }, 900);
           });
         } else {
@@ -3088,7 +3416,8 @@
           return;
         }
         if (!isPrivacyAccepted()) {
-          syncStartBtnByPrivacy();
+          detectAndBindClientIp();
+      syncStartBtnByPrivacy();
           setPrivacyModalOpen(true);
           return;
         }
@@ -3102,8 +3431,9 @@
           db.ref("userWarnings/" + MY_CLIENT_ID).get().then((snap) => {
             const val = snap.val();
             const count = Number((val && val.count) || 0);
-            if (count === 2) {
-              appendSystemMessage("تم البلاغ عليك مرتين ولم يتبقى لك محاولة واحدة وسيتم حظرك نهائيا من الموقع.");
+            if (count > 0 && count < MAX_REPORT_STRIKES) {
+              const nextTier = getBanTierForLevel(count + 1);
+              appendSystemMessage(`تنبيه: مسجل عليك ${formatArabicAttempts(count)}. المخالفة القادمة ستؤدي إلى (${nextTier.label}). ${PLATFORM_RULES_TEXT}`);
             }
           }).catch(() => {});
         }
@@ -3791,6 +4121,184 @@
           setReportModalOpen(false);
         }
       });
+
+      let selectedViolationArticle = "المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ";
+      const notifiedViolationKeys = new Set();
+
+      function formatRemainingAttemptsText(remainingCount) {
+        const rem = Math.max(0, Number(remainingCount) || 0);
+        if (rem === 0) return "0 محاولة (المحظور النهائي القادم)";
+        if (rem === 1) return "محاولة واحدة متبقية";
+        if (rem === 2) return "محاولتان متبقيتان";
+        return `${rem} محاولات متبقية`;
+      }
+
+      function buildViolationNoticeMessage(articleText, currentStrikes) {
+        const cleanArticle = sanitizePlainText(articleText || selectedViolationArticle, 160);
+        const strikes = Math.max(0, Math.min(MAX_REPORT_STRIKES, Number(currentStrikes) || 0));
+        const remaining = Math.max(0, MAX_REPORT_STRIKES - strikes);
+        const nextTier = getBanTierForLevel(Math.min(MAX_REPORT_STRIKES, strikes + 1));
+        const remText = formatRemainingAttemptsText(remaining);
+        return `⚠️ إشعار مخالفة: لقد خالفت في (${cleanArticle}). تبقّى لك (${remText}) قبل الوصول إلى (${nextTier.label}). انتبه ولا تخالف القوانين لكي لا تُحظر.`;
+      }
+
+      function setViolationNoticeModalOpen(isOpen) {
+        const backdrop = document.getElementById("violationNoticeModalBackdrop");
+        const previewBox = document.getElementById("violationNoticePreviewBox");
+        if (previewBox) {
+          previewBox.className = "ai-verdict-box";
+          previewBox.textContent = "";
+        }
+        if (backdrop) {
+          backdrop.classList.toggle("open", Boolean(isOpen));
+        }
+        if (isOpen) {
+          updateViolationNoticePreview();
+        }
+      }
+
+      function getTargetPartnerCurrentStrikes() {
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
+          return Promise.resolve(0);
+        }
+        return db.ref("userWarnings/" + latestPartnerId + "/count").get().then((snap) => {
+          return Number(snap.val() || 0);
+        }).catch(() => 0);
+      }
+
+      function updateViolationNoticePreview() {
+        const previewBox = document.getElementById("violationNoticePreviewBox");
+        if (!previewBox) return;
+        getTargetPartnerCurrentStrikes().then((currCount) => {
+          const previewStrikes = Math.min(MAX_REPORT_STRIKES, currCount + 1);
+          const msg = buildViolationNoticeMessage(selectedViolationArticle, previewStrikes);
+          previewBox.className = "ai-verdict-box dirty";
+          previewBox.textContent = msg;
+        });
+      }
+
+      function sendViolationNoticeToPartner() {
+        const previewBox = document.getElementById("violationNoticePreviewBox");
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID || !activeRoomRef) {
+          if (previewBox) {
+            previewBox.className = "ai-verdict-box dirty";
+            previewBox.textContent = "لا يوجد طرف آخر متصل في الغرفة لإرسال الإشعار إليه حالياً.";
+          }
+          return;
+        }
+
+        const warnRef = db.ref("userWarnings/" + latestPartnerId);
+        warnRef.transaction((curr) => {
+          const prevCount = Number((curr && curr.count) || 0);
+          const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
+          return {
+            count: nextCount,
+            lastReason: selectedViolationArticle,
+            lastMessage: "إشعار مخالفة إداري",
+            updatedAt: firebase.database.ServerValue.TIMESTAMP
+          };
+        }).then((txRes) => {
+          const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+          const remaining = Math.max(0, MAX_REPORT_STRIKES - strikeCount);
+          const noticeText = buildViolationNoticeMessage(selectedViolationArticle, strikeCount);
+
+          db.ref("violationNotices/" + latestPartnerId).push({
+            noticeId: "vn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            targetUserId: latestPartnerId,
+            sentBy: MY_CLIENT_ID,
+            article: selectedViolationArticle,
+            strikeCount,
+            remainingAttempts: remaining,
+            message: noticeText,
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+
+          activeRoomRef.push({
+            senderId: "SYSTEM_VIOLATION_NOTICE",
+            targetUserId: latestPartnerId,
+            sentBy: MY_CLIENT_ID,
+            article: selectedViolationArticle,
+            strikeCount,
+            remainingAttempts: remaining,
+            otherText: noticeText,
+            senderText: `تم إرسال إشعار المخالفة (${selectedViolationArticle}) • المتبقي للمخالف: ${remaining} محاولة.`,
+            text: noticeText,
+            time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+
+          if (previewBox) {
+            previewBox.className = "ai-verdict-box dirty";
+            previewBox.textContent = `✅ تم إرسال الإشعار: ${noticeText}`;
+          }
+          setTimeout(() => {
+            setViolationNoticeModalOpen(false);
+          }, 850);
+        }).catch(() => {
+          if (previewBox) {
+            previewBox.className = "ai-verdict-box dirty";
+            previewBox.textContent = "تعذر إرسال الإشعار حالياً، حاول مرة أخرى.";
+          }
+        });
+      }
+
+      function watchMyViolationNotices() {
+        if (isOwner()) return;
+        db.ref("violationNotices/" + MY_CLIENT_ID).limitToLast(10).on("child_added", (snap) => {
+          const key = snap.key;
+          const val = snap.val();
+          if (!key || !val || !val.message) return;
+          if (notifiedViolationKeys.has(key)) return;
+          if (typeof val.createdAt === "number" && val.createdAt < sessionStartTime - 5000) return;
+          notifiedViolationKeys.add(key);
+
+          const alertMsg = sanitizePlainText(val.message, 500);
+          const locDetailEl = document.getElementById("myLocDetail");
+          if (locDetailEl) {
+            locDetailEl.textContent = alertMsg;
+            locDetailEl.style.color = "#8f1d1d";
+            locDetailEl.style.fontWeight = "800";
+          }
+          if (inChatSession) {
+            appendSystemMessage(alertMsg);
+          } else {
+            alert(alertMsg);
+          }
+        });
+      }
+
+      document.getElementById("violationNoticeBtn")?.addEventListener("click", () => {
+        setViolationNoticeModalOpen(true);
+      });
+
+      document.getElementById("closeViolationNoticeModalBtn")?.addEventListener("click", () => {
+        setViolationNoticeModalOpen(false);
+      });
+
+      document.getElementById("violationNoticeModalBackdrop")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "violationNoticeModalBackdrop") {
+          setViolationNoticeModalOpen(false);
+        }
+      });
+
+      document.querySelectorAll("#violationArticlesList .report-reason-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#violationArticlesList .report-reason-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedViolationArticle = btn.getAttribute("data-article") || "المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ";
+          updateViolationNoticePreview();
+        });
+      });
+
+      document.getElementById("previewViolationNoticeBtn")?.addEventListener("click", () => {
+        updateViolationNoticePreview();
+      });
+
+      document.getElementById("sendViolationNoticeBtn")?.addEventListener("click", () => {
+        sendViolationNoticeToPartner();
+      });
+
+      watchMyViolationNotices();
 
       syncStartBtnByPrivacy();
       syncQuizVisibility();
