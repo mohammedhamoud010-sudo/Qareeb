@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>قَـريـب — منصة التواصل الذهبية (v9)</title>
+  <title>قَـريـب — منصة التواصل الذهبية (v10)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -66,6 +66,23 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      border-radius: 14px;
+      color: inherit;
+      font-family: 'Cairo', sans-serif;
+      text-align: right;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+
+    .brand:hover {
+      background: rgba(245, 196, 81, 0.08);
+    }
+
+    .brand:active {
+      transform: scale(0.98);
     }
 
     .brand-mark {
@@ -79,6 +96,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 18px rgba(245, 196, 81, 0.35);
+      flex-shrink: 0;
     }
 
     .brand-title {
@@ -615,13 +633,19 @@
       font-weight: 700;
     }
 
+    .follow-label {
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
     .social-links {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin-top: 2px;
     }
 
     .social-links a {
@@ -638,13 +662,13 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
+      <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • v9</div>
-          <div class="brand-sub">مطابقة ثنائية مجهولة • أشخاص حقيقيون فقط</div>
+          <div class="brand-title">قَـريـب • v10</div>
+          <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
-      </div>
+      </button>
       <div class="top-badges">
         <div class="pill"><span class="dot-live"></span><span id="onlineCount">0</span> حقيقي متصل</div>
         <button class="btn btn-soft" id="topLocBtn" type="button" style="padding: 6px 11px; font-size: 12px;">📍 موقعي</button>
@@ -657,10 +681,10 @@
       </div>
 
       <div class="hero-box">
-        <div class="tag-gold">✦ مطابقة عشوائية ثنائية بدون أسماء</div>
+        <div class="tag-gold">✦ مطابقة عشوائية حسب الأقرب بدون أسماء</div>
         <h1 class="hero-title">تواصل مع القريب والأقرب لك.. وين ما كنت</h1>
         <p class="hero-desc">
-          مطابقة مباشرة ثنائية بين شخصين فقط بهوية مجهولة («أنت» و«الطرف الآخر») في غرفة خاصة لكل زوج متطابق، مع عرض الحي والمسافة التقريبية بالكيلومتر، وبنك 5,000 سؤال لكسر الجليد و10,000 سؤال متنوع بدون تكرار.
+          مطابقة مباشرة ثنائية بين شخصين فقط بهوية مجهولة («أنت» و«الطرف الآخر») في غرفة خاصة لكل زوج متطابق، مع تفضيل الأقرب مسافة ثم السحب العشوائي من الأقربين ومنع تكرار نفس الشخص تلقائياً.
         </p>
       </div>
 
@@ -668,20 +692,20 @@
         <div class="loc-row">
           <div>
             <div class="loc-text" id="myLocLabel">جاري تحديد موقعك التقريبي...</div>
-            <div class="loc-sub" id="myLocDetail">يدعم تحديد أحياء الرياض بدقة وحساب المسافة بالكيلومتر، ويعمل لجميع المستخدمين.</div>
+            <div class="loc-sub" id="myLocDetail">يعتمد على اسم الحي فقط بدون إظهار كيلومترات أو إحداثيات دقيقة، ويعمل لجميع المستخدمين.</div>
           </div>
           <button class="btn btn-soft" id="detectLocBtn" type="button">🎯 تحديث الموقع</button>
         </div>
       </div>
 
-      <button class="btn btn-gold btn-start" id="startChatBtn" type="button">⚡ ابدأ الدردشة (مطابقة ثنائية حقيقية)</button>
+      <button class="btn btn-gold btn-start" id="startChatBtn" type="button">⚡ ابدأ الدردشة (مطابقة ثنائية حسب الأقرب)</button>
     </section>
 
     <section class="card chat-view" id="chatSection">
       <div class="partner-bar">
         <div class="partner-info">
           <div class="partner-title"><span>●</span><span>الطرف الآخر</span></div>
-          <div class="partner-loc" id="partnerLocText">جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...</div>
+          <div class="partner-loc" id="partnerLocText">جاري البحث عن أقرب مطابقة ثنائية...</div>
         </div>
         <div style="display: flex; gap: 8px;">
           <button class="btn btn-danger" id="reportBtn" type="button" style="padding: 8px 12px; font-size: 12.5px;">🚩 بلاغ</button>
@@ -797,6 +821,7 @@
     <footer class="footer">
       <div class="footer-dhikr">سبحان الله وبحمده سبحان الله العظيم • الموقع لا يلهيك عن الصلاة</div>
       <div class="footer-warn">⚠️ لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية</div>
+      <div class="follow-label">تابعونا لكي نستمر</div>
       <div class="social-links">
         <a href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">تيك توك (@qareeb_app)</a>
         <a href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">تويتر / X (@qareeb__app)</a>
@@ -833,7 +858,7 @@
       const db = firebase.database();
 
       function getOrCreateClientId() {
-        const key = "qareeb_client_id_v9";
+        const key = "qareeb_client_id_v10";
         let existing = "";
         try {
           existing = localStorage.getItem(key) || "";
@@ -858,6 +883,7 @@
       let presenceMapCache = {};
       let inChatSession = false;
       const renderedMsgKeys = new Set();
+      const recentMatchedIds = new Set();
       let sessionStartTime = Date.now();
 
       function applyBanUI(banned) {
@@ -1077,7 +1103,7 @@
         myDistrictName: "حي العليا",
         myLocationText: "الرياض • حي العليا (تقريبي)",
         inRiyadh: true,
-        partnerLocText: "جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...",
+        partnerLocText: "جاري البحث عن أقرب مطابقة ثنائية...",
         iceIndex: 0,
         usedQuizIds: new Set(),
         askedCount: 0,
@@ -1129,52 +1155,46 @@
       function pushMyPresenceData(extra = {}) {
         db.ref("presence/" + MY_CLIENT_ID).update({
           online: true,
-          lat: state.myLat,
-          lon: state.myLon,
           district: state.myDistrictName,
           ...extra
         });
       }
 
-      function updateLocationUI(lat, lon, isRealGps) {
-        state.myLat = lat;
-        state.myLon = lon;
+      function updateLocationUI(lat, lon) {
         const nearest = findNearestRiyadhDistrict(lat, lon);
         state.myDistrictName = nearest.district.name;
-        const modeTag = isRealGps ? "GPS" : "تقريبي";
+        const elLabel = document.getElementById("myLocLabel");
+        const elDetail = document.getElementById("myLocDetail");
         if (nearest.distKm <= 48) {
           state.inRiyadh = true;
-          state.myLocationText = `الرياض • ${nearest.district.name} (${modeTag})`;
-          const elLabel = document.getElementById("myLocLabel");
-          const elDetail = document.getElementById("myLocDetail");
-          if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
-          if (elDetail) elDetail.textContent = `أقرب حي مسجل لك هو ${nearest.district.name} وتُحسب المسافات بالكيلومتر تلقائياً.`;
+          state.myLocationText = `الرياض • ${nearest.district.name}`;
+          if (elLabel) elLabel.textContent = `الحي الحالي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = `يعرض اسم الحي (${nearest.district.name}) فقط بدون كيلومترات أو إحداثيات دقيقة.`;
         } else {
           state.inRiyadh = false;
-          state.myLocationText = `موقعك التقريبي (${lat.toFixed(2)}, ${lon.toFixed(2)}) • ${modeTag}`;
-          const elLabel = document.getElementById("myLocLabel");
-          const elDetail = document.getElementById("myLocDetail");
-          if (elLabel) elLabel.textContent = state.myLocationText;
-          if (elDetail) elDetail.textContent = "تم تحديد موقعك التقريبي خارج الرياض، ويمكنك المطابقة مع الجميع بشكل عشوائي.";
+          state.myDistrictName = "خارج الرياض";
+          state.myLocationText = "خارج الرياض";
+          if (elLabel) elLabel.textContent = "الموقع الحالي: خارج الرياض";
+          if (elDetail) elDetail.textContent = "يعرض المنطقة العامة فقط بدون كيلومترات أو إحداثيات دقيقة.";
         }
         pushMyPresenceData();
       }
 
       function detectLocation() {
         const elLabel = document.getElementById("myLocLabel");
-        if (elLabel) elLabel.textContent = "جاري تحديد موقعك التقريبي...";
+        if (elLabel) elLabel.textContent = "جاري تحديد اسم الحي...";
         if (navigator.geolocation) {
           navigator.geolocation.getCurrentPosition(
             (pos) => {
-              updateLocationUI(pos.coords.latitude, pos.coords.longitude, true);
+              updateLocationUI(pos.coords.latitude, pos.coords.longitude);
             },
             () => {
-              updateLocationUI(24.7136, 46.6753, false);
+              updateLocationUI(24.7136, 46.6753);
             },
             { timeout: 5000 }
           );
         } else {
-          updateLocationUI(24.7136, 46.6753, false);
+          updateLocationUI(24.7136, 46.6753);
         }
       }
 
@@ -1269,15 +1289,13 @@
 
         currentPairRoomId = roomId;
         latestPartnerId = partnerId;
+        recentMatchedIds.add(partnerId);
         sessionStartTime = Date.now();
 
         const pLoc = document.getElementById("partnerLocText");
         const otherData = presenceMapCache[partnerId] || {};
-        const dist = (typeof otherData.lat === "number" && typeof otherData.lon === "number")
-          ? haversineKm(state.myLat, state.myLon, otherData.lat, otherData.lon).toFixed(1)
-          : "0.0";
         const distLabel = otherData.district
-          ? `مطابق معك الآن • يبعد ${dist} كم • ${otherData.district}`
+          ? `مطابق معك الآن • ${otherData.district}`
           : "مطابق معك الآن في غرفة ثنائية خاصة";
         state.partnerLocText = distLabel;
         if (pLoc) pLoc.textContent = distLabel;
@@ -1431,28 +1449,47 @@
           resetLocalChallengeStates();
           latestPartnerId = null;
           const pLoc = document.getElementById("partnerLocText");
-          state.partnerLocText = "غادر الطرف الآخر • جاري البحث عن مطابقة ثنائية جديدة...";
+          state.partnerLocText = "غادر الطرف الآخر • جاري البحث عن أقرب مطابقة ثنائية...";
           if (pLoc) pLoc.textContent = state.partnerLocText;
-          appendSystemMessage("غادر الطرف الآخر الغرفة الثنائية • جاري البحث عن شخص متاح جديد.");
+          appendSystemMessage("غادر الطرف الآخر الغرفة الثنائية • جاري البحث عن أقرب شخص متاح.");
           pushMyPresenceData({ searching: true, partnerId: null, roomId: null });
           return;
         }
 
-        const availablePartners = keys.filter((id) => {
-          if (id === MY_CLIENT_ID) return false;
-          const d = presenceMapCache[id] || {};
-          return d.searching === true && (!d.partnerId || d.partnerId === MY_CLIENT_ID);
-        });
+        const allAvailable = keys
+          .filter((id) => {
+            if (id === MY_CLIENT_ID) return false;
+            const d = presenceMapCache[id] || {};
+            return d.searching === true && (!d.partnerId || d.partnerId === MY_CLIENT_ID);
+          })
+          .map((id) => {
+            const d = presenceMapCache[id] || {};
+            const sameDistrict = d.district && d.district === state.myDistrictName ? 0 : 1;
+            return { id, sameDistrict };
+          })
+          .sort((a, b) => a.sameDistrict - b.sameDistrict);
 
-        if (availablePartners.length === 0) {
+        if (allAvailable.length === 0) {
           latestPartnerId = null;
           const pLoc = document.getElementById("partnerLocText");
-          state.partnerLocText = "بانتظار دخول مستخدم آخر لبدء مطابقة ثنائية...";
+          state.partnerLocText = "بانتظار دخول مستخدم قريب لبدء مطابقة ثنائية...";
           if (pLoc) pLoc.textContent = state.partnerLocText;
           return;
         }
 
-        const chosenPartnerId = availablePartners[Math.floor(Math.random() * availablePartners.length)];
+        const freshCandidates = allAvailable.filter((c) => !recentMatchedIds.has(c.id));
+        const baseList = freshCandidates.length > 0 ? freshCandidates : allAvailable;
+        if (freshCandidates.length === 0 && allAvailable.length > 0) {
+          recentMatchedIds.clear();
+        }
+
+        const nearPool = baseList.filter((item) => item.sameDistrict === 0);
+        const pool = nearPool.length > 0
+          ? nearPool.slice(0, 3)
+          : baseList.slice(0, 3);
+
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        const chosenPartnerId = chosen.id;
         const pairRoomId = buildPairRoomId(MY_CLIENT_ID, chosenPartnerId);
 
         db.ref("presence/" + MY_CLIENT_ID).update({
@@ -1491,8 +1528,6 @@
           searching: inChatSession,
           partnerId: null,
           roomId: null,
-          lat: state.myLat,
-          lon: state.myLon,
           district: state.myDistrictName,
           joinedAt: firebase.database.ServerValue.TIMESTAMP
         });
@@ -1526,6 +1561,9 @@
       function connectRandomPartner(reasonLabel) {
         if (isBanned && !isOwner()) return;
         const prevPartnerId = latestPartnerId;
+        if (prevPartnerId) {
+          recentMatchedIds.add(prevPartnerId);
+        }
         detachPairListeners();
         resetLocalChallengeStates();
         latestPartnerId = null;
@@ -1548,13 +1586,13 @@
         });
 
         const pLoc = document.getElementById("partnerLocText");
-        state.partnerLocText = "جاري البحث عن مطابقة ثنائية مع مستخدم حقيقي...";
+        state.partnerLocText = "جاري البحث عن أقرب مطابقة ثنائية...";
         if (pLoc) pLoc.textContent = state.partnerLocText;
 
         if (reasonLabel) {
           appendSystemMessage(reasonLabel);
         }
-        appendSystemMessage("نظام المطابقة الثنائية مفعّل • نبحث لك الآن عن طرف حقيقي متاح.");
+        appendSystemMessage("مطابقة عشوائية حسب الأقرب مفعّلة • نبحث لك الآن عن أقرب طرف متاح.");
         attemptPairMatching(presenceMapCache);
       }
 
@@ -1905,11 +1943,18 @@
         }
       }
 
+      document.getElementById("logoExitBtn")?.addEventListener("click", () => {
+        if (inChatSession) {
+          endChat();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
       document.getElementById("detectLocBtn")?.addEventListener("click", detectLocation);
       document.getElementById("topLocBtn")?.addEventListener("click", detectLocation);
       document.getElementById("startChatBtn")?.addEventListener("click", openChat);
       document.getElementById("endBtn")?.addEventListener("click", endChat);
-      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن مطابقة ثنائية جديدة"));
+      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن أقرب مطابقة ثنائية"));
       document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
 
       document.getElementById("toggleIceBtn")?.addEventListener("click", () => toggleDrawer("iceDrawer", "toggleIceBtn"));
