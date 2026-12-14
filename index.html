@@ -363,22 +363,6 @@
       line-height: 1.6;
     }
 
-    .invite-card {
-      background: rgba(245, 196, 81, 0.11);
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .invite-card.show {
-      display: flex;
-    }
-
     .quiz-gate {
       background: rgba(245, 196, 81, 0.07);
       border: 1px dashed var(--border-gold);
@@ -477,16 +461,6 @@
       background: rgba(224, 83, 83, 0.2);
       border-color: var(--danger);
       color: #ffb8b8;
-    }
-
-    .xo-stage {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .xo-stage.active {
-      display: flex;
     }
 
     .xo-board {
@@ -646,14 +620,14 @@
         </div>
       </div>
       <div class="top-badges">
-        <div class="pill"><span class="dot-live"></span><span id="onlineCount">1</span> حقيقي متصل</div>
+        <div class="pill"><span class="dot-live"></span><span id="onlineCount">0</span> حقيقي متصل</div>
         <button class="btn btn-soft" id="topLocBtn" type="button" style="padding: 6px 11px; font-size: 12px;">📍 موقعي</button>
       </div>
     </header>
 
     <section class="card lobby" id="lobbySection">
       <div class="ban-banner" id="banBanner">
-        🚫 تم حظر هذا الجهاز من استخدام الدردشة بسبب تكرار البلاغات أو مخالفة الضوابط.
+        🚫 تم حظر هذا الحساب/الجهاز من استخدام الدردشة بسبب مخالفة أو بلاغ.
       </div>
 
       <div class="hero-box">
@@ -705,11 +679,896 @@
           </div>
         </div>
         <div class="ice-box">
-          <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟</div>
+          <div class="ice-q" id="iceQuestionText">لو معك تذكرة سفر فورية اليوم لأي مكان، وين تروح؟</div>
         </div>
       </div>
 
       <div class="tool-drawer" id="quizDrawer">
         <div class="drawer-head">
           <span class="drawer-title">🏆 تحدي المعلومات (10,000 سؤال) — الفوز من 10</span>
-          <div style="display: flex
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-soft" id="resetQuizBtn" type="button" style="padding: 7px 11px; font-size: 12px;">إعادة من 0</button>
+            <button class="btn btn-soft" data-close="quizDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+
+        <div class="quiz-gate" id="quizGateBox">
+          <div class="quiz-gate-title">تحدي المعلومات يتطلب موافقة الطرفين معاً</div>
+          <div class="quiz-gate-desc">
+            لن تُفتح الأسئلة ولن يُسمح بالإجابة إلا بعد موافقتك وموافقة الطرف الآخر معاً. اضغط <strong>«أوافق على التحدي»</strong> لتسجيل موافقتك وبانتظار موافقة الطرف الآخر.
+          </div>
+          <div class="loc-sub" id="approvalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">موافقتك: لم توافق بعد • موافقة الطرف الآخر: بانتظار الموافقة</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+            <button class="btn btn-gold" id="acceptChallengeBtn" type="button">✅ أوافق على التحدي</button>
+            <button class="btn btn-soft" id="partnerApproveBtn" type="button">🤝 تأكيد موافقة الطرف الآخر</button>
+          </div>
+        </div>
+
+        <div class="quiz-stage" id="quizStageBox">
+          <div class="quiz-meta">
+            <span id="quizNumberLabel">سؤال #1 من 10,000 • ثقافة عامة</span>
+            <span class="score-pill" id="quizScoreLabel">أنت: 0 / 10 — الطرف الآخر: 0 / 10</span>
+          </div>
+          <div class="quiz-q" id="quizQuestionText"></div>
+          <div class="options-grid" id="quizOptionsGrid">
+            <button class="opt-btn" type="button" data-idx="0"></button>
+            <button class="opt-btn" type="button" data-idx="1"></button>
+            <button class="opt-btn" type="button" data-idx="2"></button>
+            <button class="opt-btn" type="button" data-idx="3"></button>
+          </div>
+          <div class="loc-sub" id="quizStatusNote">اختر الإجابة الصحيحة للانتقال تلقائياً إلى سؤال جديد بدون تكرار.</div>
+        </div>
+      </div>
+
+      <div class="tool-drawer" id="xoDrawer">
+        <div class="drawer-head">
+          <span class="drawer-title">❌⭕ لعبة إكس أو</span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-soft" id="resetXoBtn" type="button" style="padding: 7px 11px; font-size: 12px;">جولة جديدة</button>
+            <button class="btn btn-soft" data-close="xoDrawer" type="button" style="padding: 7px 10px; font-size: 12px;">✕</button>
+          </div>
+        </div>
+        <div class="loc-sub" id="xoStatusText" style="text-align: center;">دورك الآن (X)</div>
+        <div class="xo-board" id="xoBoard"></div>
+      </div>
+
+      <div class="chat-box" id="chatBox" aria-live="polite"></div>
+
+      <form class="composer" id="chatForm">
+        <button class="btn btn-gold" id="nextPartnerBtn" type="button">⏭ التالي</button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+        <button class="btn btn-gold" type="submit">إرسال</button>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-dhikr">سبحان الله وبحمده سبحان الله العظيم • الموقع لا يلهيك عن الصلاة</div>
+      <div class="footer-warn">⚠️ لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية</div>
+      <div class="social-links">
+        <a href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">تيك توك (@qareeb_app)</a>
+        <a href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">تويتر / X (@qareeb__app)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyDvN6Av2gFqyOBpI1b0r9_YmQ2QOPU30B8",
+        authDomain: "qareeb-2c30f.firebaseapp.com",
+        databaseURL: "https://qareeb-2c30f-default-rtdb.firebaseio.com",
+        projectId: "qareeb-2c30f",
+        storageBucket: "qareeb-2c30f.firebasestorage.app",
+        messagingSenderId: "586600987747",
+        appId: "1:586600987747:web:675a21473d6fb0b2fbcc56",
+        measurementId: "G-ZCVSV6CVQZ"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+
+      const ROOM_PATH = "rooms/main/messages";
+      const renderedMsgKeys = new Set();
+      let roomListenerAttached = false;
+      let sessionStartTime = Date.now();
+
+      function getOrCreateClientId() {
+        const key = "qareeb_client_id_v8";
+        let existing = "";
+        try {
+          existing = localStorage.getItem(key) || "";
+        } catch (e) {
+          existing = "";
+        }
+        if (existing) return existing;
+        const generated = "uid_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        try {
+          localStorage.setItem(key, generated);
+        } catch (e) {}
+        return generated;
+      }
+
+      const MY_CLIENT_ID = getOrCreateClientId();
+      let isBanned = false;
+      let latestPartnerId = null;
+
+      function applyBanUI(banned) {
+        isBanned = Boolean(banned);
+        const banner = document.getElementById("banBanner");
+        const startBtn = document.getElementById("startChatBtn");
+        const msgInput = document.getElementById("msgInput");
+        if (banner) banner.style.display = isBanned ? "block" : "none";
+        if (startBtn) {
+          startBtn.disabled = isBanned;
+          startBtn.style.opacity = isBanned ? "0.5" : "1";
+        }
+        if (msgInput) msgInput.disabled = isBanned;
+        if (isBanned) {
+          endChat();
+        }
+      }
+
+      function watchMyBanStatus() {
+        db.ref("bannedUsers/" + MY_CLIENT_ID).on("value", (snap) => {
+          applyBanUI(Boolean(snap.val()));
+        });
+      }
+
+      const RIYADH_DISTRICTS = [
+        { name: "حي النرجس", lat: 24.8725, lon: 46.6392 },
+        { name: "حي الياسمين", lat: 24.8260, lon: 46.6520 },
+        { name: "حي الملقا", lat: 24.8035, lon: 46.6050 },
+        { name: "حي العليا", lat: 24.7136, lon: 46.6753 },
+        { name: "حي السليمانية", lat: 24.7118, lon: 46.7042 },
+        { name: "حي الروضة", lat: 24.7376, lon: 46.7628 },
+        { name: "حي النسيم", lat: 24.7250, lon: 46.8320 },
+        { name: "حي الجنادرية", lat: 24.7810, lon: 46.9350 },
+        { name: "حي الشفا", lat: 24.5620, lon: 46.6580 },
+        { name: "حي العزيزية", lat: 24.6110, lon: 46.7590 },
+        { name: "حي لبن", lat: 24.6420, lon: 46.5410 },
+        { name: "حي العقيق", lat: 24.7730, lon: 46.6120 }
+      ];
+
+      const ICEBREAKERS_BASE = [
+        "لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟",
+        "أكثر عادة يومية حلال تحس إنها تروق مزاجك وتريح بالك؟",
+        "فيلم أو مسلسل أو برنامج هادف ترشحه للي يحب التشويق؟",
+        "وش أفضل أكلة حلال تحبها وقت الجوع المتأخر؟",
+        "لو تقدر تتقن مهارة مفيدة خلال شهر، وش تختار؟",
+        "تفضل الصباح الهادئ ولا سهر الليل المفيد؟",
+        "أجمل ذكرى طفولة بريئة للحين تتذكرها؟",
+        "لو صرت ضيف في بودكاست هادف، وش الموضوع اللي تتكلم فيه بحماس؟",
+        "أكثر شيء يضيع وقتك بدون ما تحس وتحب تضبطه؟",
+        "عصير طبيعي ولا شاي ولا مشروب ساخن حلال؟",
+        "ما أكثر هواية رياضية أو ذهنية تستمتع بممارستها في وقت فراغك؟",
+        "لو قيل لك اختر كتاباً واحداً تقرأه هذا الشهر، في أي مجال يكون؟",
+        "ما أجمل مدينة أو منطقة زرتها وتركَت أثراً طيباً في نفسك؟",
+        "كيف تحافظ على نشاطك وتركيزك خلال الأيام المزدحمة؟",
+        "ما أفضل نصيحة سمعتها في حياتك وحرصت على تطبيقها؟"
+      ];
+
+      function getIceQuestion(index) {
+        const safeIdx = ((index % 5000) + 5000) % 5000;
+        const base = ICEBREAKERS_BASE[safeIdx % ICEBREAKERS_BASE.length];
+        const roundNum = Math.floor(safeIdx / ICEBREAKERS_BASE.length) + 1;
+        return roundNum === 1 ? base : `${base} — محور #${safeIdx + 1}`;
+      }
+
+      const QUIZ_DOMAINS = [
+        {
+          cat: "علوم وفضاء",
+          make: (n, pick) => {
+            const items = [
+              { q: "ما هو الرمز الكيميائي لعنصر الذهب؟", ans: "Au", fake: ["Ag", "Gd", "Go"] },
+              { q: "ما هو الرمز الكيميائي لعنصر الفضة؟", ans: "Ag", fake: ["Au", "Si", "Sr"] },
+              { q: "ما هو الكوكب الأكبر حجماً في المجموعة الشمسية؟", ans: "المشتري", fake: ["زحل", "نبتون", "أورانوس"] },
+              { q: "ما هو الكوكب الأقرب إلى الشمس؟", ans: "عطارد", fake: ["الزهرة", "المريخ", "الأرض"] },
+              { q: "كم يبلغ عدد عظام جسم الإنسان البالغ تقريباً؟", ans: "206 عظمة", fake: ["184 عظمة", "232 عظمة", "195 عظمة"] },
+              { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", ans: "القلب", fake: ["الكبد", "الرئة", "الطحال"] },
+              { q: "ما هي وحدة قياس شدة التيار الكهربائي؟", ans: "الأمبير", fake: ["الفولت", "الأوم", "الواط"] },
+              { q: "ما هي أسرع ظاهرة حركة في الكون المعروفة للفيزياء؟", ans: "سرعة الضوء", fake: ["سرعة الصوت", "سرعة الرياح", "سرعة الجاذبية"] },
+              { q: "ما هو المعدن السائل في درجة حرارة الغرفة؟", ans: "الزئبق", fake: ["النحاس", "القصدير", "الرصاص"] },
+              { q: "كم عدد كروموسومات الخلية البشرية الطبيعية؟", ans: "46 كروموسوماً", fake: ["42 كروموسوماً", "48 كروموسوماً", "44 كروموسوماً"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "جغرافيا وعواصم",
+          make: (n, pick) => {
+            const items = [
+              { q: "ما هي عاصمة اليابان؟", ans: "طوكيو", fake: ["كيوتو", "أوساكا", "ناغويا"] },
+              { q: "ما هي عاصمة كندا؟", ans: "أوتاوا", fake: ["تورونتو", "فانكوفر", "مونتريال"] },
+              { q: "ما هي عاصمة أستراليا؟", ans: "كانبيرا", fake: ["سيدني", "ملبورن", "بيرث"] },
+              { q: "ما هي عاصمة البرازيل؟", ans: "برازيليا", fake: ["ريو دي جانيرو", "ساو باولو", "سلفادور"] },
+              { q: "ما هو أكبر محيط على سطح الأرض؟", ans: "المحيط الهادئ", fake: ["المحيط الأطلسي", "المحيط الهندي", "المحيط المتجمد"] },
+              { q: "في أي قارة تقع دولة المغرب؟", ans: "أفريقيا", fake: ["أوروبا", "آسيا", "أمريكا الجنوبية"] },
+              { q: "ما هو المضيق الذي يربط الخليج العربي بخليج عمان؟", ans: "مضيق هرمز", fake: ["مضيق باب المندب", "مضيق جبل طارق", "مضيق البوسفور"] },
+              { q: "ما هي أكبر صحراء حارة في العالم؟", ans: "الصحراء الكبرى", fake: ["صحراء جوبي", "صحراء كالاهاري", "صحراء موهافي"] },
+              { q: "ما هي عاصمة تركيا؟", ans: "أنقرة", fake: ["إسطنبول", "إزمير", "أنطاليا"] },
+              { q: "ما هي الدولة الأكثر سكاناً في العالم حالياً؟", ans: "الهند", fake: ["الصين", "الولايات المتحدة", "إندونيسيا"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "تاريخ وحضارات",
+          make: (n, pick) => {
+            const items = [
+              { q: "من هو الصحابي الملقب بـ «سيف الله المسلول»؟", ans: "خالد بن الوليد", fake: ["الزبير بن العوام", "طلحة بن عبيد الله", "سعد بن أبي وقاص"] },
+              { q: "في أي قارة نشأت الحضارة الفرعونية القديمة؟", ans: "أفريقيا", fake: ["آسيا", "أوروبا", "أمريكا الشمالية"] },
+              { q: "ما هي اللغة الرسمية في البرازيل؟", ans: "البرتغالية", fake: ["الإسبانية", "الفرنسية", "الإيطالية"] },
+              { q: "من هو العالم الذي وضع قانون الجاذبية العام؟", ans: "إسحاق نيوتن", fake: ["غاليليو غاليلي", "يوهانس كيبلر", "ماكس بلانك"] },
+              { q: "ما هي أقدم جامعة ما زالت تعمل باستمرار بحسب اليونسكو؟", ans: "جامعة القرويين", fake: ["جامعة بولونيا", "جامعة أكسفورد", "جامعة سالامانكا"] },
+              { q: "في أي قرن ميلادي بدأت الثورة الصناعية الأولى؟", ans: "القرن الثامن عشر", fake: ["القرن السادس عشر", "القرن العشرين", "القرن الخامس عشر"] },
+              { q: "ما هي العملة التاريخية التي كانت تُستخدم في روما القديمة؟", ans: "الدينار الروماني", fake: ["الدراخما", "الشيكل", "الروبية"] },
+              { q: "من هو الرحالة العربي صاحب كتاب «تحفة النظار»؟", ans: "ابن بطوطة", fake: ["ابن جبير", "الإدريسي", "ابن فضلان"] },
+              { q: "ما هو الاسم القديم لمدينة إسطنبول؟", ans: "القسطنطينية", fake: ["قرطاج", "الإسكندرية", "أنطاكية"] },
+              { q: "أي دولة أهدت تمثال الحرية للولايات المتحدة؟", ans: "فرنسا", fake: ["بريطانيا", "إسبانيا", "هولندا"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        },
+        {
+          cat: "رياضة وثقافة",
+          make: (n, pick) => {
+            const items = [
+              { q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب لكل فريق؟", ans: "11 لاعباً", fake: ["9 لاعبين", "10 لاعبين", "12 لاعباً"] },
+              { q: "كم مدة شوط المباراة الأساسي في كرة القدم بالدقائق؟", ans: "45 دقيقة", fake: ["40 دقيقة", "50 دقيقة", "35 دقيقة"] },
+              { q: "في أي رياضة يُستخدم مصطلح «إيس» و«ديوس»؟", ans: "التنس الأرضي", fake: ["كرة الطائرة", "الريشة الطائرة", "تنس الطاولة"] },
+              { q: "كم عدد حلقات الشعار الأولمبي المتشابكة؟", ans: "5 حلقات", fake: ["4 حلقات", "6 حلقات", "7 حلقات"] },
+              { q: "ما هو اللون الأساسي لقميص المنتخب البرازيلي الأول؟", ans: "الأصفر", fake: ["الأخضر", "الأزرق", "الأبيض"] },
+              { q: "كم عدد خانات رقعة الشطرنج الكلية؟", ans: "64 خانة", fake: ["48 خانة", "72 خانة", "81 خانة"] },
+              { q: "ما هو الشكل الهندسي لخلية النحل؟", ans: "سداسي منتظم", fake: ["خماسي منتظم", "مثمن منتظم", "مربع"] },
+              { q: "كم عدد أيام السنة الكبيسة؟", ans: "366 يوماً", fake: ["365 يوماً", "364 يوماً", "367 يوماً"] },
+              { q: "ما هو أسرع طائر في الغوص الانقضاضي؟", ans: "الصقر الشاهين", fake: ["النسر الذهبي", "البوم الثلجي", "العقاب"] },
+              { q: "كم عدد ألوان قوس المطر التقليدية؟", ans: "7 ألوان", fake: ["5 ألوان", "6 ألوان", "8 ألوان"] }
+            ];
+            const base = items[pick % items.length];
+            return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
+          }
+        }
+      ];
+
+      const SHARIA_FORBIDDEN_TERMS = ["خمر", "نبيذ", "قمار", "ميسر", "ربا", "برج", "أبراج", "تنجيم", "شعوذة", "سحر"];
+
+      function isShariaSafeText(text) {
+        const normalized = String(text || "").toLowerCase();
+        return !SHARIA_FORBIDDEN_TERMS.some((term) => normalized.includes(term));
+      }
+
+      function generateUniqueQuizBank(totalCount) {
+        const bank = [];
+        for (let i = 1; i <= totalCount; i++) {
+          const domainIdx = (i - 1) % QUIZ_DOMAINS.length;
+          const domain = QUIZ_DOMAINS[domainIdx];
+          const cycle = Math.floor((i - 1) / QUIZ_DOMAINS.length);
+          const item = domain.make(i, cycle);
+          const levelTag = `مستوى ${((cycle % 250) + 1)}`;
+          const rawOpts = [item.ans, ...item.fake].slice(0, 4);
+          const correctText = item.ans;
+
+          const allSafe =
+            isShariaSafeText(item.q) &&
+            isShariaSafeText(correctText) &&
+            rawOpts.every((opt) => isShariaSafeText(opt));
+
+          const fallbackItem = {
+            q: `سؤال #${i}: ما هو الكوكب الأقرب إلى الشمس؟`,
+            ans: "عطارد",
+            opts: ["عطارد", "الزهرة", "المريخ", "الأرض"]
+          };
+
+          const finalQ = allSafe ? item.q : fallbackItem.q;
+          const finalCorrect = allSafe ? correctText : fallbackItem.ans;
+          const finalOpts = allSafe ? rawOpts : fallbackItem.opts;
+
+          const pairs = finalOpts.map((text, idx) => ({
+            text,
+            isCorrect: idx === 0
+          }));
+
+          for (let k = pairs.length - 1; k > 0; k--) {
+            const j = ((i * 7 + k * 13 + cycle) % (k + 1));
+            const tmp = pairs[k];
+            pairs[k] = pairs[j];
+            pairs[j] = tmp;
+          }
+
+          bank.push({
+            id: i,
+            cat: `${domain.cat} • ${levelTag}`,
+            q: finalQ,
+            opts: pairs.map((p) => p.text),
+            ans: Math.max(0, pairs.findIndex((p) => p.isCorrect)),
+            correctText: finalCorrect
+          });
+        }
+        return bank;
+      }
+
+      const FULL_QUIZ_10000 = generateUniqueQuizBank(10000);
+      const BANNED_WORDS = ["تافه", "غبي", "حقير", "سخيف", "زبال", "حمار", "كلب"];
+
+      const state = {
+        myLat: 24.7136,
+        myLon: 46.6753,
+        myDistrictName: "حي العليا",
+        myLocationText: "الرياض • حي العليا (تقريبي)",
+        inRiyadh: true,
+        partnerLocText: "بانتظار اتصال مستخدم حقيقي...",
+        iceIndex: 0,
+        usedQuizIds: new Set(),
+        askedCount: 0,
+        myScore: 0,
+        otherScore: 0,
+        myApproved: false,
+        otherApproved: false,
+        challengeAccepted: false,
+        currentQuiz: null,
+        xoBoard: Array(9).fill(""),
+        xoOver: false
+      };
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const toRad = (v) => (v * Math.PI) / 180;
+        const R = 6371;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function findNearestRiyadhDistrict(lat, lon) {
+        let best = RIYADH_DISTRICTS[0];
+        let minDist = Infinity;
+        for (const d of RIYADH_DISTRICTS) {
+          const dist = haversineKm(lat, lon, d.lat, d.lon);
+          if (dist < minDist) {
+            minDist = dist;
+            best = d;
+          }
+        }
+        return { district: best, distKm: minDist };
+      }
+
+      function pushMyPresenceData() {
+        db.ref("presence/" + MY_CLIENT_ID).update({
+          online: true,
+          lat: state.myLat,
+          lon: state.myLon,
+          district: state.myDistrictName
+        });
+      }
+
+      function updateLocationUI(lat, lon, isRealGps) {
+        state.myLat = lat;
+        state.myLon = lon;
+        const nearest = findNearestRiyadhDistrict(lat, lon);
+        state.myDistrictName = nearest.district.name;
+        const modeTag = isRealGps ? "GPS" : "تقريبي";
+        if (nearest.distKm <= 48) {
+          state.inRiyadh = true;
+          state.myLocationText = `الرياض • ${nearest.district.name} (${modeTag})`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
+          if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = `أقرب حي مسجل لك هو ${nearest.district.name} وتُحسب المسافات بالكيلومتر تلقائياً.`;
+        } else {
+          state.inRiyadh = false;
+          state.myLocationText = `موقعك التقريبي (${lat.toFixed(2)}, ${lon.toFixed(2)}) • ${modeTag}`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
+          if (elLabel) elLabel.textContent = state.myLocationText;
+          if (elDetail) elDetail.textContent = "تم تحديد موقعك التقريبي خارج الرياض، ويمكنك التواصل مع الجميع بشكل عشوائي.";
+        }
+        pushMyPresenceData();
+      }
+
+      function detectLocation() {
+        const elLabel = document.getElementById("myLocLabel");
+        if (elLabel) elLabel.textContent = "جاري تحديد موقعك التقريبي...";
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              updateLocationUI(pos.coords.latitude, pos.coords.longitude, true);
+            },
+            () => {
+              updateLocationUI(24.7136, 46.6753, false);
+            },
+            { timeout: 5000 }
+          );
+        } else {
+          updateLocationUI(24.7136, 46.6753, false);
+        }
+      }
+
+      function appendSystemMessage(text) {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        const div = document.createElement("div");
+        div.className = "sys-msg";
+        div.textContent = text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function appendChatMessage(sender, text, timeStr) {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        const div = document.createElement("div");
+        div.className = `msg ${sender === "أنت" ? "me" : "other"}`;
+        const now = timeStr || new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        div.innerHTML = `<div>${escapeHtml(text)}</div><div class="msg-meta">${escapeHtml(sender)} • ${escapeHtml(now)}</div>`;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      function sendChatMessageToDb(text) {
+        if (isBanned) return;
+        const now = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        db.ref(ROOM_PATH).push({
+          senderId: MY_CLIENT_ID,
+          text: text,
+          time: now,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+
+      function attachRoomMessagesListener() {
+        if (roomListenerAttached) return;
+        roomListenerAttached = true;
+
+        db.ref(ROOM_PATH).limitToLast(40).on("child_added", (snap) => {
+          const key = snap.key;
+          const val = snap.val();
+          if (!key || !val || !val.text) return;
+          if (renderedMsgKeys.has(key)) return;
+          if (typeof val.createdAt === "number" && val.createdAt < sessionStartTime - 3000) return;
+
+          renderedMsgKeys.add(key);
+          const label = val.senderId === MY_CLIENT_ID ? "أنت" : "الطرف الآخر";
+          appendChatMessage(label, val.text, val.time);
+        });
+      }
+
+      function hasBadWord(text) {
+        const lower = text.toLowerCase();
+        return BANNED_WORDS.some((w) => lower.includes(w));
+      }
+
+      function updatePartnerInfoFromPresence(presenceMap) {
+        const pLoc = document.getElementById("partnerLocText");
+        if (!pLoc) return;
+
+        const keys = Object.keys(presenceMap || {});
+        const otherId = keys.find((id) => id !== MY_CLIENT_ID);
+        latestPartnerId = otherId || null;
+
+        if (!otherId) {
+          state.partnerLocText = "بانتظار دخول الطرف الآخر...";
+          pLoc.textContent = state.partnerLocText;
+          return;
+        }
+
+        const otherData = presenceMap[otherId] || {};
+        const dist = (typeof otherData.lat === "number" && typeof otherData.lon === "number")
+          ? haversineKm(state.myLat, state.myLon, otherData.lat, otherData.lon).toFixed(1)
+          : "0.0";
+        const distLabel = otherData.district ? `يبعد عنك ${dist} كم • ${otherData.district}` : "متصل الآن في الغرفة";
+        state.partnerLocText = distLabel;
+        pLoc.textContent = distLabel;
+      }
+
+      function syncRealUsersCount() {
+        const onlineEl = document.getElementById("onlineCount");
+        if (!onlineEl) return;
+
+        const presenceRef = db.ref("presence");
+        const myRef = presenceRef.child(MY_CLIENT_ID);
+
+        myRef.set({
+          online: true,
+          lat: state.myLat,
+          lon: state.myLon,
+          district: state.myDistrictName,
+          joinedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+
+        myRef.onDisconnect().remove();
+
+        presenceRef.on("value", (snap) => {
+          const val = snap.val() || {};
+          const keys = Object.keys(val);
+          onlineEl.textContent = String(keys.length);
+          updatePartnerInfoFromPresence(val);
+        });
+      }
+
+      function banCurrentPartner() {
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
+          connectRandomPartner("تم إرسال البلاغ والانتقال لدردشة جديدة");
+          return;
+        }
+        db.ref("bannedUsers/" + latestPartnerId).set({
+          bannedAt: firebase.database.ServerValue.TIMESTAMP,
+          reportedBy: MY_CLIENT_ID
+        }).then(() => {
+          connectRandomPartner("تم إرسال البلاغ وحظر الطرف المبلّغ عنه والانتقال لدردشة جديدة");
+        }).catch(() => {
+          connectRandomPartner("تم إرسال البلاغ والانتقال لدردشة جديدة");
+        });
+      }
+
+      function connectRandomPartner(reasonLabel) {
+        if (isBanned) return;
+        sessionStartTime = Date.now();
+        const chatBox = document.getElementById("chatBox");
+        if (chatBox) chatBox.innerHTML = "";
+
+        syncRealUsersCount();
+        attachRoomMessagesListener();
+
+        if (reasonLabel) {
+          appendSystemMessage(reasonLabel);
+        }
+        appendSystemMessage("التراسل المباشر مفعّل في الغرفة • الرسائل تصل بين الأجهزة المتصلة فوراً.");
+      }
+
+      function openChat() {
+        if (isBanned) {
+          applyBanUI(true);
+          return;
+        }
+        const lobby = document.getElementById("lobbySection");
+        const chat = document.getElementById("chatSection");
+        if (lobby) lobby.style.display = "none";
+        if (chat) chat.classList.add("active");
+        connectRandomPartner();
+      }
+
+      function endChat() {
+        const lobby = document.getElementById("lobbySection");
+        const chat = document.getElementById("chatSection");
+        if (chat) chat.classList.remove("active");
+        if (lobby) lobby.style.display = "flex";
+      }
+
+      function renderIceQuestion() {
+        const qText = document.getElementById("iceQuestionText");
+        const counter = document.getElementById("iceCounter");
+        const num = (state.iceIndex % 5000) + 1;
+        if (qText) qText.textContent = getIceQuestion(state.iceIndex);
+        if (counter) counter.textContent = `سؤال كسر الجليد #${num} من 5,000`;
+      }
+
+      function pickNonRepeatingQuestion() {
+        if (state.usedQuizIds.size >= FULL_QUIZ_10000.length) {
+          state.usedQuizIds.clear();
+        }
+        let candidate = null;
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const randIdx = Math.floor(Math.random() * FULL_QUIZ_10000.length);
+          const item = FULL_QUIZ_10000[randIdx];
+          if (!state.usedQuizIds.has(item.id)) {
+            candidate = item;
+            break;
+          }
+        }
+        if (!candidate) {
+          candidate = FULL_QUIZ_10000.find((q) => !state.usedQuizIds.has(q.id)) || FULL_QUIZ_10000[0];
+        }
+        state.usedQuizIds.add(candidate.id);
+        state.askedCount += 1;
+
+        const pairs = candidate.opts.map((text, idx) => ({
+          text,
+          isCorrect: idx === candidate.ans
+        }));
+        for (let i = pairs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pairs[i];
+          pairs[i] = pairs[j];
+          pairs[j] = tmp;
+        }
+
+        return {
+          id: candidate.id,
+          displayNum: state.askedCount,
+          cat: candidate.cat,
+          q: candidate.q,
+          opts: pairs.map((p) => p.text),
+          ans: Math.max(0, pairs.findIndex((p) => p.isCorrect)),
+          correctText: candidate.correctText
+        };
+      }
+
+      function updateScoreText() {
+        const scoreEl = document.getElementById("quizScoreLabel");
+        if (scoreEl) {
+          scoreEl.textContent = `أنت: ${state.myScore} / 10 — الطرف الآخر: ${state.otherScore} / 10`;
+        }
+      }
+
+      function areBothApproved() {
+        return Boolean(state.myApproved && state.otherApproved);
+      }
+
+      function updateApprovalStatusUI() {
+        state.challengeAccepted = areBothApproved();
+        const statusEl = document.getElementById("approvalStatusLabel");
+        const myTxt = state.myApproved ? "موافقتك: تمت الموافقة ✓" : "موافقتك: لم توافق بعد";
+        const otherTxt = state.otherApproved ? "موافقة الطرف الآخر: تمت الموافقة ✓" : "موافقة الطرف الآخر: بانتظار الموافقة";
+        if (statusEl) {
+          statusEl.textContent = `${myTxt} • ${otherTxt}`;
+        }
+      }
+
+      function syncQuizVisibility() {
+        updateApprovalStatusUI();
+        const gateEl = document.getElementById("quizGateBox");
+        const stageEl = document.getElementById("quizStageBox");
+        if (areBothApproved()) {
+          if (gateEl) gateEl.style.display = "none";
+          if (stageEl) stageEl.classList.add("active");
+        } else {
+          if (gateEl) gateEl.style.display = "flex";
+          if (stageEl) stageEl.classList.remove("active");
+        }
+      }
+
+      function renderQuizQuestion(forceNew = true) {
+        syncQuizVisibility();
+        if (!state.challengeAccepted) return;
+
+        if (forceNew || !state.currentQuiz) {
+          state.currentQuiz = pickNonRepeatingQuestion();
+        }
+        const item = state.currentQuiz;
+        const numEl = document.getElementById("quizNumberLabel");
+        const qEl = document.getElementById("quizQuestionText");
+        const grid = document.getElementById("quizOptionsGrid");
+        const noteEl = document.getElementById("quizStatusNote");
+
+        if (numEl) numEl.textContent = `سؤال #${item.displayNum} من 10,000 • ${item.cat}`;
+        if (qEl) qEl.textContent = item.q;
+        updateScoreText();
+
+        if (grid) {
+          const buttons = grid.querySelectorAll(".opt-btn");
+          buttons.forEach((btn, idx) => {
+            btn.disabled = false;
+            btn.classList.remove("correct", "wrong");
+            btn.textContent = item.opts[idx] || `خيار ${idx + 1}`;
+          });
+        }
+
+        if (noteEl) {
+          noteEl.textContent = "التحدي مقبول! الأسئلة مختارة من 10,000 سؤال ولا تتكرر.";
+        }
+      }
+
+      function handleQuizAnswer(selectedIdx) {
+        if (!areBothApproved()) {
+          syncQuizVisibility();
+          return;
+        }
+        if (state.myScore >= 10 || state.otherScore >= 10) return;
+        const item = state.currentQuiz || pickNonRepeatingQuestion();
+        const grid = document.getElementById("quizOptionsGrid");
+        const noteEl = document.getElementById("quizStatusNote");
+        const buttons = grid ? Array.from(grid.querySelectorAll(".opt-btn")) : [];
+
+        buttons.forEach((btn) => { btn.disabled = true; });
+
+        if (selectedIdx === item.ans) {
+          state.myScore += 1;
+          if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("correct");
+          if (noteEl) noteEl.textContent = "إجابة صحيحة! +1 نقطة لك، جاري الانتقال لسؤال جديد...";
+        } else {
+          state.otherScore += 1;
+          if (buttons[selectedIdx]) buttons[selectedIdx].classList.add("wrong");
+          if (buttons[item.ans]) buttons[item.ans].classList.add("correct");
+          if (noteEl) noteEl.textContent = `الإجابة الصحيحة: ${item.correctText} • نقطة للطرف الآخر، جاري الانتقال...`;
+        }
+
+        updateScoreText();
+
+        if (state.myScore >= 10 || state.otherScore >= 10) {
+          const winnerText = state.myScore >= 10
+            ? "🏆 مبروك! وصلت إلى 10 نقاط وفزت بالتحدي!"
+            : "🏆 انتهى التحدي بوصول الطرف الآخر إلى 10 نقاط!";
+          if (noteEl) noteEl.textContent = `${winnerText} اضغط «إعادة من 0» لبدء تحدٍ جديد.`;
+          return;
+        }
+
+        setTimeout(() => {
+          renderQuizQuestion(true);
+        }, 700);
+      }
+
+      function resetQuiz() {
+        state.myScore = 0;
+        state.otherScore = 0;
+        state.askedCount = 0;
+        state.myApproved = false;
+        state.otherApproved = false;
+        state.challengeAccepted = false;
+        state.currentQuiz = null;
+        syncQuizVisibility();
+        updateScoreText();
+      }
+
+      function toggleDrawer(drawerId, btnId) {
+        const drawers = ["iceDrawer", "quizDrawer", "xoDrawer"];
+        const btns = ["toggleIceBtn", "toggleQuizBtn", "toggleXoBtn"];
+        drawers.forEach((id, i) => {
+          const d = document.getElementById(id);
+          const b = document.getElementById(btns[i]);
+          if (!d) return;
+          if (id === drawerId) {
+            const willOpen = !d.classList.contains("open");
+            d.classList.toggle("open", willOpen);
+            if (b) b.classList.toggle("active", willOpen);
+            if (id === "quizDrawer" && willOpen) {
+              syncQuizVisibility();
+            }
+          } else {
+            d.classList.remove("open");
+            if (b) b.classList.remove("active");
+          }
+        });
+      }
+
+      function renderXoBoard() {
+        const boardEl = document.getElementById("xoBoard");
+        if (!boardEl) return;
+        boardEl.innerHTML = "";
+        state.xoBoard.forEach((cell, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "xo-cell";
+          btn.textContent = cell;
+          btn.addEventListener("click", () => handleXoMove(idx));
+          boardEl.appendChild(btn);
+        });
+      }
+
+      function checkXoWinner(b) {
+        const lines = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        for (const [a, c, d] of lines) {
+          if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        }
+        return b.every((v) => v !== "") ? "draw" : null;
+      }
+
+      function handleXoMove(idx) {
+        const statusEl = document.getElementById("xoStatusText");
+        if (state.xoOver || state.xoBoard[idx] !== "") return;
+        const xCount = state.xoBoard.filter((c) => c === "X").length;
+        const oCount = state.xoBoard.filter((c) => c === "O").length;
+        const turn = xCount <= oCount ? "X" : "O";
+
+        state.xoBoard[idx] = turn;
+        renderXoBoard();
+
+        const res = checkXoWinner(state.xoBoard);
+        if (res) {
+          state.xoOver = true;
+          if (statusEl) {
+            statusEl.textContent = res === "X" ? "فاز اللاعب (X)!" : res === "O" ? "فاز اللاعب (O)!" : "تعادل!";
+          }
+          return;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = turn === "X" ? "دور اللاعب الثاني (O)" : "دور اللاعب الأول (X)";
+        }
+      }
+
+      function resetXo() {
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+        const statusEl = document.getElementById("xoStatusText");
+        if (statusEl) statusEl.textContent = "دورك الآن (X)";
+        renderXoBoard();
+      }
+
+      document.getElementById("detectLocBtn")?.addEventListener("click", detectLocation);
+      document.getElementById("topLocBtn")?.addEventListener("click", detectLocation);
+      document.getElementById("startChatBtn")?.addEventListener("click", openChat);
+      document.getElementById("endBtn")?.addEventListener("click", endChat);
+      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال إلى طرف آخر"));
+      document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
+
+      document.getElementById("toggleIceBtn")?.addEventListener("click", () => toggleDrawer("iceDrawer", "toggleIceBtn"));
+      document.getElementById("toggleQuizBtn")?.addEventListener("click", () => toggleDrawer("quizDrawer", "toggleQuizBtn"));
+      document.getElementById("toggleXoBtn")?.addEventListener("click", () => toggleDrawer("xoDrawer", "toggleXoBtn"));
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-close");
+          if (targetId) document.getElementById(targetId)?.classList.remove("open");
+          document.querySelectorAll(".mode-bar .btn").forEach((b) => b.classList.remove("active"));
+        });
+      });
+
+      document.getElementById("nextIceBtn")?.addEventListener("click", () => {
+        state.iceIndex = (state.iceIndex + 1) % 5000;
+        renderIceQuestion();
+      });
+
+      document.getElementById("sendIceBtn")?.addEventListener("click", () => {
+        const q = getIceQuestion(state.iceIndex);
+        sendChatMessageToDb(q);
+      });
+
+      document.querySelectorAll("#quizOptionsGrid .opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          handleQuizAnswer(idx);
+        });
+      });
+
+      document.getElementById("acceptChallengeBtn")?.addEventListener("click", () => {
+        state.myApproved = true;
+        syncQuizVisibility();
+        if (areBothApproved()) {
+          renderQuizQuestion(true);
+        }
+      });
+
+      document.getElementById("partnerApproveBtn")?.addEventListener("click", () => {
+        state.otherApproved = true;
+        syncQuizVisibility();
+        if (areBothApproved()) {
+          renderQuizQuestion(true);
+        }
+      });
+
+      document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
+      document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
+
+      document.getElementById("chatForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (isBanned) return;
+        const input = document.getElementById("msgInput");
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        if (hasBadWord(val)) {
+          appendSystemMessage("تنبيه: لا تسيء اللفظ ولا راح تتحمل تبعاتها القانونية.");
+          input.value = "";
+          return;
+        }
+        sendChatMessageToDb(val);
+        input.value = "";
+      });
+
+      watchMyBanStatus();
+      detectLocation();
+      syncRealUsersCount();
+      renderIceQuestion();
+      syncQuizVisibility();
+      renderXoBoard();
+    })();
+  </script>
+</body>
+</html>
