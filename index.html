@@ -1640,6 +1640,78 @@
   } catch (err) {
     console.warn('Qareeb Addon Safe Fallback:', err);
   }
-})();  
+})(); 
+  <!-- START QAREEB ADDON: TYPING INDICATOR -->
+<script>
+(function () {
+  try {
+    let typingTimer = null;
+    let indicatorEl = null;
+
+    function getOrCreateIndicator() {
+      if (indicatorEl && document.body.contains(indicatorEl)) return indicatorEl;
+
+      indicatorEl = document.createElement('div');
+      indicatorEl.id = 'qareeb-typing-indicator';
+      indicatorEl.textContent = 'يكتب…';
+      indicatorEl.style.cssText = [
+        'display:none',
+        'font-size:12px',
+        'color:#a3a3a3',
+        'padding:4px 10px',
+        'margin:4px 0',
+        'border-radius:10px',
+        'background:rgba(255,255,255,0.05)',
+        'width:fit-content'
+      ].join(';');
+
+      const targetArea =
+        document.querySelector('[class*="chat"], [id*="chat"], [class*="messages"], [id*="messages"]') ||
+        document.body;
+
+      targetArea.appendChild(indicatorEl);
+      return indicatorEl;
+    }
+
+    function showTyping() {
+      const el = getOrCreateIndicator();
+      el.style.display = 'inline-block';
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        hideTyping();
+      }, 2000);
+    }
+
+    function hideTyping() {
+      clearTimeout(typingTimer);
+      if (indicatorEl) {
+        indicatorEl.style.display = 'none';
+      }
+    }
+
+    document.addEventListener('input', function (e) {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+        if (e.target.value.trim().length > 0) {
+          showTyping();
+        } else {
+          hideTyping();
+        }
+      }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.innerText || btn.textContent || '').trim();
+      if (txt.includes('إرسال') || txt.includes('ارسل') || btn.type === 'submit') {
+        hideTyping();
+      }
+    }, true);
+  } catch (err) {
+    console.warn('Qareeb Typing Addon Safe Fallback:', err);
+  }
+})();
+</script>
+<!-- END QAREEB ADDON: TYPING INDICATOR -->
 </body>
 </html>
