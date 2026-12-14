@@ -509,14 +509,9 @@
       display: flex;
     }
 
-    .chat-view.game-focus-active .chat-box > :not(.chat-quick-bar):not(.tool-drawer),
-    .chat-view.game-focus-active .composer {
-      display: none !important;
-    }
-
+    /* Keep chat messages and composer visible and locked inside the active room */
     .chat-view.game-focus-active .chat-box {
-      min-height: 76dvh;
-      max-height: none;
+      min-height: 62dvh;
     }
 
     .partner-bar {
@@ -1141,11 +1136,16 @@
               <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
                 <button class="btn btn-gold" id="acceptIncomingQuizBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✅ قبول</button>
                 <button class="btn btn-danger" id="rejectIncomingQuizBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✕ رفض</button>
+                <button class="btn btn-danger" id="permRejectIncomingQuizBtn" type="button" style="padding: 7px 13px; font-size: 12px;">⛔ رفض نهائي مع هذا الشخص</button>
+                <button class="btn btn-soft" id="skipQuizToNextBtn" type="button" style="padding: 7px 13px; font-size: 12px;">⏭ تخطي</button>
               </div>
             </div>
 
             <div class="loc-sub" id="approvalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة التحدي: لم يتم إرسال دعوة بعد</div>
-            <button class="btn btn-gold" id="acceptChallengeBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة التحدي</button>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-gold" id="acceptChallengeBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة التحدي</button>
+              <button class="btn btn-danger" id="withdrawQuizInviteBtn" type="button" style="padding: 9px 14px; font-size: 12.5px; display: none;">🚫 سحب التحدي</button>
+            </div>
           </div>
 
           <div class="quiz-stage" id="quizStageBox">
@@ -1184,11 +1184,16 @@
               <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
                 <button class="btn btn-gold" id="acceptIncomingXoBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✅ قبول</button>
                 <button class="btn btn-danger" id="rejectIncomingXoBtn" type="button" style="padding: 7px 13px; font-size: 12px;">✕ رفض</button>
+                <button class="btn btn-danger" id="permRejectIncomingXoBtn" type="button" style="padding: 7px 13px; font-size: 12px;">⛔ رفض نهائي مع هذا الشخص</button>
+                <button class="btn btn-soft" id="skipXoToNextBtn" type="button" style="padding: 7px 13px; font-size: 12px;">⏭ تخطي</button>
               </div>
             </div>
 
             <div class="loc-sub" id="xoApprovalStatusLabel" style="color: var(--gold-bright); font-weight: 800;">حالة الدعوة: لم يتم الإرسال بعد</div>
-            <button class="btn btn-gold" id="sendXoInviteBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة إكس أو</button>
+            <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-gold" id="sendXoInviteBtn" type="button" style="padding: 9px 14px; font-size: 12.5px;">⚡ إرسال دعوة إكس أو</button>
+              <button class="btn btn-danger" id="withdrawXoInviteBtn" type="button" style="padding: 9px 14px; font-size: 12.5px; display: none;">🚫 سحب التحدي</button>
+            </div>
           </div>
 
           <div class="xo-stage" id="xoStageBox">
@@ -2132,7 +2137,9 @@
         xoInviterId: null,
         xoRejectedNotice: "",
         xoBoard: Array(9).fill(""),
-        xoOver: false
+        xoOver: false,
+        blockedQuizPartners: new Set(),
+        blockedXoPartners: new Set()
       };
 
       function buildPairRoomId(idA, idB) {
@@ -2396,8 +2403,13 @@
         if (isBanned && !isOwner()) return;
         const cleanText = sanitizePlainText(text, 600);
         if (!cleanText) return;
-        if (!activeRoomRef || !latestPartnerId) {
+        if (!activeRoomRef || !latestPartnerId || !currentPairRoomId) {
           appendSystemMessage("بانتظار اكتمال المطابقة الثنائية مع الطرف الآخر قبل إرسال الرسائل.");
+          return;
+        }
+        if (hasPendingOrActiveQuiz() || hasPendingOrActiveXo()) {
+          appendSystemMessage("الشات موقوف مؤقتاً: الرد إجباري (قبول أو رفض) على اللعبة/التحدي في نفس الغرفة الحالية.");
+          syncMandatoryGameLock();
           return;
         }
         if (!isOwner() && isRateLimitedMsg()) {
@@ -2445,6 +2457,7 @@
         const chatSec = document.getElementById("chatSection");
         if (!chatSec) return;
         chatSec.classList.toggle("game-focus-active", isAnyGameActiveOrPending());
+        syncMandatoryGameLock();
       }
 
       function getQuizRoleLabels() {
@@ -2486,6 +2499,7 @@
         syncXoUI();
         renderXoBoard();
         syncGameFocusMode();
+        syncMandatoryGameLock();
       }
 
       function bindPairRoom(partnerId, roomId) {
@@ -2588,14 +2602,29 @@
               state.currentQuiz = pickNonRepeatingQuestion();
             }
             renderQuizQuestion(false);
-          } else if (status === "rejected") {
+          } else if (status === "rejected" || status === "rejected_permanent" || status === "withdrawn") {
+            const pKey = data.targetPartnerId || (inviterId === MY_CLIENT_ID ? partnerId : inviterId) || latestPartnerId;
+            if (status === "rejected_permanent" && pKey) {
+              state.blockedQuizPartners.add(pKey);
+            }
             state.challengeAccepted = false;
             state.quizInviteSentByMe = false;
             state.quizIncomingPending = false;
-            state.quizRejectedNotice = data.rejectedBy === MY_CLIENT_ID
-              ? "رفضت التحدي وتم إغلاق اللعبة، رجعنا للشات."
-              : "الطرف الثاني رفض التحدي وتم إغلاق اللعبة، رجعنا للشات.";
+            if (status === "withdrawn") {
+              state.quizRejectedNotice = data.withdrawnBy === MY_CLIENT_ID
+                ? "تم سحب التحدي (ويمكن إرساله مجدداً إذا التقيت به لاحقاً)."
+                : "الطرف الثاني سحب التحدي وتم إغلاق اللعبة، رجعنا للشات.";
+            } else if (status === "rejected_permanent") {
+              state.quizRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+                ? "تم الرفض النهائي مع هذا الشخص وتم إغلاق اللعبة، رجعنا للشات."
+                : "الطرف الثاني رفض التحدي بشكل نهائي وتم إغلاق اللعبة، رجعنا للشات.";
+            } else {
+              state.quizRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+                ? "رفضت التحدي وتم إغلاق اللعبة، رجعنا للشات."
+                : "الطرف الثاني رفض التحدي وتم إغلاق اللعبة، رجعنا للشات.";
+            }
             document.getElementById("quizDrawer")?.classList.remove("open");
+            document.getElementById("toggleQuizBtn")?.classList.remove("active");
           } else {
             state.challengeAccepted = false;
             state.quizInviteSentByMe = false;
@@ -2662,14 +2691,29 @@
               }
             }
             renderXoBoard();
-          } else if (status === "rejected") {
+          } else if (status === "rejected" || status === "rejected_permanent" || status === "withdrawn") {
+            const pKey = data.targetPartnerId || (inviterId === MY_CLIENT_ID ? partnerId : inviterId) || latestPartnerId;
+            if (status === "rejected_permanent" && pKey) {
+              state.blockedXoPartners.add(pKey);
+            }
             state.xoAccepted = false;
             state.xoInviteSentByMe = false;
             state.xoIncomingPending = false;
-            state.xoRejectedNotice = data.rejectedBy === MY_CLIENT_ID
-              ? "رفضت اللعبة وتم إغلاقها، رجعنا للشات."
-              : "الطرف الثاني رفض اللعبة وتم إغلاقها، رجعنا للشات.";
+            if (status === "withdrawn") {
+              state.xoRejectedNotice = data.withdrawnBy === MY_CLIENT_ID
+                ? "تم سحب التحدي (ويمكن إرساله مجدداً إذا التقيت به لاحقاً)."
+                : "الطرف الثاني سحب التحدي وتم إغلاق اللعبة، رجعنا للشات.";
+            } else if (status === "rejected_permanent") {
+              state.xoRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+                ? "تم الرفض النهائي مع هذا الشخص وتم إغلاق اللعبة، رجعنا للشات."
+                : "الطرف الثاني رفض اللعبة بشكل نهائي وتم إغلاق اللعبة، رجعنا للشات.";
+            } else {
+              state.xoRejectedNotice = data.rejectedBy === MY_CLIENT_ID
+                ? "رفضت اللعبة وتم إغلاقها، رجعنا للشات."
+                : "الطرف الثاني رفض اللعبة وتم إغلاقه، رجعنا للشات.";
+            }
             document.getElementById("xoDrawer")?.classList.remove("open");
+            document.getElementById("toggleXoBtn")?.classList.remove("active");
           } else {
             state.xoAccepted = false;
             state.xoInviteSentByMe = false;
@@ -3355,12 +3399,26 @@
 
         clearChatMessagesOnly();
 
-        if (prevPartnerId && presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
-          db.ref("presence/" + prevPartnerId).update({
-            searching: true,
-            partnerId: null,
-            roomId: null
-          });
+        if (prevPartnerId) {
+          const prevRoomId = buildPairRoomId(MY_CLIENT_ID, prevPartnerId);
+          db.ref(`rooms/${prevRoomId}/challenges/quiz`).update({
+            status: "idle",
+            inviterId: null,
+            questionRound: 0,
+            scores: {}
+          }).catch(() => {});
+          db.ref(`rooms/${prevRoomId}/challenges/xo`).update({
+            status: "idle",
+            inviterId: null,
+            board: Array(9).fill("")
+          }).catch(() => {});
+          if (presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
+            db.ref("presence/" + prevPartnerId).update({
+              searching: true,
+              partnerId: null,
+              roomId: null
+            });
+          }
         }
 
         pushMyPresenceData({
@@ -3547,14 +3605,22 @@
         } else {
           if (gateEl) gateEl.style.display = "flex";
           if (stageEl) stageEl.classList.remove("active");
+          const withdrawBtn = document.getElementById("withdrawQuizInviteBtn");
+          const isQuizBlockedWithPartner = Boolean(latestPartnerId && state.blockedQuizPartners.has(latestPartnerId));
+          if (withdrawBtn) {
+            withdrawBtn.style.display = state.quizInviteSentByMe ? "inline-flex" : "none";
+          }
           if (inviteBtn) {
-            inviteBtn.disabled = Boolean(state.quizInviteSentByMe);
-            inviteBtn.textContent = state.quizInviteSentByMe ? "⏳ بانتظار قبول الخصم..." : "⚡ إرسال دعوة تحدي المعلومات";
+            inviteBtn.disabled = Boolean(state.quizInviteSentByMe || isQuizBlockedWithPartner);
+            inviteBtn.textContent = state.quizInviteSentByMe
+              ? "⏳ بانتظار قبول الخصم..."
+              : (isQuizBlockedWithPartner ? "🚫 ملغى نهائياً مع هذا الشخص" : "⚡ إرسال دعوة تحدي المعلومات");
           }
           if (statusEl) {
-            if (state.quizRejectedNotice) statusEl.textContent = state.quizRejectedNotice;
+            if (isQuizBlockedWithPartner) statusEl.textContent = "تم إلغاء/رفض التحدي نهائياً مع هذا الشخص ولن يتكرر معه.";
+            else if (state.quizRejectedNotice) statusEl.textContent = state.quizRejectedNotice;
             else if (state.quizIncomingPending) statusEl.textContent = "وصلتك دعوة تحدي معلومات من المتحدي • اختر قبول أو رفض";
-            else if (state.quizInviteSentByMe) statusEl.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم";
+            else if (state.quizInviteSentByMe) statusEl.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم (يمكنك سحب التحدي)";
             else statusEl.textContent = "حالة التحدي: لم يتم إرسال دعوة بعد";
           }
         }
@@ -3693,14 +3759,22 @@
         } else {
           if (gate) gate.style.display = "flex";
           if (stage) stage.classList.remove("active");
+          const withdrawXoBtn = document.getElementById("withdrawXoInviteBtn");
+          const isXoBlockedWithPartner = Boolean(latestPartnerId && state.blockedXoPartners.has(latestPartnerId));
+          if (withdrawXoBtn) {
+            withdrawXoBtn.style.display = state.xoInviteSentByMe ? "inline-flex" : "none";
+          }
           if (sendBtn) {
-            sendBtn.disabled = Boolean(state.xoInviteSentByMe);
-            sendBtn.textContent = state.xoInviteSentByMe ? "⏳ بانتظار قبول خصمك..." : "⚡ إرسال دعوة إكس أو";
+            sendBtn.disabled = Boolean(state.xoInviteSentByMe || isXoBlockedWithPartner);
+            sendBtn.textContent = state.xoInviteSentByMe
+              ? "⏳ بانتظار قبول خصمك..."
+              : (isXoBlockedWithPartner ? "🚫 ملغى نهائياً مع هذا الشخص" : "⚡ إرسال دعوة إكس أو");
           }
           if (status) {
-            if (state.xoRejectedNotice) status.textContent = state.xoRejectedNotice;
+            if (isXoBlockedWithPartner) status.textContent = "تم إلغاء/رفض اللعبة نهائياً مع هذا الشخص ولن يتكرر معه.";
+            else if (state.xoRejectedNotice) status.textContent = state.xoRejectedNotice;
             else if (state.xoIncomingPending) status.textContent = "وصلتك دعوة إكس أو (أنت الخصم = O، المرسل المتحدي = X) • اختر قبول أو رفض";
-            else if (state.xoInviteSentByMe) status.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم";
+            else if (state.xoInviteSentByMe) status.textContent = "تم إرسال الدعوة • بانتظار قبول الخصم (يمكنك سحب التحدي)";
             else status.textContent = "حالة الدعوة: لم يتم الإرسال بعد";
           }
         }
@@ -3842,9 +3916,42 @@
       document.getElementById("toggleQuizBtn")?.addEventListener("click", () => toggleDrawer("quizDrawer", "toggleQuizBtn"));
       document.getElementById("toggleXoBtn")?.addEventListener("click", () => toggleDrawer("xoDrawer", "toggleXoBtn"));
 
+      function hasPendingOrActiveQuiz() {
+        return Boolean(state.challengeAccepted || state.quizIncomingPending || state.quizInviteSentByMe);
+      }
+
+      function hasPendingOrActiveXo() {
+        return Boolean(state.xoAccepted || state.xoIncomingPending || state.xoInviteSentByMe);
+      }
+
+      function syncMandatoryGameLock() {
+        const msgInput = document.getElementById("msgInput");
+        const submitBtn = document.querySelector('#chatForm button[type="submit"]');
+        const lockedByGame = Boolean(currentPairRoomId && (hasPendingOrActiveQuiz() || hasPendingOrActiveXo()));
+        if (msgInput) {
+          msgInput.disabled = (isBanned && !isOwner()) || lockedByGame;
+          msgInput.placeholder = lockedByGame
+            ? "الرد إجباري على اللعبة/التحدي أولاً (قبول أو رفض)..."
+            : "اكتب رسالتك هنا...";
+        }
+        if (submitBtn) {
+          submitBtn.disabled = (isBanned && !isOwner()) || lockedByGame;
+        }
+      }
+
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-close");
+          if (targetId === "quizDrawer" && hasPendingOrActiveQuiz()) {
+            appendSystemMessage("الرد إجباري على تحدي المعلومات (قبول أو رفض) قبل إغلاقه أو العودة للشات.");
+            syncMandatoryGameLock();
+            return;
+          }
+          if (targetId === "xoDrawer" && hasPendingOrActiveXo()) {
+            appendSystemMessage("الرد إجباري على لعبة إكس أو (قبول أو رفض) قبل إغلاقها أو العودة للشات.");
+            syncMandatoryGameLock();
+            return;
+          }
           if (targetId) document.getElementById(targetId)?.classList.remove("open");
           if (targetId === "quizDrawer") {
             state.challengeAccepted = false;
@@ -3860,6 +3967,7 @@
           }
           document.querySelectorAll(".chat-quick-bar .btn").forEach((b) => b.classList.remove("active"));
           syncGameFocusMode();
+          syncMandatoryGameLock();
         });
       });
 
@@ -3883,6 +3991,11 @@
       document.getElementById("acceptChallengeBtn")?.addEventListener("click", () => {
         if (!activeQuizRef) {
           appendSystemMessage("بانتظار اكتمال المطابقة الثنائية أولاً لإرسال دعوة التحدي.");
+          return;
+        }
+        if (latestPartnerId && state.blockedQuizPartners.has(latestPartnerId)) {
+          appendSystemMessage("تم إلغاء/رفض تحدي المعلومات نهائياً مع هذا الشخص ولا يمكن إرساله له مرة أخرى.");
+          syncQuizVisibility();
           return;
         }
         state.quizInviteSentByMe = true;
@@ -3923,12 +4036,15 @@
       document.getElementById("rejectIncomingQuizBtn")?.addEventListener("click", () => {
         state.challengeAccepted = false;
         state.quizIncomingPending = false;
+        state.quizInviteSentByMe = false;
         state.quizRejectedNotice = "رفضت تحدي المعلومات.";
         document.getElementById("quizDrawer")?.classList.remove("open");
+        document.getElementById("toggleQuizBtn")?.classList.remove("active");
         if (activeQuizRef) {
           activeQuizRef.update({
             status: "rejected",
-            rejectedBy: MY_CLIENT_ID
+            rejectedBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
           });
         }
         syncQuizVisibility();
@@ -3936,9 +4052,53 @@
         appendSystemMessage("تم رفض التحدي والعودة للشات.");
       });
 
+      document.getElementById("permRejectIncomingQuizBtn")?.addEventListener("click", () => {
+        if (latestPartnerId) state.blockedQuizPartners.add(latestPartnerId);
+        state.challengeAccepted = false;
+        state.quizIncomingPending = false;
+        state.quizInviteSentByMe = false;
+        state.quizRejectedNotice = "تم الرفض النهائي مع هذا الشخص ولن يتكرر معه.";
+        document.getElementById("quizDrawer")?.classList.remove("open");
+        document.getElementById("toggleQuizBtn")?.classList.remove("active");
+        if (activeQuizRef) {
+          activeQuizRef.update({
+            status: "rejected_permanent",
+            rejectedBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
+          });
+        }
+        syncQuizVisibility();
+        syncGameFocusMode();
+        appendSystemMessage("تم الرفض النهائي مع هذا الشخص والعودة للشات.");
+      });
+
+      document.getElementById("withdrawQuizInviteBtn")?.addEventListener("click", () => {
+        state.challengeAccepted = false;
+        state.quizInviteSentByMe = false;
+        state.quizIncomingPending = false;
+        state.quizRejectedNotice = "تم سحب التحدي.";
+        document.getElementById("quizDrawer")?.classList.remove("open");
+        document.getElementById("toggleQuizBtn")?.classList.remove("active");
+        if (activeQuizRef) {
+          activeQuizRef.update({
+            status: "withdrawn",
+            withdrawnBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
+          });
+        }
+        syncQuizVisibility();
+        syncGameFocusMode();
+        appendSystemMessage("تم سحب التحدي والعودة للشات.");
+      });
+
       document.getElementById("sendXoInviteBtn")?.addEventListener("click", () => {
         if (!activeXoRef) {
           appendSystemMessage("بانتظار اكتمال المطابقة الثنائية أولاً لإرسال دعوة إكس أو.");
+          return;
+        }
+        if (latestPartnerId && state.blockedXoPartners.has(latestPartnerId)) {
+          appendSystemMessage("تم إلغاء/رفض لعبة إكس أو نهائياً مع هذا الشخص ولا يمكن إرسالها له مرة أخرى.");
+          syncXoUI();
           return;
         }
         state.xoInviteSentByMe = true;
@@ -3975,12 +4135,15 @@
       document.getElementById("rejectIncomingXoBtn")?.addEventListener("click", () => {
         state.xoIncomingPending = false;
         state.xoAccepted = false;
+        state.xoInviteSentByMe = false;
         state.xoRejectedNotice = "رفضت لعبة إكس أو.";
         document.getElementById("xoDrawer")?.classList.remove("open");
+        document.getElementById("toggleXoBtn")?.classList.remove("active");
         if (activeXoRef) {
           activeXoRef.update({
             status: "rejected",
-            rejectedBy: MY_CLIENT_ID
+            rejectedBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
           });
         }
         syncXoUI();
@@ -3988,6 +4151,57 @@
         appendSystemMessage("تم رفض اللعبة والعودة للشات.");
       });
 
+      document.getElementById("permRejectIncomingXoBtn")?.addEventListener("click", () => {
+        if (latestPartnerId) state.blockedXoPartners.add(latestPartnerId);
+        state.xoIncomingPending = false;
+        state.xoAccepted = false;
+        state.xoInviteSentByMe = false;
+        state.xoRejectedNotice = "تم الرفض النهائي مع هذا الشخص ولن يتكرر معه.";
+        document.getElementById("xoDrawer")?.classList.remove("open");
+        document.getElementById("toggleXoBtn")?.classList.remove("active");
+        if (activeXoRef) {
+          activeXoRef.update({
+            status: "rejected_permanent",
+            rejectedBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
+          });
+        }
+        syncXoUI();
+        syncGameFocusMode();
+        appendSystemMessage("تم الرفض النهائي مع هذا الشخص والعودة للشات.");
+      });
+
+      document.getElementById("withdrawXoInviteBtn")?.addEventListener("click", () => {
+        state.xoIncomingPending = false;
+        state.xoAccepted = false;
+        state.xoInviteSentByMe = false;
+        state.xoRejectedNotice = "تم سحب التحدي.";
+        document.getElementById("xoDrawer")?.classList.remove("open");
+        document.getElementById("toggleXoBtn")?.classList.remove("active");
+        if (activeXoRef) {
+          activeXoRef.update({
+            status: "withdrawn",
+            withdrawnBy: MY_CLIENT_ID,
+            targetPartnerId: latestPartnerId || null
+          });
+        }
+        syncXoUI();
+        syncGameFocusMode();
+        appendSystemMessage("تم سحب التحدي والعودة للشات.");
+      });
+
+      function skipChallengeAndNextPartner() {
+        if (activeQuizRef && (state.quizIncomingPending || state.quizInviteSentByMe)) {
+          activeQuizRef.update({ status: "rejected", rejectedBy: MY_CLIENT_ID }).catch(() => {});
+        }
+        if (activeXoRef && (state.xoIncomingPending || state.xoInviteSentByMe)) {
+          activeXoRef.update({ status: "rejected", rejectedBy: MY_CLIENT_ID }).catch(() => {});
+        }
+        connectRandomPartner("تم تخطي التحدي والانتقال إلى الطرف التالي");
+      }
+
+      document.getElementById("skipQuizToNextBtn")?.addEventListener("click", skipChallengeAndNextPartner);
+      document.getElementById("skipXoToNextBtn")?.addEventListener("click", skipChallengeAndNextPartner);
       document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
       document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
 
