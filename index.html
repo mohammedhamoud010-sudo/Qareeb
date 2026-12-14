@@ -1048,7 +1048,7 @@
             <li>عدم العنصرية أو التنمر أو السخرية أو التمييز أو المضايقة والإزعاج.</li>
             <li>عدم طلب السناب أو أرقام الجوال أو الحسابات الخارجية أو محاولة نقل المحادثة خارج الموقع.</li>
             <li>عدم نشر أي محتوى غير لائق أو مخالف لآداب الحديث والأنظمة.</li>
-            <li>تدرج العقوبات: الحظر الأول ساعة، الثاني 3 أيام، الثالث أسبوع، والرابع والأخير نهائي.</li>
+            <li>تدرج العقوبات: الحظر الأول ساعة، الثاني 3 ساعات، الثالث 5 ساعات، الرابع 7 ساعات، الخامس 12 ساعة، السادس 3 أيام، والسابع نهائي (ويتصفر العداد بعد 3 أيام).</li>
           </ul>
         </div>
       </div>
@@ -1338,16 +1338,20 @@
 
       const MY_CLIENT_ID = getOrCreateClientId();
 
-      const MAX_REPORT_STRIKES = 4;
+      const MAX_REPORT_STRIKES = 7;
+      const STRIKE_RESET_WINDOW_MS = 3 * 24 * 60 * 60 * 1000; // يتصفر العداد بعد 3 أيام
       const BAN_TIERS = [
-        { level: 1, label: "الحظر الأول (ساعة)", durationMs: 60 * 60 * 1000, permanent: false },
-        { level: 2, label: "الحظر الثاني (3 أيام)", durationMs: 3 * 24 * 60 * 60 * 1000, permanent: false },
-        { level: 3, label: "الحظر الثالث (أسبوع)", durationMs: 7 * 24 * 60 * 60 * 1000, permanent: false },
-        { level: 4, label: "الحظر الرابع والأخير (نهائي)", durationMs: null, permanent: true }
+        { level: 1, label: "الحظر الأول (ساعة)", durationMs: 1 * 60 * 60 * 1000, permanent: false },
+        { level: 2, label: "الحظر الثاني (3 ساعات)", durationMs: 3 * 60 * 60 * 1000, permanent: false },
+        { level: 3, label: "الحظر الثالث (5 ساعات)", durationMs: 5 * 60 * 60 * 1000, permanent: false },
+        { level: 4, label: "الحظر الرابع (7 ساعات)", durationMs: 7 * 60 * 60 * 1000, permanent: false },
+        { level: 5, label: "الحظر الخامس (12 ساعة)", durationMs: 12 * 60 * 60 * 1000, permanent: false },
+        { level: 6, label: "الحظر السادس (3 أيام)", durationMs: 3 * 24 * 60 * 60 * 1000, permanent: false },
+        { level: 7, label: "الحظر السابع والأخير (نهائي)", durationMs: null, permanent: true }
       ];
 
       const PLATFORM_RULES_TEXT =
-        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول ساعة، الثاني 3 أيام، الثالث أسبوع، الرابع نهائي).";
+        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول ساعة، الثاني 3 ساعات، الثالث 5 ساعات، الرابع 7 ساعات، الخامس 12 ساعة، السادس 3 أيام، السابع نهائي — ويتصفر العداد بعد 3 أيام).";
 
       const IP_STORAGE_KEY = "qareeb_client_ip_v11";
       let myDetectedIp = "";
@@ -1626,7 +1630,13 @@
         if (isOwner()) return;
         db.ref("userWarnings/" + MY_CLIENT_ID).on("value", (snap) => {
           const val = snap.val();
-          const count = Number((val && val.count) || 0);
+          const nowMs = Date.now();
+          if (val && Number(val.count || 0) > 0 && computeEffectiveStrikeCount(val, nowMs) === 0) {
+            db.ref("userWarnings/" + MY_CLIENT_ID).remove().catch(() => {});
+            shownTwoStrikeEntryNotice = false;
+            return;
+          }
+          const count = computeEffectiveStrikeCount(val, nowMs);
           if (count > 0 && count < MAX_REPORT_STRIKES && !shownTwoStrikeEntryNotice) {
             shownTwoStrikeEntryNotice = true;
             const nextTier = getBanTierForLevel(count + 1);
@@ -3068,17 +3078,19 @@
         const roomSnap = currentPairRoomId || null;
         const warnRef = db.ref("userWarnings/" + offenderId);
 
+        const nowMs1 = Date.now();
         warnRef.transaction((curr) => {
-          const prevCount = Number((curr && curr.count) || 0);
+          const prevCount = computeEffectiveStrikeCount(curr, nowMs1);
           const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
           return {
             count: nextCount,
             lastReason: "طلب سناب أو تواصل خارجي ❌",
             lastMessage: cleanMsg,
+            updatedAtClientMs: nowMs1,
             updatedAt: firebase.database.ServerValue.TIMESTAMP
           };
         }).then((txRes) => {
-          const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+          const strikeCount = computeEffectiveStrikeCount(txRes && txRes.snapshot && txRes.snapshot.val(), nowMs1) || 1;
           const tier = getBanTierForLevel(strikeCount);
 
           db.ref("reports").push({
@@ -3319,17 +3331,19 @@
 
         if (aiResult.isAbusive) {
           const warnRef = db.ref("userWarnings/" + targetId);
+          const nowMs2 = Date.now();
           warnRef.transaction((curr) => {
-            const prevCount = Number((curr && curr.count) || 0);
+            const prevCount = computeEffectiveStrikeCount(curr, nowMs2);
             const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
             return {
               count: nextCount,
               lastReason: selectedReportReason,
               lastMessage: targetMsg,
+              updatedAtClientMs: nowMs2,
               updatedAt: firebase.database.ServerValue.TIMESTAMP
             };
           }).then((txRes) => {
-            const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+            const strikeCount = computeEffectiveStrikeCount(txRes && txRes.snapshot && txRes.snapshot.val(), nowMs2) || 1;
             const tier = getBanTierForLevel(strikeCount);
             const outcomeText = `تم البلاغ بنجاح — تم تطبيق ${tier.label}`;
             const otherNoticeText = `تم البلاغ عنك • ${tier.label}. ${PLATFORM_RULES_TEXT}`;
@@ -3499,7 +3513,7 @@
         if (!isOwner()) {
           db.ref("userWarnings/" + MY_CLIENT_ID).get().then((snap) => {
             const val = snap.val();
-            const count = Number((val && val.count) || 0);
+            const count = computeEffectiveStrikeCount(val, Date.now());
             if (count > 0 && count < MAX_REPORT_STRIKES) {
               const nextTier = getBanTierForLevel(count + 1);
               appendSystemMessage(`تنبيه: مسجل عليك ${formatArabicAttempts(count)}. المخالفة القادمة ستؤدي إلى (${nextTier.label}). ${PLATFORM_RULES_TEXT}`);
@@ -4382,13 +4396,24 @@
         return `${rem} محاولات متبقية`;
       }
 
+      function computeEffectiveStrikeCount(warnData, nowMs = Date.now()) {
+        if (!warnData) return 0;
+        const rawCount = Number(warnData.count || 0);
+        if (!rawCount) return 0;
+        const lastUpdatedMs = Number(warnData.updatedAtClientMs || warnData.updatedAt || 0);
+        if (lastUpdatedMs > 0 && (nowMs - lastUpdatedMs) >= STRIKE_RESET_WINDOW_MS) {
+          return 0;
+        }
+        return Math.max(0, Math.min(MAX_REPORT_STRIKES, rawCount));
+      }
+
       function buildViolationNoticeMessage(articleText, currentStrikes) {
         const cleanArticle = sanitizePlainText(articleText || selectedViolationArticle, 160);
         const strikes = Math.max(0, Math.min(MAX_REPORT_STRIKES, Number(currentStrikes) || 0));
         const remaining = Math.max(0, MAX_REPORT_STRIKES - strikes);
         const nextTier = getBanTierForLevel(Math.min(MAX_REPORT_STRIKES, strikes + 1));
         const remText = formatRemainingAttemptsText(remaining);
-        return `⚠️ إشعار مخالفة: لقد خالفت في (${cleanArticle}). تبقّى لك (${remText}) قبل الوصول إلى (${nextTier.label}). انتبه ولا تخالف القوانين لكي لا تُحظر.`;
+        return `⚠️ إشعار مخالفة (${cleanArticle}): في حال تكرار المخالفة أو البلاغ عليك سيتم حظرك لمدة ساعة وقد تزيد في حال تكرار المخالفة. (المسجل حالياً: ${formatArabicAttempts(strikes)} • المتبقي: ${remText} • المرحلة القادمة: ${nextTier.label} • يتصفر العداد بعد 3 أيام).`;
       }
 
       function setViolationNoticeModalOpen(isOpen) {
@@ -4411,8 +4436,8 @@
         if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
           return Promise.resolve(0);
         }
-        return db.ref("userWarnings/" + latestPartnerId + "/count").get().then((snap) => {
-          return Number(snap.val() || 0);
+        return db.ref("userWarnings/" + latestPartnerId).get().then((snap) => {
+          return computeEffectiveStrikeCount(snap.val(), Date.now());
         }).catch(() => 0);
       }
 
@@ -4438,17 +4463,19 @@
         }
 
         const warnRef = db.ref("userWarnings/" + latestPartnerId);
+        const nowMs3 = Date.now();
         warnRef.transaction((curr) => {
-          const prevCount = Number((curr && curr.count) || 0);
+          const prevCount = computeEffectiveStrikeCount(curr, nowMs3);
           const nextCount = prevCount >= MAX_REPORT_STRIKES ? MAX_REPORT_STRIKES : prevCount + 1;
           return {
             count: nextCount,
             lastReason: selectedViolationArticle,
             lastMessage: "إشعار مخالفة إداري",
+            updatedAtClientMs: nowMs3,
             updatedAt: firebase.database.ServerValue.TIMESTAMP
           };
         }).then((txRes) => {
-          const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+          const strikeCount = computeEffectiveStrikeCount(txRes && txRes.snapshot && txRes.snapshot.val(), nowMs3) || 1;
           const remaining = Math.max(0, MAX_REPORT_STRIKES - strikeCount);
           const noticeText = buildViolationNoticeMessage(selectedViolationArticle, strikeCount);
 
