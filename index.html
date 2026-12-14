@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>قَـريـب — منصة التواصل الذهبية (v11)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قَـريـب — منصة التواصل الذهبية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -206,6 +206,172 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .privacy-consent-box {
+      background: rgba(245, 196, 81, 0.08);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .privacy-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.6;
+      cursor: pointer;
+    }
+
+    .privacy-check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--gold-bright);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .privacy-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--gold-bright);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .privacy-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(25, 19, 10, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .privacy-modal-backdrop.open {
+      display: flex;
+    }
+
+    .privacy-modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .privacy-modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .privacy-modal-body {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .report-reasons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .report-reason-btn {
+      width: 100%;
+      text-align: right;
+      justify-content: flex-start;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .report-reason-btn.selected {
+      background: rgba(201, 59, 59, 0.14);
+      border-color: var(--danger);
+      color: #8f1d1d;
+    }
+
+    .report-msg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .report-msg-item {
+      text-align: right;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .report-msg-item.selected {
+      background: rgba(158, 110, 18, 0.16);
+      border-color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .ai-verdict-box {
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .ai-verdict-box.clean {
+      display: block;
+      background: rgba(31, 157, 85, 0.13);
+      border: 1px solid rgba(31, 157, 85, 0.45);
+      color: #146c39;
+    }
+
+    .ai-verdict-box.dirty {
+      display: block;
+      background: rgba(201, 59, 59, 0.14);
+      border: 1px solid rgba(201, 59, 59, 0.45);
+      color: #8f1d1d;
     }
 
     .loc-row {
@@ -807,67 +973,6 @@
       transform: translateY(-1px);
     }
 
-    .ad-promo-box {
-      margin-top: 4px;
-      background: rgba(245, 196, 81, 0.07);
-      border: 1px solid var(--border-gold);
-      border-radius: 15px;
-      padding: 11px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .ad-promo-title {
-      color: var(--gold-bright);
-      font-size: 12.5px;
-      font-weight: 800;
-    }
-
-    .ad-promo-text {
-      color: var(--text-muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .ad-promo-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .ad-pill-btn {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold), var(--gold-dark));
-      color: #161105;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 800;
-      border: none;
-      border-radius: 11px;
-      padding: 6px 12px;
-      cursor: pointer;
-      font-family: 'Cairo', sans-serif;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .ad-ghost-btn {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid var(--border-gold);
-      border-radius: 11px;
-      padding: 6px 12px;
-      cursor: pointer;
-      font-family: 'Cairo', sans-serif;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
   </style>
 </head>
 <body>
@@ -876,7 +981,7 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة التاريخية v23</div>
+          <div class="brand-title">قَـريـب • النسخة النهائية</div>
           <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
         </div>
       </button>
@@ -907,6 +1012,18 @@
           </div>
           <button class="btn btn-soft" id="detectLocBtn" type="button">🎯 تحديث الموقع</button>
         </div>
+      </div>
+
+      <div class="privacy-consent-box">
+        <label class="privacy-check-row" for="privacyAgreeCheckbox">
+          <input type="checkbox" id="privacyAgreeCheckbox" />
+          <span>
+            أوافق على
+            <button class="privacy-link-btn" id="openPrivacyModalBtn" type="button">سياسة الخصوصية</button>
+            وأتعهد بالالتزام بآداب الحديث وعدم إساءة اللفظ.
+          </span>
+        </label>
+        <div class="loc-sub" id="privacyHintText">يجب الموافقة على سياسة الخصوصية أولاً لتفعيل زر بدء الدردشة.</div>
       </div>
 
       <button class="btn btn-gold btn-start" id="startChatBtn" type="button">⚡ ابدأ الدردشة (مطابقة ثنائية حسب الأقرب)</button>
@@ -1032,8 +1149,51 @@
       <div class="social-links">
         <a href="https://www.tiktok.com/@qareeb_app?_r=1&_t=ZS-9CCmWzoty20" target="_blank" rel="noopener noreferrer">تيك توك • qareeb_app@</a>
         <a href="https://x.com/qareeb__app?s=11" target="_blank" rel="noopener noreferrer">تويتر • qareeb__app@</a>
+        <button class="privacy-link-btn" id="footerPrivacyBtn" type="button">سياسة الخصوصية</button>
       </div>
     </footer>
+
+    <div class="privacy-modal-backdrop" id="privacyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+      <div class="privacy-modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="privacy-modal-title" id="privacyModalTitle">سياسة الخصوصية — منصة قَـريـب</h2>
+          <button class="btn btn-soft" id="closePrivacyModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إغلاق</button>
+        </div>
+        <div class="privacy-modal-body">
+          <div><strong>1. الهوية والخصوصية:</strong> تعمل المنصة بهوية مجهولة دون طلب اسمك الحقيقي أو رقم هاتفك، ويظهر للطرف الآخر وصف عام دون كشف بياناتك الشخصية.</div>
+          <div><strong>2. الموقع التقريبي:</strong> يُستخدم الموقع التقريبي (اسم الحي أو المنطقة العامة فقط) للمطابقة حسب الأقرب ولا يتم عرض الإحداثيات الدقيقة أو المسافات التفصيلية للآخرين.</div>
+          <div><strong>3. الرسائل والغرف:</strong> تتم المحادثات والألعاب داخل غرف ثنائية مؤقتة بين طرفين، ويتم تنظيف الجلسة عند إنهاء المحادثة أو الخروج.</div>
+          <div><strong>4. السلامة والمسؤولية القانونية:</strong> يُمنع منعاً باتاً السب أو القذف أو إساءة اللفظ أو نشر أي محتوى مخالف، ويتحمل المستخدم كامل المسؤولية النظامية والقانونية عما يكتبه. في حال ورود بلاغات أو مخالفات قد يتم حظر الحساب أو الجهاز.</div>
+          <div><strong>5. التواصل والاستفسارات:</strong> لمتابعة التحديثات أو الاستفسارات والدعاية والإعلان يمكنك التواصل عبر حساباتنا الرسمية الموضحة في أسفل الصفحة.</div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn btn-gold" id="acceptInsideModalBtn" type="button" style="padding: 8px 16px; font-size: 13px;">موافق على سياسة الخصوصية</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="privacy-modal-backdrop" id="reportModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="privacy-modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="privacy-modal-title" id="reportModalTitle">🚩 بلاغ على رسالة الطرف الآخر</h2>
+          <button class="btn btn-soft" id="closeReportModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إلغاء</button>
+        </div>
+        <div class="loc-sub" style="font-weight: 800; color: var(--text-main);">اختر أي رسالة من الرسائل اللي بالشات وبلغ عليها:</div>
+        <div class="report-msg-list" id="reportMsgList"></div>
+        <div class="loc-sub">نوع المخالفة المتوقعة:</div>
+        <div class="report-reasons-list" id="reportReasonsList">
+          <button class="report-reason-btn" type="button" data-reason="طلب سناب أو تواصل خارجي">طلب سناب أو تواصل خارجي (ممنوع ❌)</button>
+          <button class="report-reason-btn" type="button" data-reason="سب وإساءة لفظ">سب وإساءة لفظ</button>
+          <button class="report-reason-btn" type="button" data-reason="عنصرية أو تمييز">عنصرية أو تمييز</button>
+          <button class="report-reason-btn" type="button" data-reason="مضايقة أو إزعاج">مضايقة أو إزعاج</button>
+          <button class="report-reason-btn" type="button" data-reason="محتوى غير لائق أو مخالف">مضايقة / محتوى مخالف</button>
+        </div>
+        <div class="ai-verdict-box" id="aiVerdictBox"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn btn-gold" id="confirmReportSubmitBtn" type="button" style="padding: 8px 16px; font-size: 13px;">🤖 تحليل الرسالة وتنفيذ القرار</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1096,6 +1256,9 @@
       const renderedMsgKeys = new Set();
       const recentMatchedIds = new Set();
       const recentMsgTimestamps = [];
+      const chatSessionMessagesCache = [];
+      const partnerMessagesCache = [];
+      let selectedReportMsgIndex = 0;
       let sessionStartTime = Date.now();
 
       function applyBanUI(banned) {
@@ -1120,6 +1283,31 @@
         }
       }
 
+      let shownTwoStrikeEntryNotice = false;
+
+      function watchMyWarningStatus() {
+        if (isOwner()) return;
+        db.ref("userWarnings/" + MY_CLIENT_ID).on("value", (snap) => {
+          const val = snap.val();
+          const count = Number((val && val.count) || 0);
+          if (count === 2 && !shownTwoStrikeEntryNotice) {
+            shownTwoStrikeEntryNotice = true;
+            const warningText = "تم البلاغ عليك مرتين ولم يتبقى لك محاولة واحدة وسيتم حظرك نهائيا من الموقع.";
+            const locDetailEl = document.getElementById("myLocDetail");
+            if (locDetailEl) {
+              locDetailEl.textContent = warningText;
+              locDetailEl.style.color = "#8f1d1d";
+              locDetailEl.style.fontWeight = "800";
+            }
+            if (inChatSession) {
+              appendSystemMessage(warningText);
+            } else {
+              alert(warningText);
+            }
+          }
+        });
+      }
+
       function watchMyBanStatus() {
         if (isOwner()) {
           applyBanUI(false);
@@ -1128,6 +1316,7 @@
         db.ref("bannedUsers/" + MY_CLIENT_ID).on("value", (snap) => {
           applyBanUI(Boolean(snap.val()));
         });
+        watchMyWarningStatus();
       }
 
       const RIYADH_DISTRICTS = [
@@ -1144,6 +1333,107 @@
         { name: "حي لبن", lat: 24.6420, lon: 46.5410 },
         { name: "حي العقيق", lat: 24.7730, lon: 46.6120 }
       ];
+
+      const COUNTRY_FLAGS = {
+        SA: "🇸🇦",
+        IL: "🇵🇸",
+        PS: "🇵🇸",
+        AE: "🇦🇪",
+        KW: "🇰🇼",
+        QA: "🇶🇦",
+        BH: "🇧🇭",
+        OM: "🇴🇲",
+        EG: "🇪🇬",
+        JO: "🇯🇴",
+        LB: "🇱🇧",
+        IQ: "🇮🇶",
+        SY: "🇸🇾",
+        YE: "🇾🇪",
+        MA: "🇲🇦",
+        DZ: "🇩🇿",
+        TN: "🇹🇳",
+        LY: "🇱🇾",
+        SD: "🇸🇩",
+        MR: "🇲🇷",
+        TR: "🇹🇷",
+        US: "🇺🇸",
+        GB: "🇬🇧",
+        UK: "🇬🇧",
+        CA: "🇨🇦",
+        AU: "🇦🇺",
+        FR: "🇫🇷",
+        DE: "🇩🇪",
+        ES: "🇪🇸",
+        IT: "🇮🇹",
+        NL: "🇳🇱",
+        SE: "🇸🇪",
+        NO: "🇳🇴",
+        CH: "🇨🇭",
+        IN: "🇮🇳",
+        PK: "🇵🇰",
+        ID: "🇮🇩",
+        MY: "🇲🇾",
+        BR: "🇧🇷",
+        AR: "🇦🇷",
+        JP: "🇯🇵",
+        KR: "🇰🇷",
+        CN: "🇨🇳",
+        RU: "🇷🇺"
+      };
+
+      function regionCodeToFlag(code) {
+        const cc = String(code || "").trim().toUpperCase();
+        if (!cc) return "";
+        if (cc === "IL") return "🇵🇸";
+        if (COUNTRY_FLAGS[cc]) return COUNTRY_FLAGS[cc];
+        if (/^[A-Z]{2}$/.test(cc)) {
+          return String.fromCodePoint(
+            0x1F1E6 + (cc.charCodeAt(0) - 65),
+            0x1F1E6 + (cc.charCodeAt(1) - 65)
+          );
+        }
+        return "🌍";
+      }
+
+      function inferCountryCodeFromCoordsOrText(lat, lon, textHint = "") {
+        const h = String(textHint || "").toLowerCase();
+        if (h.includes("israel") || h.includes("إسرائيل") || h.includes("اسرائيل") || h.includes("tel aviv") || h.includes("تل ابيب")) {
+          return "IL";
+        }
+        if (h.includes("palestine") || h.includes("فلسطين") || h.includes("gaza") || h.includes("غزة") || h.includes("ramallah") || h.includes("رام الله")) {
+          return "PS";
+        }
+        if (
+          (h.includes("saudi") || h.includes("السعودية") || h.includes("المملكة") || h.includes("الرياض") || h.includes("جدة") || h.includes("الدمام") || h.includes("مكة") || h.includes("المدينة")) ||
+          (typeof lat === "number" && typeof lon === "number" && lat >= 16.0 && lat <= 32.5 && lon >= 34.0 && lon <= 56.0)
+        ) {
+          return "SA";
+        }
+        if (typeof lat === "number" && typeof lon === "number") {
+          if (lat >= 29.4 && lat <= 33.4 && lon >= 34.2 && lon <= 35.9) {
+            return "IL";
+          }
+          if (lat >= 22.5 && lat <= 26.2 && lon >= 51.4 && lon <= 56.4) return "AE";
+          if (lat >= 28.5 && lat <= 30.2 && lon >= 46.5 && lon <= 48.5) return "KW";
+          if (lat >= 24.4 && lat <= 26.2 && lon >= 50.7 && lon <= 51.7) return "QA";
+          if (lat >= 25.7 && lat <= 26.4 && lon >= 50.3 && lon <= 50.8) return "BH";
+          if (lat >= 16.5 && lat <= 26.4 && lon >= 52.0 && lon <= 59.9) return "OM";
+          if (lat >= 22.0 && lat <= 31.7 && lon >= 25.0 && lon <= 35.0) return "EG";
+          if (lat >= 29.1 && lat <= 33.4 && lon >= 34.8 && lon <= 39.3) return "JO";
+          if (lat >= 38.5 && lat <= 45.5 && lon >= -125.0 && lon <= -66.0) return "US";
+          if (lat >= 49.9 && lat <= 58.7 && lon >= -8.2 && lon <= 1.8) return "GB";
+        }
+        return "UN";
+      }
+
+      function getCountryFlagBadge(countryCode, isOutsideSaudi = false) {
+        const cc = String(countryCode || "").trim().toUpperCase();
+        if (cc === "IL") return "🇵🇸";
+        if (cc === "SA" && !isOutsideSaudi) return "";
+        if (!cc || cc === "UN") return "🌍";
+        return regionCodeToFlag(cc);
+      }
+
 
       const ICEBREAKERS_BASE = [
         "لو معك تذكرة سفر فورية اليوم لأي مكان حلال ومناسب للعائلة، وين تروح؟",
@@ -1312,6 +1602,8 @@
       const state = {
         myLat: 24.7136,
         myLon: 46.6753,
+        myCountryCode: "SA",
+        isOutsideSaudi: false,
         myDistrictName: "حي العليا",
         myLocationText: "الرياض • حي العليا (تقريبي)",
         inRiyadh: true,
@@ -1368,6 +1660,8 @@
         db.ref("presence/" + MY_CLIENT_ID).update({
           online: true,
           district: state.myDistrictName,
+          countryCode: state.myCountryCode,
+          isOutsideSaudi: state.isOutsideSaudi,
           lat: state.myLat,
           lon: state.myLon,
           ...extra
@@ -1382,7 +1676,11 @@
         const distKm = haversineKm(state.myLat, state.myLon, oLat, oLon);
         const isNear = (d.district && d.district === state.myDistrictName) || distKm <= 12;
         const relationLabel = isNear ? "قريب لكن غريب" : "بعيد وغريب";
-        return `${relationLabel} • ${districtName}`;
+        const inferredCode = d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, districtName);
+        const outsideFlag = Boolean(d.isOutsideSaudi) || inferredCode === "IL" || inferredCode !== "SA";
+        const flagBadge = getCountryFlagBadge(inferredCode, outsideFlag);
+        const flagPrefix = flagBadge ? `${flagBadge} ` : "";
+        return `${flagPrefix}${relationLabel} • ${districtName}`;
       }
 
       function scrollChatToBottomNow(chatBox) {
@@ -1419,22 +1717,39 @@
         }, 420);
       }
 
-      function updateLocationUI(lat, lon) {
+      function updateLocationUI(lat, lon, explicitCountryCode = "") {
         state.myLat = Number(lat) || 24.7136;
         state.myLon = Number(lon) || 46.6753;
         const nearest = findNearestRiyadhDistrict(state.myLat, state.myLon);
-        state.myDistrictName = nearest.district.name;
-        const elLabel = document.getElementById("myLocLabel");
-        const elDetail = document.getElementById("myLocDetail");
-        if (nearest.distKm <= 48) {
+        const detectedCode = String(explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "")).toUpperCase();
+        const isOutsideSaudi = detectedCode === "IL" || detectedCode !== "SA";
+        state.myCountryCode = detectedCode;
+        state.isOutsideSaudi = isOutsideSaudi;
+        const flagBadge = getCountryFlagBadge(detectedCode, isOutsideSaudi);
+
+        if (nearest.distKm <= 48 && !isOutsideSaudi) {
           state.inRiyadh = true;
+          state.myDistrictName = nearest.district.name;
           state.myLocationText = `الرياض • ${nearest.district.name}`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
           if (elLabel) elLabel.textContent = `الحي الحالي: ${state.myLocationText}`;
           if (elDetail) elDetail.textContent = `يعرض اسم الحي (${nearest.district.name}) فقط بدون كيلومترات أو إحداثيات دقيقة.`;
+        } else if (isOutsideSaudi) {
+          state.inRiyadh = false;
+          const placeLabel = detectedCode === "IL" ? "فلسطين" : (detectedCode || "خارج المملكة");
+          state.myDistrictName = placeLabel;
+          state.myLocationText = `${flagBadge ? flagBadge + " " : ""}${placeLabel}`;
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
+          if (elLabel) elLabel.textContent = `الموقع الحالي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = "يعرض علم الدولة خارج المملكة بدون كيلومترات أو إحداثيات دقيقة.";
         } else {
           state.inRiyadh = false;
           state.myDistrictName = "خارج الرياض";
           state.myLocationText = "خارج الرياض";
+          const elLabel = document.getElementById("myLocLabel");
+          const elDetail = document.getElementById("myLocDetail");
           if (elLabel) elLabel.textContent = "الموقع الحالي: خارج الرياض";
           if (elDetail) elDetail.textContent = "يعرض المنطقة العامة فقط بدون كيلومترات أو إحداثيات دقيقة.";
         }
@@ -1505,6 +1820,17 @@
           timeStr || new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
           40
         );
+        chatSessionMessagesCache.push({
+          sender: sanitizePlainText(sender, 30),
+          text: cleanText,
+          time: now
+        });
+        if (chatSessionMessagesCache.length > 30) chatSessionMessagesCache.shift();
+
+        if (sender !== "أنت") {
+          partnerMessagesCache.push({ text: cleanText, time: now });
+          if (partnerMessagesCache.length > 15) partnerMessagesCache.shift();
+        }
         const bodyEl = document.createElement("div");
         bodyEl.textContent = cleanText;
         const metaEl = document.createElement("div");
@@ -1567,6 +1893,9 @@
         }
         currentPairRoomId = null;
         renderedMsgKeys.clear();
+        chatSessionMessagesCache.length = 0;
+        partnerMessagesCache.length = 0;
+        selectedReportMsgIndex = 0;
       }
 
       function resetLocalChallengeStates() {
@@ -1624,8 +1953,21 @@
           if (typeof val.createdAt === "number" && val.createdAt < sessionStartTime - 3000) return;
 
           renderedMsgKeys.add(key);
-          const label = val.senderId === MY_CLIENT_ID ? "أنت" : "الطرف الآخر";
+          if (val.senderId === "SYSTEM_REPORT_NOTICE") {
+            if (val.targetUserId === MY_CLIENT_ID && val.otherText) {
+              appendSystemMessage(val.otherText);
+            } else if (val.reporterId === MY_CLIENT_ID && val.reporterText) {
+              appendSystemMessage(val.reporterText);
+            }
+            return;
+          }
+          const isMe = val.senderId === MY_CLIENT_ID;
+          const label = isMe ? "أنت" : "الطرف الآخر";
           appendChatMessage(label, val.text, val.time);
+
+          if (!isMe && val.senderId && !String(val.senderId).startsWith("SYSTEM_") && isSnapRequestMessage(val.text)) {
+            enforceSnapRequestViolation(val.senderId, val.text);
+          }
         });
 
         activeQuizRef = db.ref(`rooms/${roomId}/challenges/quiz`);
@@ -1780,8 +2122,7 @@
 
         if (currentPairRoomId && latestPartnerId && !activeEntries[latestPartnerId]) {
           const leftRoomId = currentPairRoomId;
-          const chatBox = document.getElementById("chatBox");
-          if (chatBox) chatBox.innerHTML = "";
+          clearChatMessagesOnly();
           detachPairListeners();
           resetLocalChallengeStates();
           latestPartnerId = null;
@@ -1991,6 +2332,302 @@
         });
       }
 
+      let selectedReportReason = "طلب سناب أو تواصل خارجي";
+
+      const EXTERNAL_CONTACT_PLATFORMS = [
+        "سناب", "سناب شات", "snap", "snapchat",
+        "تيك توك", "تيكتوك", "tiktok", "tik tok",
+        "انستقرام", "انستا", "انستغرام", "instagram", "insta", "ig",
+        "واتساب", "واتس", "whatsapp", "wa",
+        "تيليجرام", "تليجرام", "telegram", "tg",
+        "تلقرام", "تلقرامي",
+        "تويتر", "اكس", "twitter", "x.com",
+        "ديسكورد", "discord",
+        "فيسبوك", "facebook", "fb",
+        "يوتيوب", "youtube", "yt",
+        "رقمك", "رقم جوالك", "جوالك", "رقمي", "رقم واتس", "phone", "number", "dm", "خاص", "برا الموقع", "خارج الموقع"
+      ];
+
+      const SNAP_REQUEST_PATTERNS = [
+        "عطيني سنابك", "عطني سنابك", "هات سنابك", "ارسل سنابك", "اعطني سنابك",
+        "وش سنابك", "ايش سنابك", "شنو سنابك", "سنابك كم", "كم سنابك",
+        "ضيفني سناب", "نطلع سناب", "نكمل سناب", "تعال سناب", "تعالي سناب",
+        "عطيني تيك", "عطني تيك", "هات تيك", "حسابك تيك", "ضيفني تيك",
+        "عطيني انستا", "عطني انستا", "عطني انستقرام", "هات انستا", "حسابك انستا",
+        "عطيني واتس", "عطني واتس", "عطيني واتساب", "هات رقمك", "عطني رقمك", "وش رقمك",
+        "عطيني تيليجرام", "عطني تليجرام", "هات ديسكورد", "نكمل برا", "نطلع برا", "نكمل خاص",
+        "give me your snap", "send me your snap", "what is your snap", "add me on snap",
+        "give me your insta", "your instagram", "your tiktok", "your whatsapp", "your discord", "your number", "dm me"
+      ];
+
+      function isSnapRequestMessage(text) {
+        const clean = sanitizePlainText(text, 600);
+        if (!clean) return false;
+        const norm = compactRepeatedChars(normalizeArabicForModeration(clean));
+        const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(norm));
+
+        if (SNAP_REQUEST_PATTERNS.some((p) => {
+          const pn = compactRepeatedChars(normalizeArabicForModeration(p));
+          const pnNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(pn));
+          return norm.includes(pn) || (pnNoSep.length >= 3 && normNoSep.includes(pnNoSep));
+        })) {
+          return true;
+        }
+
+        const hasExternalPlatform = EXTERNAL_CONTACT_PLATFORMS.some((pl) => {
+          const plNorm = compactRepeatedChars(normalizeArabicForModeration(pl));
+          const plNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(plNorm));
+          return norm.includes(plNorm) || (plNoSep.length >= 2 && normNoSep.includes(plNoSep));
+        });
+
+        const hasAskVerb =
+          norm.includes("عط") ||
+          norm.includes("اعط") ||
+          norm.includes("هات") ||
+          norm.includes("ارسل") ||
+          norm.includes("وش") ||
+          norm.includes("ايش") ||
+          norm.includes("شنو") ||
+          norm.includes("كم") ||
+          norm.includes("ضيف") ||
+          norm.includes("نطلع") ||
+          norm.includes("نكمل") ||
+          norm.includes("تعال") ||
+          norm.includes("حساب") ||
+          norm.includes("تواصل") ||
+          norm.includes("نكلم") ||
+          norm.includes("نحكي") ||
+          norm.includes("give") ||
+          norm.includes("send") ||
+          norm.includes("add") ||
+          norm.includes("dm") ||
+          norm.includes("text me") ||
+          norm.includes("message me") ||
+          norm.includes("call me") ||
+          norm.includes("off site") ||
+          norm.includes("outside");
+
+        return hasExternalPlatform && hasAskVerb;
+      }
+
+      const handledSnapViolationKeys = new Set();
+
+      function enforceSnapRequestViolation(offenderId, msgText) {
+        if (!offenderId || offenderId === MY_CLIENT_ID || isOwner()) return;
+        const cleanMsg = sanitizePlainText(msgText, 600);
+        const dedupKey = `${offenderId}::${cleanMsg}`;
+        if (handledSnapViolationKeys.has(dedupKey)) return;
+        handledSnapViolationKeys.add(dedupKey);
+
+        const roomSnap = currentPairRoomId || null;
+        const warnRef = db.ref("userWarnings/" + offenderId);
+
+        warnRef.transaction((curr) => {
+          const prevCount = Number((curr && curr.count) || 0);
+          return {
+            count: prevCount + 1,
+            lastReason: "طلب سناب أو تواصل خارجي ❌",
+            lastMessage: cleanMsg,
+            updatedAt: firebase.database.ServerValue.TIMESTAMP
+          };
+        }).then((txRes) => {
+          const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+          const MAX_STRIKES = 3;
+          const remainingStrikes = Math.max(0, MAX_STRIKES - strikeCount);
+
+          db.ref("reports").push({
+            reportedUserId: offenderId,
+            reportedBy: "SYSTEM_AUTO_SNAP_GUARD",
+            roomId: roomSnap,
+            reason: "طلب سناب أو تواصل خارجي ❌",
+            reportedMessage: cleanMsg,
+            aiVerdict: strikeCount >= MAX_STRIKES ? "snap_violation_banned" : "snap_violation_warned",
+            aiSummary: strikeCount >= MAX_STRIKES
+              ? `مخالفة طلب سناب («${cleanMsg}») — تم الحظر بعد استنفاد ${MAX_STRIKES} مخالفات.`
+              : `مخالفة طلب سناب («${cleanMsg}») — مخالفة ${strikeCount} من ${MAX_STRIKES}.`,
+            strikeCount,
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+
+          if (strikeCount < MAX_STRIKES) {
+            const remWord = remainingStrikes === 1 ? "محاولة واحدة متبقية" : `${remainingStrikes} محاولات متبقية`;
+            const snapWarnMsg = `❌ ممنوع طلب السناب داخل الموقع («${cleanMsg}») — تنبيه (${strikeCount} من ${MAX_STRIKES}): متبقي ${remWord} ثم يتم الحظر وإضافتك لقائمة البلاغات.`;
+            appendSystemMessage(snapWarnMsg);
+            if (activeRoomRef) {
+              activeRoomRef.push({
+                senderId: "SYSTEM_SNAP_WARN",
+                text: snapWarnMsg,
+                time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+                createdAt: firebase.database.ServerValue.TIMESTAMP
+              }).catch(() => {});
+            }
+          } else {
+            db.ref("bannedUsers/" + offenderId).set({
+              bannedAt: firebase.database.ServerValue.TIMESTAMP,
+              reportedBy: "SYSTEM_AUTO_SNAP_GUARD",
+              reason: "طلب سناب أو تواصل خارجي ❌",
+              reportedMessage: cleanMsg,
+              warningsCount: strikeCount
+            }).then(() => {
+              connectRandomPartner(`❌ تم حظر المخالف لطلب السناب («${cleanMsg}») وإضافته لقائمة البلاغات • جاري البحث عن مطابقة جديدة`);
+            }).catch(() => {
+              connectRandomPartner(`❌ تم حظر المخالف لطلب السناب («${cleanMsg}») وإضافته لقائمة البلاغات • جاري البحث عن مطابقة جديدة`);
+            });
+          }
+        }).catch(() => {});
+      }
+
+      const AI_TOXIC_PATTERNS = [
+        // سب وشتائم عربية مباشرة ومشفرة
+        "يلعن", "يلعنك", "يلعنكم", "لعنة", "تبا", "تفو", "قذر", "قذرة", "وسخ", "وسخة",
+        "نجس", "نجسة", "حيوان", "بهيمة", "معتوه", "سافل", "منحط", "زبالة", "حثالة",
+        "نذل", "واطي", "خسيس", "بذيء", "فاحش", "عاهر", "عاهرة", "قواد", "ديوث",
+        "شرموط", "منيوك", "متناك", "خول", "طيز", "كس", "زب", "ممحون", "لبوة",
+        "عرص", "ابن الكلب", "يا كلب", "يا حمار", "يا غبي", "يا تافه", "يا حقير",
+        // سب وشتائم إنجليزية وعالمية شائعة
+        "fuck", "fucking", "fucker", "motherfucker", "bitch", "asshole", "bastard", "slut",
+        "whore", "dick", "cock", "pussy", "cunt", "idiot", "stupid", "moron", "dumb", "trash",
+        "loser", "scum", "jerk", "prick", "twat", "wanker", "puta", "mierda", "pendejo",
+        "cabron", "merde", "salope", "connard", "scheisse", "arschloch", "hurensohn", "kuso", "baka",
+        // تشفيرات شائعة وحروف بديلة / رموز / أرقام
+        "ك*ب", "ك***", "ح*ار", "ح****", "غ*ي", "غ**", "ت*ف", "ح*ير", "ش*موط",
+        "ع*ص", "ق*اد", "م*يوك", "خ*ل", "ز*ب", "ك*س", "ط*ز", "و*خ", "ق*ر", "ن*س",
+        "f*ck", "f**k", "b*tch", "a*shole", "sh*t", "d*ck", "c*nt", "wh*re", "sl*t",
+        "k*lb", "k***", "sh*rm", "3rs", "9a7ba", "q7ba", "mnyok", "5awal", "zbi", "k*s", "fvck", "phuck",
+        // عنصرية وتنمر وتمييز وطائفية بمختلف اللغات
+        "عنصري", "عنصرية", "عبيد", "عبد", "خادم", "خادمة", "زنجي", "نيقا", "nigga", "nigger", "niggas",
+        "racist", "racism", "nazi", "spic", "chink", "wetback", "kike", "fag", "faggot", "retard", "retarded",
+        "طائفي", "طائفية", "مذهبي", "مذهبية", "رافضي", "ناصبي", "كافر", "مرتد", "زنديق",
+        "مخنث", "شاذ", "لوطي", "سحاقية", "معاق", "متخلف", "منغولي", "أبرص", "أجرب"
+      ];
+
+      function normalizeArabicForModeration(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+          .replace(/[أإآا]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه")
+          .replace(/ؤ/g, "و")
+          .replace(/ئ/g, "ي")
+          .replace(/3/g, "ع")
+          .replace(/7/g, "ح")
+          .replace(/5/g, "خ")
+          .replace(/2/g, "ء")
+          .replace(/6/g, "ط")
+          .replace(/9/g, "ق");
+      }
+
+      function compactRepeatedChars(str) {
+        return str.replace(/(.)\1{2,}/g, "$1");
+      }
+
+      function stripSeparatorsKeepLetters(str) {
+        return str.replace(/[^\u0621-\u064Aa-z0-9*]/g, "");
+      }
+
+      function analyzeMessageWithAI(msgText, reasonHint) {
+        const clean = sanitizePlainText(msgText, 600);
+        if (!clean) {
+          return { isAbusive: false, summary: "الرسالة فارغة — الرسالة سليمة." };
+        }
+
+        const normRaw = normalizeArabicForModeration(clean);
+        const normCompact = compactRepeatedChars(normRaw);
+        const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(normRaw));
+
+        const allCombinedWords = [
+          ...BANNED_WORDS.map((w) => normalizeArabicForModeration(w)),
+          ...AI_TOXIC_PATTERNS.map((p) => normalizeArabicForModeration(p))
+        ];
+
+        const hit = allCombinedWords.find((pattern) => {
+          if (!pattern) return false;
+          const cleanPattern = compactRepeatedChars(pattern);
+          const cleanPatternNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(pattern));
+          return (
+            normRaw.includes(pattern) ||
+            normCompact.includes(cleanPattern) ||
+            (cleanPatternNoSep.length >= 2 && normNoSep.includes(cleanPatternNoSep))
+          );
+        });
+
+        const hasExclamationSpam = /(.)\1{4,}/.test(clean);
+
+        if (isSnapRequestMessage(clean) || reasonHint === "طلب سناب أو تواصل خارجي") {
+          return {
+            isAbusive: true,
+            summary: `نتيجة الذكاء الاصطناعي: رصد طلب سناب/تواصل خارجي ممنوع («${clean}») — تم تسجيل المخالفة ضمن قائمة البلاغات.`
+          };
+        }
+
+        if (hit) {
+          return {
+            isAbusive: true,
+            summary: `نتيجة الذكاء الاصطناعي: الرسالة غير لائقة (رصد سب أو إساءة أو عنصرية مشفرة مرتبطة بـ «${hit}» ضمن «${reasonHint}») — تم حظر الطرف المخالف.`
+          };
+        }
+        if (hasExclamationSpam && reasonHint === "مضايقة أو إزعاج") {
+          return {
+            isAbusive: true,
+            summary: "نتيجة الذكاء الاصطناعي: الرسالة تتضمن تكراراً مزعجاً — تم حظر الطرف المخالف."
+          };
+        }
+        return {
+          isAbusive: false,
+          summary: "نتيجة الذكاء الاصطناعي: الرسالة سليمة ولا تحتوي على سب أو عنصرية أو إساءة لفظ — لم يتم حظر الطرف الآخر."
+        };
+      }
+
+      function getSelectableReportMessages() {
+        if (chatSessionMessagesCache.length > 0) return chatSessionMessagesCache;
+        return partnerMessagesCache.map((m) => ({ sender: "الطرف الآخر", text: m.text, time: m.time }));
+      }
+
+      function renderReportMessagesList() {
+        const listEl = document.getElementById("reportMsgList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+
+        const msgs = getSelectableReportMessages();
+        if (msgs.length === 0) {
+          listEl.innerHTML = '<div class="loc-sub">لا توجد رسائل متاحة في الشات حالياً لاختيارها.</div>';
+          return;
+        }
+
+        const safeIdx = Math.max(0, Math.min(selectedReportMsgIndex, msgs.length - 1));
+        selectedReportMsgIndex = safeIdx;
+
+        msgs.forEach((m, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "report-msg-item" + (idx === safeIdx ? " selected" : "");
+          btn.textContent = `[${m.sender}] ${m.text} (${m.time})`;
+          btn.addEventListener("click", () => {
+            selectedReportMsgIndex = idx;
+            renderReportMessagesList();
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
+      function setReportModalOpen(isOpen) {
+        const backdrop = document.getElementById("reportModalBackdrop");
+        const verdictBox = document.getElementById("aiVerdictBox");
+        if (verdictBox) {
+          verdictBox.className = "ai-verdict-box";
+          verdictBox.textContent = "";
+        }
+        if (isOpen) {
+          const msgs = getSelectableReportMessages();
+          const lastOtherIdx = msgs.map((m) => m.sender).lastIndexOf("الطرف الآخر");
+          selectedReportMsgIndex = lastOtherIdx >= 0 ? lastOtherIdx : Math.max(0, msgs.length - 1);
+          renderReportMessagesList();
+        }
+        if (!backdrop) return;
+        backdrop.classList.toggle("open", Boolean(isOpen));
+      }
+
       function banCurrentPartner() {
         if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
           connectRandomPartner("تم إرسال البلاغ والبحث عن مطابقة ثنائية جديدة");
@@ -2000,14 +2637,128 @@
           alert("✅ هذا حساب المالك، محمي من البلاغات والحظر.");
           return;
         }
-        db.ref("bannedUsers/" + latestPartnerId).set({
-          bannedAt: firebase.database.ServerValue.TIMESTAMP,
-          reportedBy: MY_CLIENT_ID
-        }).then(() => {
-          connectRandomPartner("تم إرسال البلاغ وحظر الطرف المطابق والبحث عن شخص آخر");
-        }).catch(() => {
-          connectRandomPartner("تم إرسال البلاغ والبحث عن شخص آخر");
-        });
+        setReportModalOpen(true);
+      }
+
+      function submitReportAndBan() {
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
+          setReportModalOpen(false);
+          connectRandomPartner("تم إرسال البلاغ والبحث عن مطابقة ثنائية جديدة");
+          return;
+        }
+        const selectableMsgs = getSelectableReportMessages();
+        const chosenMsgObj = selectableMsgs[selectedReportMsgIndex] || selectableMsgs[selectableMsgs.length - 1] || null;
+        const targetMsg = sanitizePlainText(chosenMsgObj ? chosenMsgObj.text : "", 600);
+        const verdictBox = document.getElementById("aiVerdictBox");
+        const targetId = latestPartnerId;
+        const roomSnap = currentPairRoomId || null;
+
+        if (!targetMsg) {
+          if (verdictBox) {
+            verdictBox.className = "ai-verdict-box dirty";
+            verdictBox.textContent = "اختر أولاً رسالة من الرسائل اللي بالشات للتحقق والإبلاغ عليها.";
+          }
+          return;
+        }
+
+        const aiResult = analyzeMessageWithAI(targetMsg, selectedReportReason);
+
+        db.ref("reports").push({
+          reportedUserId: targetId,
+          reportedBy: MY_CLIENT_ID,
+          roomId: roomSnap,
+          reason: selectedReportReason,
+          reportedMessage: targetMsg,
+          aiVerdict: aiResult.isAbusive ? "dirty_banned" : "clean_no_ban",
+          aiSummary: aiResult.summary,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+
+        if (aiResult.isAbusive) {
+          const warnRef = db.ref("userWarnings/" + targetId);
+          warnRef.transaction((curr) => {
+            const prevCount = Number((curr && curr.count) || 0);
+            return {
+              count: prevCount + 1,
+              lastReason: selectedReportReason,
+              lastMessage: targetMsg,
+              updatedAt: firebase.database.ServerValue.TIMESTAMP
+            };
+          }).then((txRes) => {
+            const strikeCount = Number((txRes && txRes.snapshot && txRes.snapshot.val() && txRes.snapshot.val().count) || 1);
+            const MAX_STRIKES = 3;
+            const remainingStrikes = Math.max(0, MAX_STRIKES - strikeCount);
+
+            if (strikeCount < MAX_STRIKES) {
+              const remPhraseForOther = remainingStrikes === 2 ? "محاولتين" : "محاولة واحدة";
+              const remPhraseForReporter = remainingStrikes === 2 ? "باقي لنا محاولتين" : "باقي لنا محاولة واحدة";
+
+              const otherNoticeText = `تم البلاغ عليك وباقي لك ${remPhraseForOther}`;
+              const reporterNoticeText = `تم البلاغ بنجاح — ${remPhraseForReporter}`;
+
+              if (verdictBox) {
+                verdictBox.className = "ai-verdict-box dirty";
+                verdictBox.textContent = reporterNoticeText;
+              }
+
+              if (activeRoomRef) {
+                activeRoomRef.push({
+                  senderId: "SYSTEM_REPORT_NOTICE",
+                  targetUserId: targetId,
+                  reporterId: MY_CLIENT_ID,
+                  otherText: otherNoticeText,
+                  reporterText: reporterNoticeText,
+                  text: otherNoticeText,
+                  time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }),
+                  createdAt: firebase.database.ServerValue.TIMESTAMP
+                }).catch(() => {});
+              }
+
+              appendSystemMessage(reporterNoticeText);
+              setTimeout(() => {
+                setReportModalOpen(false);
+              }, 1100);
+            } else {
+              const finalBanText = "تم حظره بشكل نهائي";
+              if (verdictBox) {
+                verdictBox.className = "ai-verdict-box dirty";
+                verdictBox.textContent = finalBanText;
+              }
+              db.ref("bannedUsers/" + targetId).set({
+                bannedAt: firebase.database.ServerValue.TIMESTAMP,
+                reportedBy: MY_CLIENT_ID,
+                reason: selectedReportReason,
+                reportedMessage: targetMsg,
+                warningsCount: strikeCount,
+                permanentBan: true
+              }).then(() => {
+                setTimeout(() => {
+                  setReportModalOpen(false);
+                  connectRandomPartner(`${finalBanText} • جاري البحث عن مطابقة جديدة`);
+                }, 900);
+              }).catch(() => {
+                setTimeout(() => {
+                  setReportModalOpen(false);
+                  connectRandomPartner(`${finalBanText} • جاري البحث عن مطابقة جديدة`);
+                }, 900);
+              });
+            }
+          }).catch(() => {
+            setTimeout(() => {
+              setReportModalOpen(false);
+              connectRandomPartner("تم حظره بشكل نهائي • جاري البحث عن مطابقة جديدة");
+            }, 900);
+          });
+        } else {
+          if (verdictBox) {
+            verdictBox.className = "ai-verdict-box clean";
+            verdictBox.textContent = aiResult.summary;
+          }
+          appendSystemMessage("🤖 الذكاء الاصطناعي فحص الرسالة: الرسالة سليمة ولم يتم حظر الطرف الآخر.");
+          setTimeout(() => {
+            setReportModalOpen(false);
+          }, 1100);
+        }
       }
 
       function connectRandomPartner(reasonLabel) {
@@ -2047,9 +2798,44 @@
         attemptPairMatching(presenceMapCache);
       }
 
+      function isPrivacyAccepted() {
+        const cb = document.getElementById("privacyAgreeCheckbox");
+        return Boolean(cb && cb.checked);
+      }
+
+      function syncStartBtnByPrivacy() {
+        const startBtn = document.getElementById("startChatBtn");
+        const hint = document.getElementById("privacyHintText");
+        if (!startBtn) return;
+        if (isBanned && !isOwner()) {
+          startBtn.disabled = true;
+          startBtn.style.opacity = "0.5";
+          return;
+        }
+        const agreed = isPrivacyAccepted();
+        startBtn.disabled = !agreed;
+        startBtn.style.opacity = agreed ? "1" : "0.6";
+        if (hint) {
+          hint.textContent = agreed
+            ? "تمت الموافقة على سياسة الخصوصية • يمكنك بدء الدردشة الآن."
+            : "يجب الموافقة على سياسة الخصوصية أولاً لتفعيل زر بدء الدردشة.";
+        }
+      }
+
+      function setPrivacyModalOpen(isOpen) {
+        const backdrop = document.getElementById("privacyModalBackdrop");
+        if (!backdrop) return;
+        backdrop.classList.toggle("open", Boolean(isOpen));
+      }
+
       function openChat() {
         if (isBanned && !isOwner()) {
           applyBanUI(true);
+          return;
+        }
+        if (!isPrivacyAccepted()) {
+          syncStartBtnByPrivacy();
+          setPrivacyModalOpen(true);
           return;
         }
         inChatSession = true;
@@ -2058,6 +2844,15 @@
         if (lobby) lobby.style.display = "none";
         if (chat) chat.classList.add("active");
         connectRandomPartner();
+        if (!isOwner()) {
+          db.ref("userWarnings/" + MY_CLIENT_ID).get().then((snap) => {
+            const val = snap.val();
+            const count = Number((val && val.count) || 0);
+            if (count === 2) {
+              appendSystemMessage("تم البلاغ عليك مرتين ولم يتبقى لك محاولة واحدة وسيتم حظرك نهائيا من الموقع.");
+            }
+          }).catch(() => {});
+        }
       }
 
       function endChat() {
@@ -2547,19 +3342,6 @@
       document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
       document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
 
-      document.getElementById("copyPromoHandlesBtn")?.addEventListener("click", () => {
-        const handlesText = "تيك توك: @qareeb_app | منصة X: @qareeb__app";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(handlesText).then(() => {
-            alert("✅ تم نسخ حسابات الدعاية والإعلان: " + handlesText);
-          }).catch(() => {
-            alert(handlesText);
-          });
-        } else {
-          alert(handlesText);
-        }
-      });
-
       function returnViewToChatBottomAfterSend() {
         const chatBox = document.getElementById("chatBox");
         const composer = document.getElementById("chatForm");
@@ -2623,6 +3405,75 @@
       detectLocation();
       syncRealUsersCount();
       renderIceQuestion();
+      const privacyCheckbox = document.getElementById("privacyAgreeCheckbox");
+      if (privacyCheckbox) {
+        try {
+          privacyCheckbox.checked = localStorage.getItem("qareeb_privacy_agreed_v1") === "true";
+        } catch (e) {}
+        privacyCheckbox.addEventListener("change", () => {
+          try {
+            localStorage.setItem("qareeb_privacy_agreed_v1", privacyCheckbox.checked ? "true" : "false");
+          } catch (e) {}
+          syncStartBtnByPrivacy();
+        });
+      }
+
+      document.getElementById("openPrivacyModalBtn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setPrivacyModalOpen(true);
+      });
+
+      document.getElementById("footerPrivacyBtn")?.addEventListener("click", () => {
+        setPrivacyModalOpen(true);
+      });
+
+      document.getElementById("closePrivacyModalBtn")?.addEventListener("click", () => {
+        setPrivacyModalOpen(false);
+      });
+
+      document.getElementById("acceptInsideModalBtn")?.addEventListener("click", () => {
+        const cb = document.getElementById("privacyAgreeCheckbox");
+        if (cb) {
+          cb.checked = true;
+          try {
+            localStorage.setItem("qareeb_privacy_agreed_v1", "true");
+          } catch (e) {}
+        }
+        syncStartBtnByPrivacy();
+        setPrivacyModalOpen(false);
+      });
+
+      document.getElementById("privacyModalBackdrop")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "privacyModalBackdrop") {
+          setPrivacyModalOpen(false);
+        }
+      });
+
+      document.querySelectorAll("#reportReasonsList .report-reason-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#reportReasonsList .report-reason-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedReportReason = btn.getAttribute("data-reason") || "سب وإساءة لفظ";
+        });
+      });
+      document.querySelector("#reportReasonsList .report-reason-btn")?.classList.add("selected");
+
+      document.getElementById("closeReportModalBtn")?.addEventListener("click", () => {
+        setReportModalOpen(false);
+      });
+
+      document.getElementById("confirmReportSubmitBtn")?.addEventListener("click", () => {
+        submitReportAndBan();
+      });
+
+      document.getElementById("reportModalBackdrop")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "reportModalBackdrop") {
+          setReportModalOpen(false);
+        }
+      });
+
+      syncStartBtnByPrivacy();
       syncQuizVisibility();
       syncXoUI();
       renderXoBoard();
