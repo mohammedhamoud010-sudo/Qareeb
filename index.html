@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>قَـريـب — منصة التواصل الذهبية</title>
+  <meta name="description" content="قَـريـب — منصة تواصل وألعاب ثنائية فورية حسب الأقرب بدون أسماء." />
+  <meta property="og:title" content="قَـريـب — منصة التواصل الذهبية" />
+  <meta property="og:description" content="تواصل مع القريب والأقرب لك في غرفة ثنائية مع ألعاب كسر الجليد وتحدي المعلومات وإكس أو." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23c8962e'/%3E%3Cstop offset='100%25' stop-color='%237a5308'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23fffdf8' font-family='Cairo,sans-serif' font-size='36' font-weight='900'%3E%D9%82%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -1019,6 +1023,163 @@
       transform: translateY(-1px);
     }
 
+  
+    .chat-partner-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin: 4px 0 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #21180b, #362610);
+      border: 1px solid rgba(245, 196, 81, 0.55);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 6;
+    }
+
+    .chat-partner-banner .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 8px #2ecc71;
+      flex: 0 0 auto;
+    }
+
+    @keyframes qareebWinAnim {
+      0% { transform: scale(0.86); opacity: 0; }
+      55% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes qareebLoseAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .game-outcome-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(245, 196, 81, 0.14);
+    }
+
+    .game-outcome-banner.show {
+      display: flex;
+    }
+
+    .game-outcome-banner.win {
+      border-color: #2ecc71;
+      background: rgba(46, 204, 113, 0.16);
+      animation: qareebWinAnim 0.48s ease-out both;
+    }
+
+    .game-outcome-banner.lose {
+      border-color: #e74c3c;
+      background: rgba(231, 76, 60, 0.14);
+      animation: qareebLoseAnim 0.48s ease-in-out both;
+    }
+
+    .game-outcome-banner.draw {
+      border-color: var(--gold-bright);
+      background: rgba(245, 196, 81, 0.18);
+      animation: qareebWinAnim 0.42s ease-out both;
+    }
+
+    .game-outcome-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .game-outcome-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(158, 110, 18, 0.11);
+      border: 1px dashed var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      align-self: flex-end;
+      width: fit-content;
+    }
+
+    .typing-indicator.show {
+      display: inline-flex;
+    }
+
+    .quick-replies-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 2px 2px 4px;
+    }
+
+    .quick-reply-chip {
+      background: rgba(200, 150, 46, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.14s ease;
+    }
+
+    .quick-reply-chip:hover {
+      background: rgba(200, 150, 46, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .privacy-modal-card {
+      font-size: 13.5px;
+    }
+
+    @media (max-width: 600px) {
+      .privacy-modal-card {
+        padding: 15px;
+        border-radius: 18px;
+      }
+      .privacy-modal-title {
+        font-size: 16px;
+      }
+      .privacy-modal-body {
+        font-size: 13.5px;
+      }
+      .privacy-modal-card .btn {
+        min-height: 40px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1027,8 +1188,8 @@
       <button class="brand" id="logoExitBtn" type="button" title="العودة إلى الرئيسية والإنهاء">
         <div class="brand-mark">ق</div>
         <div>
-          <div class="brand-title">قَـريـب • النسخة النهائية</div>
-          <div class="brand-sub">مطابقة عشوائية حسب الأقرب • أشخاص حقيقيون فقط</div>
+          <div class="brand-title">قَـريـب</div>
+          <div class="brand-sub">مع قريب خلك قريب 😎</div>
         </div>
       </button>
       <div class="top-badges">
@@ -1057,7 +1218,7 @@
         <div class="tag-gold">✦ مطابقة عشوائية حسب الأقرب بدون أسماء</div>
         <h1 class="hero-title">تواصل مع القريب والأقرب لك.. وين ما كنت</h1>
         <p class="hero-desc">
-          مطابقة مباشرة ثنائية بين شخصين فقط بهوية مجهولة («أنت» و«الطرف الآخر») في غرفة خاصة لكل زوج متطابق، مع تفضيل الأقرب مسافة ثم السحب العشوائي من الأقربين ومنع تكرار نفس الشخص تلقائياً.
+          حياكم الله نورتونا ✨ المكان مكانكم والقهوة جاهزة — خذ راحتك وابدأ السوالف واللعب برواق واحترام.
         </p>
       </div>
 
@@ -1098,8 +1259,14 @@
           <button class="btn btn-soft" id="toggleXoBtn" type="button">❌⭕ إكس أو</button>
           <button class="btn btn-soft" id="compactChatBtn" type="button">🔎 تصغير</button>
           <button class="btn btn-soft" id="violationNoticeBtn" type="button">🔔 إشعارات</button>
+          <button class="btn btn-soft" id="blockSessionBtn" type="button">🚫 حظر الجلسة</button>
           <button class="btn btn-danger" id="reportBtn" type="button">🚩 بلاغ</button>
           <button class="btn btn-soft" id="endBtn" type="button">إنهاء</button>
+        </div>
+
+        <div class="chat-partner-banner" id="chatPartnerBanner">
+          <span class="live-dot"></span>
+          <span id="chatPartnerBannerText">متصل الآن • السعودية</span>
         </div>
 
         <div class="tool-drawer" id="iceDrawer">
@@ -1161,6 +1328,13 @@
               <button class="opt-btn" type="button" data-idx="3"></button>
             </div>
             <div class="loc-sub" id="quizStatusNote">اختر الإجابة الصحيحة للانتقال تلقائياً إلى سؤال جديد بدون تكرار.</div>
+            <div class="game-outcome-banner" id="quizOutcomeBanner">
+              <div class="game-outcome-title" id="quizOutcomeTitle"></div>
+              <div class="game-outcome-actions">
+                <button class="btn btn-gold" id="quizPlayAgainBtn" type="button">🔄 مرة أخرى؟</button>
+                <button class="btn btn-soft" id="quizReturnChatBtn" type="button">💬 لا، العودة للشات</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1199,8 +1373,24 @@
           <div class="xo-stage" id="xoStageBox">
             <div class="loc-sub" id="xoStatusText" style="text-align: center;">دورك الآن (X)</div>
             <div class="xo-board" id="xoBoard"></div>
+            <div class="game-outcome-banner" id="xoOutcomeBanner">
+              <div class="game-outcome-title" id="xoOutcomeTitle"></div>
+              <div class="game-outcome-actions">
+                <button class="btn btn-gold" id="xoPlayAgainBtn" type="button">🔄 مرة أخرى؟</button>
+                <button class="btn btn-soft" id="xoReturnChatBtn" type="button">💬 لا، العودة للشات</button>
+              </div>
+            </div>
           </div>
         </div>
+        <div class="typing-indicator" id="partnerTypingIndicator">✍️ الطرف الآخر يكتب الآن...</div>
+      </div>
+
+      <div class="quick-replies-bar" id="quickRepliesBar" aria-label="رسائل سريعة">
+        <button class="quick-reply-chip" type="button" data-quick="سلام عليكم 👋">سلام عليكم 👋</button>
+        <button class="quick-reply-chip" type="button" data-quick="كيف حالك؟ وش أخبارك؟">كيف حالك؟</button>
+        <button class="quick-reply-chip" type="button" data-quick="من وين؟">من وين؟</button>
+        <button class="quick-reply-chip" type="button" data-quick="نلعب إكس أو أو تحدي؟">نلعب؟</button>
+        <button class="quick-reply-chip" type="button" data-quick="حياك الله، نورت الغرفة ☕">حياك الله ☕</button>
       </div>
 
       <form class="composer" id="chatForm">
@@ -1562,6 +1752,11 @@
       let activeRoomRef = null;
       let activeQuizRef = null;
       let activeXoRef = null;
+      let activeRoomMetaRef = null;
+      let activeTypingRef = null;
+      let partnerTypingTimeout = null;
+      let myTypingClearTimer = null;
+      let lastSystemMessageText = "";
       let presenceMapCache = {};
       let inChatSession = false;
       const renderedMsgKeys = new Set();
@@ -2151,7 +2346,8 @@
         xoBoard: Array(9).fill(""),
         xoOver: false,
         blockedQuizPartners: new Set(),
-        blockedXoPartners: new Set()
+        blockedXoPartners: new Set(),
+        sessionBlockedPartners: new Set()
       };
 
       function buildPairRoomId(idA, idB) {
@@ -2342,9 +2538,13 @@
       function appendSystemMessage(text) {
         const chatBox = document.getElementById("chatBox");
         if (!chatBox) return;
+        const clean = String(text || "").trim();
+        if (!clean) return;
+        if (clean === lastSystemMessageText) return;
+        lastSystemMessageText = clean;
         const div = document.createElement("div");
         div.className = "sys-msg";
-        div.textContent = text;
+        div.textContent = clean;
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
       }
@@ -2448,6 +2648,22 @@
           activeXoRef.off();
           activeXoRef = null;
         }
+        if (activeRoomMetaRef) {
+          activeRoomMetaRef.off();
+          activeRoomMetaRef = null;
+        }
+        if (activeTypingRef) {
+          activeTypingRef.off();
+          activeTypingRef = null;
+        }
+        if (partnerTypingTimeout) {
+          clearTimeout(partnerTypingTimeout);
+          partnerTypingTimeout = null;
+        }
+        const typingEl = document.getElementById("partnerTypingIndicator");
+        if (typingEl) typingEl.classList.remove("show");
+        const bannerEl = document.getElementById("chatPartnerBanner");
+        if (bannerEl) bannerEl.style.display = "none";
         currentPairRoomId = null;
         renderedMsgKeys.clear();
         chatSessionMessagesCache.length = 0;
@@ -2520,6 +2736,7 @@
         currentPairRoomId = roomId;
         latestPartnerId = partnerId;
         recentMatchedIds.add(partnerId);
+        lastSystemMessageText = "";
         sessionStartTime = Date.now();
 
         const pLoc = document.getElementById("partnerLocText");
@@ -2527,13 +2744,58 @@
         const distLabel = formatPartnerDistanceAndDistrict(otherData);
         state.partnerLocText = distLabel;
         if (pLoc) pLoc.textContent = distLabel;
+        const bannerEl = document.getElementById("chatPartnerBanner");
+        const bannerTextEl = document.getElementById("chatPartnerBannerText");
+        if (bannerEl && bannerTextEl) {
+          bannerTextEl.textContent = distLabel;
+          bannerEl.style.display = "flex";
+        }
 
-        db.ref(`rooms/${roomId}/meta`).update({
+        db.ref(`rooms/${roomId}/meta`).set({
           active: true,
+          endedReason: null,
+          endedBy: null,
           members: [MY_CLIENT_ID, partnerId],
           updatedAt: firebase.database.ServerValue.TIMESTAMP
         }).catch(() => {});
-        appendSystemMessage("تمت المطابقة الثنائية بنجاح • الغرفة شغالة وخاصة بك وبالطرف الآخر فقط.");
+
+        activeTypingRef = db.ref(`rooms/${roomId}/typing`);
+        activeTypingRef.on("value", (snap) => {
+          const tMap = snap.val() || {};
+          const typingEl = document.getElementById("partnerTypingIndicator");
+          if (!typingEl) return;
+          const isOtherTyping = Object.keys(tMap).some((uid) => uid !== MY_CLIENT_ID && tMap[uid] === true);
+          typingEl.classList.toggle("show", Boolean(isOtherTyping));
+          if (isOtherTyping) {
+            if (partnerTypingTimeout) clearTimeout(partnerTypingTimeout);
+            partnerTypingTimeout = setTimeout(() => {
+              typingEl.classList.remove("show");
+            }, 3500);
+          }
+        });
+
+        activeRoomMetaRef = db.ref(`rooms/${roomId}/meta`);
+        activeRoomMetaRef.on("value", (snap) => {
+          const meta = snap.val();
+          if (!meta || !currentPairRoomId) return;
+          if (meta.active === false && meta.endedBy && meta.endedBy !== MY_CLIENT_ID) {
+            const leftRoomId = currentPairRoomId;
+            detachPairListeners();
+            resetLocalChallengeStates();
+            latestPartnerId = null;
+            clearChatMessagesOnly();
+            if (leftRoomId) {
+              db.ref("rooms/" + leftRoomId).remove().catch(() => {});
+            }
+            const locBadge = document.getElementById("partnerLocText");
+            state.partnerLocText = "انتهت الدردشة • انتقل الطرف الآخر إلى شخص آخر";
+            if (locBadge) locBadge.textContent = state.partnerLocText;
+            appendSystemMessage("انتهت الجلسة السابقة لانتقال الطرف الآخر • اضغط «التالي» للبحث عن طرف جديد.");
+            pushMyPresenceData({ searching: false, partnerId: null, roomId: null });
+          }
+        });
+
+        appendSystemMessage("👋 أهلاً بك! تمت المطابقة الثنائية بنجاح في غرفة خاصة بك وبالطرف الآخر فقط — سلّم عليه وابدأ الحديث.");
 
         activeRoomRef = db.ref(`rooms/${roomId}/messages`);
         activeRoomRef.limitToLast(40).on("child_added", (snap) => {
@@ -2647,6 +2909,7 @@
           const otherScoreKey = Object.keys(scores).find((k) => k !== MY_CLIENT_ID);
           state.otherScore = otherScoreKey ? Number(scores[otherScoreKey] || 0) : 0;
           updateScoreText();
+          renderQuizOutcomeBanner();
           syncQuizVisibility();
           syncGameFocusMode();
         });
@@ -2680,6 +2943,7 @@
             state.xoBoard = remoteBoard.map((v) => (v === "X" || v === "O" ? v : ""));
             const res = checkXoWinner(state.xoBoard);
             state.xoOver = Boolean(res);
+            renderXoOutcomeBanner(res);
             const mySym = getXoMySymbol();
             const statusEl = document.getElementById("xoStatusText");
             if (statusEl) {
@@ -2731,6 +2995,7 @@
             state.xoRejectedNotice = "";
             state.xoBoard = Array(9).fill("");
             state.xoOver = false;
+            renderXoOutcomeBanner(null);
             renderXoBoard();
           }
 
@@ -2755,6 +3020,20 @@
         const keys = Object.keys(activeEntries);
         const onlineEl = document.getElementById("onlineCount");
         if (onlineEl) onlineEl.textContent = String(keys.length);
+
+        if (currentPairRoomId && latestPartnerId && !activeEntries[latestPartnerId]) {
+          const staleRoomId = currentPairRoomId;
+          detachPairListeners();
+          resetLocalChallengeStates();
+          latestPartnerId = null;
+          db.ref("rooms/" + staleRoomId).remove().catch(() => {});
+          const locBadge = document.getElementById("partnerLocText");
+          state.partnerLocText = "انتهت الجلسة السابقة • اضغط «التالي» للبحث عن طرف جديد";
+          if (locBadge) locBadge.textContent = state.partnerLocText;
+          appendSystemMessage("تم إنهاء الجلسة السابقة وتنظيف الغرفة • اضغط «التالي» للبحث عن طرف جديد.");
+          pushMyPresenceData({ searching: false, partnerId: null, roomId: null });
+          return;
+        }
 
         if (!inChatSession || (isBanned && !isOwner())) return;
 
@@ -2794,6 +3073,7 @@
         const allAvailable = keys
           .filter((id) => {
             if (id === MY_CLIENT_ID) return false;
+            if (state.sessionBlockedPartners.has(id)) return false;
             const d = activeEntries[id] || {};
             const isFree = d.searching === true && (!d.partnerId || d.partnerId === MY_CLIENT_ID);
             const isPointingToMe = d.partnerId === MY_CLIENT_ID;
@@ -2888,7 +3168,7 @@
           return false;
         }
         const ts = entry.lastSeen || entry.joinedAt;
-        if (typeof ts === "number" && (Date.now() - ts) > 12000) {
+        if (typeof ts === "number" && (Date.now() - ts) > 6500) {
           return false;
         }
         return true;
@@ -3482,6 +3762,12 @@
 
         if (prevPartnerId) {
           const prevRoomId = buildPairRoomId(MY_CLIENT_ID, prevPartnerId);
+          db.ref(`rooms/${prevRoomId}/meta`).update({
+            active: false,
+            endedReason: "skipped",
+            endedBy: MY_CLIENT_ID,
+            endedAt: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
           db.ref(`rooms/${prevRoomId}/challenges/quiz`).update({
             status: "idle",
             inviterId: null,
@@ -3493,12 +3779,15 @@
             inviterId: null,
             board: Array(9).fill("")
           }).catch(() => {});
+          setTimeout(() => {
+            db.ref(`rooms/${prevRoomId}`).remove().catch(() => {});
+          }, 900);
           if (presenceMapCache[prevPartnerId] && presenceMapCache[prevPartnerId].partnerId === MY_CLIENT_ID) {
             db.ref("presence/" + prevPartnerId).update({
-              searching: true,
+              searching: false,
               partnerId: null,
               roomId: null
-            });
+            }).catch(() => {});
           }
         }
 
@@ -3512,10 +3801,10 @@
         state.partnerLocText = "جاري البحث عن أقرب مطابقة ثنائية...";
         if (pLoc) pLoc.textContent = state.partnerLocText;
 
-        if (reasonLabel) {
-          appendSystemMessage(reasonLabel);
-        }
-        appendSystemMessage("مطابقة عشوائية حسب الأقرب مفعّلة • نبحث لك الآن عن أقرب طرف متاح.");
+        const combinedStatus = reasonLabel
+          ? `${reasonLabel} • نبحث لك الآن عن أقرب طرف متاح حسب الأقرب.`
+          : "👋 جاري البحث عن أقرب طرف متاح لمطابقتك معه — أهلاً بك في قَـريـب.";
+        appendSystemMessage(combinedStatus);
         attemptPairMatching(presenceMapCache);
       }
 
@@ -3530,12 +3819,17 @@
         if (!startBtn) return;
         if (isBanned && !isOwner()) {
           startBtn.disabled = true;
+          startBtn.setAttribute("aria-disabled", "true");
+          startBtn.style.pointerEvents = "none";
           startBtn.style.opacity = "0.5";
           return;
         }
         const agreed = isPrivacyAccepted();
         startBtn.disabled = !agreed;
-        startBtn.style.opacity = agreed ? "1" : "0.6";
+        startBtn.setAttribute("aria-disabled", agreed ? "false" : "true");
+        startBtn.style.pointerEvents = agreed ? "auto" : "none";
+        startBtn.style.opacity = agreed ? "1" : "0.45";
+        startBtn.style.cursor = agreed ? "pointer" : "not-allowed";
         if (hint) {
           hint.textContent = agreed
             ? "تمت الموافقة على سياسة الخصوصية • يمكنك بدء الدردشة الآن."
@@ -3549,15 +3843,15 @@
         backdrop.classList.toggle("open", Boolean(isOpen));
       }
 
-      function openChat() {
-        if (isBanned && !isOwner()) {
-          applyBanUI(true);
+      function openChat(e) {
+        if (!isPrivacyAccepted()) {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          syncStartBtnByPrivacy();
           return;
         }
-        if (!isPrivacyAccepted()) {
-          detectAndBindClientIp();
-      syncStartBtnByPrivacy();
-          setPrivacyModalOpen(true);
+        if (isBanned && !isOwner()) {
+          applyBanUI(true);
           return;
         }
         kickedForIdle = false;
@@ -3792,6 +4086,7 @@
 
           if (state.myScore >= 10) {
             if (noteEl) noteEl.textContent = `🏆 فاز (${roles.myLabel}) بوصوله إلى 10 نقاط أولاً!`;
+            renderQuizOutcomeBanner();
           }
         } else {
           if (buttons[selectedIdx]) {
@@ -3800,6 +4095,93 @@
           }
           if (noteEl) noteEl.textContent = `إجابة غير صحيحة • السؤال مستمر للطرف الأسرع بالإجابة الصحيحة!`;
         }
+      }
+
+      
+      function renderQuizOutcomeBanner() {
+        const banner = document.getElementById("quizOutcomeBanner");
+        const titleEl = document.getElementById("quizOutcomeTitle");
+        if (!banner || !titleEl) return;
+        banner.classList.remove("show", "win", "lose", "draw");
+        if (!state.challengeAccepted) return;
+        if (state.myScore >= 10) {
+          titleEl.textContent = "🏆 مبروك! فزت بالتحدي بوصولك إلى 10 نقاط أولاً — مرة أخرى؟";
+          banner.classList.add("show", "win");
+        } else if (state.otherScore >= 10) {
+          titleEl.textContent = "😔 فاز الخصم بالتحدي! حظ أوفر — مرة أخرى؟";
+          banner.classList.add("show", "lose");
+        }
+      }
+
+      function renderXoOutcomeBanner(res) {
+        const banner = document.getElementById("xoOutcomeBanner");
+        const titleEl = document.getElementById("xoOutcomeTitle");
+        if (!banner || !titleEl) return;
+        banner.classList.remove("show", "win", "lose", "draw");
+        if (!state.xoAccepted || !res) return;
+        const mySym = getXoMySymbol();
+        if (res === "draw") {
+          titleEl.textContent = "🤝 تعادل بين اللاعبين! — مرة أخرى؟";
+          banner.classList.add("show", "draw");
+        } else if (res === mySym) {
+          titleEl.textContent = "🏆 مبروك! فزت في لعبة إكس أو — مرة أخرى؟";
+          banner.classList.add("show", "win");
+        } else {
+          titleEl.textContent = "😔 فاز الخصم في لعبة إكس أو! — مرة أخرى؟";
+          banner.classList.add("show", "lose");
+        }
+      }
+
+      function returnToChatFromQuiz() {
+        state.myScore = 0;
+        state.otherScore = 0;
+        state.askedCount = 0;
+        state.challengeAccepted = false;
+        state.quizInviteSentByMe = false;
+        state.quizIncomingPending = false;
+        state.quizInviterId = null;
+        state.quizRejectedNotice = "";
+        state.quizQuestionRound = 0;
+        state.currentQuiz = null;
+        document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        document.getElementById("quizDrawer")?.classList.remove("open");
+        document.getElementById("toggleQuizBtn")?.classList.remove("active");
+        if (activeQuizRef) {
+          activeQuizRef.set({
+            status: "idle",
+            inviterId: null,
+            questionRound: 0,
+            scores: {}
+          }).catch(() => {});
+        }
+        updateScoreText();
+        syncQuizVisibility();
+        syncGameFocusMode();
+        appendSystemMessage("تم إغلاق تحدي المعلومات والعودة للشات.");
+      }
+
+      function returnToChatFromXo() {
+        state.xoBoard = Array(9).fill("");
+        state.xoOver = false;
+        state.xoAccepted = false;
+        state.xoInviteSentByMe = false;
+        state.xoIncomingPending = false;
+        state.xoInviterId = null;
+        state.xoRejectedNotice = "";
+        document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        document.getElementById("xoDrawer")?.classList.remove("open");
+        document.getElementById("toggleXoBtn")?.classList.remove("active");
+        if (activeXoRef) {
+          activeXoRef.set({
+            status: "idle",
+            inviterId: null,
+            board: Array(9).fill("")
+          }).catch(() => {});
+        }
+        renderXoBoard();
+        syncXoUI();
+        syncGameFocusMode();
+        appendSystemMessage("تم إغلاق لعبة إكس أو والعودة للشات.");
       }
 
       function resetQuiz() {
@@ -3941,6 +4323,7 @@
         const res = checkXoWinner(state.xoBoard);
         if (res) {
           state.xoOver = true;
+          renderXoOutcomeBanner(res);
           if (statusEl) {
             statusEl.textContent = res === "draw"
               ? "تعادل بين المتحدي (X) والخصم (O)!"
@@ -3979,7 +4362,7 @@
 
       document.getElementById("detectLocBtn")?.addEventListener("click", detectLocation);
       document.getElementById("topLocBtn")?.addEventListener("click", detectLocation);
-      document.getElementById("startChatBtn")?.addEventListener("click", openChat);
+      document.getElementById("startChatBtn")?.addEventListener("click", (e) => openChat(e));
       document.getElementById("compactChatBtn")?.addEventListener("click", () => {
         const chatBox = document.getElementById("chatBox");
         const btn = document.getElementById("compactChatBtn");
@@ -3992,9 +4375,42 @@
         chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
       });
 
+      function blockCurrentSessionPartner() {
+        if (!latestPartnerId || latestPartnerId === MY_CLIENT_ID) {
+          connectRandomPartner("تم إنهاء الجلسة والبحث عن شخص آخر");
+          return;
+        }
+        state.sessionBlockedPartners.add(latestPartnerId);
+        connectRandomPartner("تم حظر هذا الشخص في جلستك الحالية ولن يتم مطابقتك معه مجدداً");
+      }
+
+      document.getElementById("blockSessionBtn")?.addEventListener("click", blockCurrentSessionPartner);
       document.getElementById("endBtn")?.addEventListener("click", endChat);
       document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن أقرب مطابقة ثنائية"));
       document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
+
+      document.querySelectorAll(".quick-reply-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const phrase = chip.getAttribute("data-quick") || "";
+          if (!phrase || (isBanned && !isOwner())) return;
+          sendChatMessageToDb(phrase);
+          if (activeTypingRef) {
+            activeTypingRef.child(MY_CLIENT_ID).set(false).catch(() => {});
+          }
+        });
+      });
+
+      document.getElementById("msgInput")?.addEventListener("input", () => {
+        if (!activeTypingRef || (isBanned && !isOwner())) return;
+        const hasVal = Boolean(document.getElementById("msgInput")?.value.trim());
+        activeTypingRef.child(MY_CLIENT_ID).set(hasVal).catch(() => {});
+        if (myTypingClearTimer) clearTimeout(myTypingClearTimer);
+        if (hasVal) {
+          myTypingClearTimer = setTimeout(() => {
+            if (activeTypingRef) activeTypingRef.child(MY_CLIENT_ID).set(false).catch(() => {});
+          }, 2200);
+        }
+      });
 
       document.getElementById("toggleIceBtn")?.addEventListener("click", () => toggleDrawer("iceDrawer", "toggleIceBtn"));
       document.getElementById("toggleQuizBtn")?.addEventListener("click", () => toggleDrawer("quizDrawer", "toggleQuizBtn"));
@@ -4026,9 +4442,17 @@
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetId = btn.getAttribute("data-close");
+          if (targetId === "quizDrawer" && (state.myScore >= 10 || state.otherScore >= 10)) {
+            returnToChatFromQuiz();
+            return;
+          }
           if (targetId === "quizDrawer" && hasPendingOrActiveQuiz()) {
             appendSystemMessage("الرد إجباري على تحدي المعلومات (قبول أو رفض) قبل إغلاقه أو العودة للشات.");
             syncMandatoryGameLock();
+            return;
+          }
+          if (targetId === "xoDrawer" && state.xoOver) {
+            returnToChatFromXo();
             return;
           }
           if (targetId === "xoDrawer" && hasPendingOrActiveXo()) {
@@ -4288,6 +4712,16 @@
       document.getElementById("skipXoToNextBtn")?.addEventListener("click", skipChallengeAndNextPartner);
       document.getElementById("resetQuizBtn")?.addEventListener("click", resetQuiz);
       document.getElementById("resetXoBtn")?.addEventListener("click", resetXo);
+      document.getElementById("quizPlayAgainBtn")?.addEventListener("click", () => {
+        document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        resetQuiz();
+      });
+      document.getElementById("quizReturnChatBtn")?.addEventListener("click", returnToChatFromQuiz);
+      document.getElementById("xoPlayAgainBtn")?.addEventListener("click", () => {
+        document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        resetXo();
+      });
+      document.getElementById("xoReturnChatBtn")?.addEventListener("click", returnToChatFromXo);
 
       function returnViewToChatBottomAfterSend() {
         const chatBox = document.getElementById("chatBox");
@@ -4344,6 +4778,9 @@
         }
         sendChatMessageToDb(val);
         input.value = "";
+        if (activeTypingRef) {
+          activeTypingRef.child(MY_CLIENT_ID).set(false).catch(() => {});
+        }
         triggerChatZoomFocus(null, true);
         returnViewToChatBottomAfterSend();
       });
