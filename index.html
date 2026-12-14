@@ -1713,5 +1713,294 @@
 })();
 </script>
 <!-- END QAREEB ADDON: TYPING INDICATOR -->
+  <!-- START QAREEB ADDON: TRIVIA 7000 -->
+<script>
+(function () {
+  try {
+    const TOTAL_QUESTIONS = 7000;
+
+    const baseQuestions = [
+      { q: 'ما هي عاصمة المملكة العربية السعودية؟', options: ['الرياض', 'جدة', 'الدمام', 'مكة'], answer: 'الرياض' },
+      { q: 'كم عدد ألوان قوس قزح المتعارف عليها؟', options: ['5 ألوان', '6 ألوان', '7 ألوان', '8 ألوان'], answer: '7 ألوان' },
+      { q: 'ما هو أسرع حيوان بري في العالم؟', options: ['الأسد', 'الفهد الصياد', 'الغزال', 'الحصان'], answer: 'الفهد الصياد' },
+      { q: 'ما هو أكبر كوكب في المجموعة الشمسية؟', options: ['زحل', 'المشتري', 'الأرض', 'عطارد'], answer: 'المشتري' },
+      { q: 'كم عدد أيام السنة الكبيسة؟', options: ['364 يوماً', '365 يوماً', '366 يوماً', '360 يوماً'], answer: '366 يوماً' },
+      { q: 'ما هو أطول نهر في العالم؟', options: ['نهر الأمازون', 'نهر النيل', 'نهر الفرات', 'نهر الدانوب'], answer: 'نهر النيل' },
+      { q: 'كم عدد لاعبي فريق كرة القدم الواحد داخل الملعب؟', options: ['9 لاعبين', '10 لاعبين', '11 لاعباً', '12 لاعباً'], answer: '11 لاعباً' },
+      { q: 'ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟', options: ['الأكسجين', 'النيتروجين', 'ثاني أكسيد الكربون', 'الهيليوم'], answer: 'النيتروجين' },
+      { q: 'في أي قارة تقع دولة البرازيل؟', options: ['أمريكا الشمالية', 'أوروبا', 'أمريكا الجنوبية', 'أفريقيا'], answer: 'أمريكا الجنوبية' },
+      { q: 'كم عدد السور في القرآن الكريم؟', options: ['112 سورة', '114 سورة', '115 سورة', '110 سور'], answer: '114 سورة' },
+      { q: 'ما هو المعدن السائل في درجة حرارة الغرفة؟', options: ['الحديد', 'الزئبق', 'النحاس', 'الألمنيوم'], answer: 'الزئبق' },
+      { q: 'كم عدد عظام جسم الإنسان البالغ تقريباً؟', options: ['186 عظمة', '206 عظمات', '226 عظمة', '196 عظمة'], answer: '206 عظمات' },
+      { q: 'ما هي أعمق نقطة في محيطات الأرض؟', options: ['خندق ماريانا', 'خندق بورتوريكو', 'خندق جاوة', 'خندق تونغا'], answer: 'خندق ماريانا' },
+      { q: 'كم ثانية في الدقيقة الواحدة؟', options: ['50 ثانية', '60 ثانية', '70 ثانية', '100 ثانية'], answer: '60 ثانية' },
+      { q: 'ما هو الكوكب المعروف بالكوكب الأحمر؟', options: ['زحل', 'المريخ', 'عطارد', 'نبتون'], answer: 'المريخ' },
+      { q: 'ما هي عملة المملكة العربية السعودية؟', options: ['الريال السعودي', 'الدرهم', 'الدينار', 'الجنيه'], answer: 'الريال السعودي' },
+      { q: 'كم عدد أضلاع الشكل السداسي المنتظم؟', options: ['5 أضلاع', '6 أضلاع', '7 أضلاع', '8 أضلاع'], answer: '6 أضلاع' },
+      { q: 'أين يقع برج إيفل؟', options: ['لندن', 'باريس', 'روما', 'مدريد'], answer: 'باريس' }
+    ];
+
+    const capitals = [
+      { country: 'السعودية', capital: 'الرياض', fake: ['جدة', 'الخبر', 'أبها'] },
+      { country: 'مصر', capital: 'القاهرة', fake: ['الإسكندرية', 'الجيزة', 'أسوان'] },
+      { country: 'الإمارات', capital: 'أبوظبي', fake: ['دبي', 'الشارقة', 'العين'] },
+      { country: 'قطر', capital: 'الدوحة', fake: ['الوكرة', 'الخور', 'الريان'] },
+      { country: 'الكويت', capital: 'الكويت', fake: ['الجهراء', 'السالمية', 'الأحمدي'] },
+      { country: 'البحرين', capital: 'المنامة', fake: ['المحرق', 'الرفاع', 'عيسى'] },
+      { country: 'عُمان', capital: 'مسقط', fake: ['صلالة', 'نزوى', 'صحار'] },
+      { country: 'الأردن', capital: 'عمان', fake: ['إربد', 'الزرقاء', 'العقبة'] },
+      { country: 'المغرب', capital: 'الرباط', fake: ['الدار البيضاء', 'مراكش', 'فاس'] },
+      { country: 'اليابان', capital: 'طوكيو', fake: ['أوساكا', 'كيوتو', 'ناغويا'] }
+    ];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateMathQuestion(id) {
+      const mode = id % 3;
+      if (mode === 0) {
+        const a = Math.floor(Math.random() * 90) + 10;
+        const b = Math.floor(Math.random() * 90) + 10;
+        const ans = a + b;
+        const set = new Set([ans]);
+        while (set.size < 4) set.add(ans + (Math.floor(Math.random() * 21) - 10));
+        return { q: `كم ناتج جمع ${a} + ${b}؟`, options: Array.from(set).map(String), answer: String(ans) };
+      } else if (mode === 1) {
+        const a = Math.floor(Math.random() * 80) + 25;
+        const b = Math.floor(Math.random() * 20) + 5;
+        const ans = a - b;
+        const set = new Set([ans]);
+        while (set.size < 4) set.add(ans + (Math.floor(Math.random() * 19) - 9));
+        return { q: `كم ناتج طرح ${a} - ${b}؟`, options: Array.from(set).map(String), answer: String(ans) };
+      } else {
+        const a = Math.floor(Math.random() * 12) + 2;
+        const b = Math.floor(Math.random() * 12) + 2;
+        const ans = a * b;
+        const set = new Set([ans]);
+        while (set.size < 4) set.add(ans + (Math.floor(Math.random() * 16) - 8));
+        return { q: `كم ناتج ضرب ${a} × ${b}؟`, options: Array.from(set).map(String), answer: String(ans) };
+      }
+    }
+
+    function build7000Questions() {
+      const pool = [];
+      for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+        let item;
+        if (i % 2 === 0) {
+          item = generateMathQuestion(i);
+        } else if (i % 4 === 1) {
+          const cap = capitals[i % capitals.length];
+          item = {
+            q: `ما هي عاصمة ${cap.country}؟`,
+            options: [cap.capital, ...cap.fake],
+            answer: cap.capital
+          };
+        } else {
+          const base = baseQuestions[i % baseQuestions.length];
+          item = {
+            q: base.q,
+            options: base.options.slice(),
+            answer: base.answer
+          };
+        }
+
+        const shuffledOpts = shuffleArray(item.options);
+        pool.push({
+          num: i + 1,
+          q: item.q,
+          options: shuffledOpts,
+          answerIndex: shuffledOpts.indexOf(item.answer)
+        });
+      }
+      return shuffleArray(pool);
+    }
+
+    let sessionQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let answeredCurrent = false;
+
+    const oldBtn = document.getElementById('qareeb-trivia-btn');
+    const oldModal = document.getElementById('qareeb-trivia-modal');
+    if (oldBtn) oldBtn.remove();
+    if (oldModal) oldModal.remove();
+
+    const launcher = document.createElement('button');
+    launcher.id = 'qareeb-trivia-btn';
+    launcher.type = 'button';
+    launcher.textContent = '🎯 تحدي المعلومات (7000)';
+    launcher.style.cssText = [
+      'position:fixed',
+      'bottom:16px',
+      'left:16px',
+      'z-index:9999',
+      'padding:8px 14px',
+      'border-radius:999px',
+      'border:1px solid rgba(255,255,255,0.2)',
+      'background:#1c1917',
+      'color:#fff',
+      'font-size:13px',
+      'font-family:inherit',
+      'cursor:pointer',
+      'box-shadow:0 4px 14px rgba(0,0,0,0.35)'
+    ].join(';');
+
+    const modal = document.createElement('div');
+    modal.id = 'qareeb-trivia-modal';
+    modal.style.cssText = [
+      'display:none',
+      'position:fixed',
+      'inset:0',
+      'z-index:10000',
+      'background:rgba(0,0,0,0.75)',
+      'align-items:center',
+      'justify-content:center',
+      'padding:16px'
+    ].join(';');
+
+    const card = document.createElement('div');
+    card.style.cssText = [
+      'width:100%',
+      'max-width:400px',
+      'background:#171512',
+      'color:#fff',
+      'border:1px solid rgba(255,255,255,0.15)',
+      'border-radius:16px',
+      'padding:18px',
+      'box-sizing:border-box',
+      'font-family:inherit'
+    ].join(';');
+
+    modal.appendChild(card);
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const item = sessionQuestions[currentIdx];
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-size:13px;color:#d4af37;font-weight:700;">تحدي المعلومات (${currentIdx + 1}/${sessionQuestions.length})</span>
+          <button id="qareeb-trivia-close" type="button" style="background:none;border:none;color:#aaa;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px;line-height:1.5;">${item.q}</div>
+        <div id="qareeb-trivia-opts" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="qareeb-trivia-feedback" style="margin-top:12px;font-size:13px;min-height:20px;"></div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:#bbb;">نقاطك: ${score}</span>
+          <button id="qareeb-trivia-next" type="button" style="padding:7px 14px;border-radius:10px;border:none;background:#d4af37;color:#000;font-weight:700;cursor:pointer;font-size:13px;">
+            ${currentIdx === sessionQuestions.length - 1 ? 'عرض النتيجة' : 'السؤال التالي'}
+          </button>
+        </div>
+      `;
+
+      const optsBox = card.querySelector('#qareeb-trivia-opts');
+      const feedback = card.querySelector('#qareeb-trivia-feedback');
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt;
+        btn.style.cssText = [
+          'text-align:right',
+          'padding:10px 12px',
+          'border-radius:10px',
+          'border:1px solid rgba(255,255,255,0.14)',
+          'background:#24201b',
+          'color:#fff',
+          'font-size:13px',
+          'cursor:pointer',
+          'font-family:inherit'
+        ].join(';');
+
+        btn.addEventListener('click', () => {
+          if (answeredCurrent) return;
+          answeredCurrent = true;
+          if (idx === item.answerIndex) {
+            score++;
+            btn.style.background = '#14532d';
+            btn.style.borderColor = '#22c55e';
+            feedback.style.color = '#4ade80';
+            feedback.textContent = '✅ إجابة صحيحة!';
+          } else {
+            btn.style.background = '#7f1d1d';
+            btn.style.borderColor = '#ef4444';
+            const rightBtn = optsBox.children[item.answerIndex];
+            if (rightBtn) {
+              rightBtn.style.background = '#14532d';
+              rightBtn.style.borderColor = '#22c55e';
+            }
+            feedback.style.color = '#f87171';
+            feedback.textContent = '❌ إجابة خاطئة، الصحيحة مظللة بالأخضر.';
+          }
+          card.querySelectorAll('span')[1].textContent = 'نقاطك: ' + score;
+        });
+
+        optsBox.appendChild(btn);
+      });
+
+      card.querySelector('#qareeb-trivia-close').addEventListener('click', () => {
+        modal.style.display = 'none';
+      });
+
+      card.querySelector('#qareeb-trivia-next').addEventListener('click', () => {
+        if (!answeredCurrent) {
+          feedback.style.color = '#facc15';
+          feedback.textContent = 'اختر إجابة أولاً قبل الانتقال.';
+          return;
+        }
+        currentIdx++;
+        if (currentIdx < sessionQuestions.length) {
+          renderQuestion();
+        } else {
+          renderResult();
+        }
+      });
+    }
+
+    function renderResult() {
+      card.innerHTML = `
+        <div style="text-align:center;padding:10px 0;">
+          <div style="font-size:20px;font-weight:800;color:#d4af37;margin-bottom:8px;">انتهى التحدي!</div>
+          <div style="font-size:15px;margin-bottom:16px;">نتيجتك: <b>${score}</b> من <b>${sessionQuestions.length}</b></div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button id="qareeb-trivia-restart" type="button" style="padding:8px 16px;border-radius:10px;border:none;background:#d4af37;color:#000;font-weight:700;cursor:pointer;">إعادة التحدي</button>
+            <button id="qareeb-trivia-done" type="button" style="padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#24201b;color:#fff;cursor:pointer;">إغلاق</button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('#qareeb-trivia-restart').addEventListener('click', () => {
+        sessionQuestions = build7000Questions();
+        currentIdx = 0;
+        score = 0;
+        renderQuestion();
+      });
+
+      card.querySelector('#qareeb-trivia-done').addEventListener('click', () => {
+        modal.style.display = 'none';
+      });
+    }
+
+    launcher.addEventListener('click', () => {
+      sessionQuestions = build7000Questions();
+      currentIdx = 0;
+      score = 0;
+      renderQuestion();
+      modal.style.display = 'flex';
+    });
+
+    document.body.appendChild(launcher);
+    document.body.appendChild(modal);
+  } catch (err) {
+    console.warn('Qareeb Trivia 7000 Safe Fallback:', err);
+  }
+})();
+</script>
+<!-- END QAREEB ADDON: TRIVIA 7000 -->
 </body>
 </html>
