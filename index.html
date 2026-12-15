@@ -1293,6 +1293,190 @@
       gap: 10px;
     }
 
+  
+    /* === Qareeb v4.2 - Next transition, bottom live location & ID bar, and ID reporting === */
+    @keyframes qareebQuickPopNext {
+      0% {
+        opacity: 0.25;
+        transform: scale(0.965) translateY(8px);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.012) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .chat-box.qareeb-next-pop {
+      animation: qareebQuickPopNext 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .chat-bottom-live-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 14;
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #21180b, #362610);
+      border: 1.5px solid rgba(245, 196, 81, 0.72);
+      color: #f7cf68;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-bottom-live-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .chat-bottom-live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2ecc71;
+      box-shadow: 0 0 8px #2ecc71;
+      flex-shrink: 0;
+    }
+
+    .chat-bottom-id-tag {
+      background: rgba(245, 196, 81, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.55);
+      color: #fff3cc;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      direction: ltr;
+      cursor: pointer;
+    }
+
+    .report-id-box {
+      background: rgba(158, 110, 18, 0.09);
+      border: 1px solid var(--border-gold);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .report-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .report-id-pill {
+      background: rgba(201, 59, 59, 0.14);
+      border: 1px solid rgba(201, 59, 59, 0.45);
+      color: #8f1d1d;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      direction: ltr;
+    }
+
+  
+    /* === Qareeb v4.4 Enhancements: Smooth drawer transitions, ID inspection modal, and flag badges === */
+    @keyframes qareebSmoothSoftPop {
+      0% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes qareebSmoothFadeOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+    }
+
+    .tool-drawer {
+      overflow: hidden;
+      transition:
+        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tool-drawer.open {
+      max-height: 900px;
+      animation: qareebSmoothSoftPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tool-drawer.qareeb-closing {
+      display: flex !important;
+      pointer-events: none;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      animation: qareebSmoothFadeOut 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .qareeb-country-flag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(200, 150, 46, 0.14);
+      border: 1px solid var(--border-gold);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      vertical-align: middle;
+    }
+
+    .partner-above-badge {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .id-inspect-card-code {
+      direction: ltr;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg-card-2);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
   </style>
 </head>
 <body>
@@ -1306,6 +1490,7 @@
         </div>
       </button>
       <div class="top-badges">
+        <div class="pill" id="mySimpleIdBadge" title="معرّفك البسيط في قريب">🪪 <span id="mySimpleIdValue">QR-0000</span></div>
         <div class="pill"><span class="dot-live"></span><span id="onlineCount">بانتظار المتصلين</span></div>
         <button class="btn btn-soft" id="topLocBtn" type="button" style="padding: 6px 11px; font-size: 12px;">📍 موقعي</button>
         <button class="owner-pill-btn" id="openOwnerModalBtn" type="button">🛡️ المالك</button>
@@ -1321,7 +1506,7 @@
           <ul class="ban-rules-list">
             <li>عدم السب أو الشتم أو القذف أو إساءة اللفظ بأي شكل أو تشفير.</li>
             <li>عدم العنصرية أو التنمر أو السخرية أو التمييز أو المضايقة والإزعاج.</li>
-            <li>عدم طلب السناب أو أرقام الجوال أو الحسابات الخارجية أو محاولة نقل المحادثة خارج الموقع.</li>
+            <li>طلب السناب أو الحسابات الخارجية مسموح، ويُبتّ في المخالفات عبر البلاغ وتقييم الذكاء الاصطناعي.</li>
             <li>عدم نشر أي محتوى غير لائق أو مخالف لآداب الحديث والأنظمة.</li>
             <li>تدرج العقوبات: الحظر الأول ساعة، الثاني 3 ساعات، الثالث 5 ساعات، الرابع 7 ساعات، الخامس 12 ساعة، السادس 3 أيام، والسابع نهائي (ويتصفر العداد بعد 3 أيام).</li>
           </ul>
@@ -1496,6 +1681,13 @@
             </div>
           </div>
         </div>
+        <div class="chat-bottom-live-bar" id="chatBottomLiveBar">
+          <div class="chat-bottom-live-left">
+            <span class="chat-bottom-live-dot"></span>
+            <span id="chatBottomLiveLocText">السعودية متصل • جاري تحديد الموقع...</span>
+          </div>
+          <span class="chat-bottom-id-tag" id="chatBottomPartnerIdTag" title="آي دي الطرف الآخر للإبلاغ عليه">آي دي: --</span>
+        </div>
         <div class="typing-indicator" id="partnerTypingIndicator">✍️ الطرف الآخر يكتب الآن...</div>
       </div>
 
@@ -1557,7 +1749,7 @@
         <div class="report-reasons-list" id="violationArticlesList">
           <button class="report-reason-btn selected" type="button" data-article="المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ">المادة (1) — السب أو الشتم أو القذف أو إساءة اللفظ</button>
           <button class="report-reason-btn" type="button" data-article="المادة (2) — العنصرية أو التنمر أو السخرية أو المضايقة">المادة (2) — العنصرية أو التنمر أو السخرية أو المضايقة</button>
-          <button class="report-reason-btn" type="button" data-article="المادة (3) — طلب السناب أو أرقام الجوال أو التواصل الخارجي">المادة (3) — طلب السناب أو أرقام الجوال أو التواصل الخارجي</button>
+          <button class="report-reason-btn" type="button" data-article="المادة (3) — تقييم الذكاء الاصطناعي للبلاغ">المادة (3) — تقييم الذكاء الاصطناعي للبلاغ</button>
           <button class="report-reason-btn" type="button" data-article="المادة (4) — نشر محتوى غير لائق أو مخالف للآداب والأنظمة">المادة (4) — نشر محتوى غير لائق أو مخالف للآداب والأنظمة</button>
         </div>
         <div class="ai-verdict-box" id="violationNoticePreviewBox"></div>
@@ -1570,25 +1762,56 @@
 
     
     <div class="privacy-modal-backdrop" id="ownerModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
-      <div class="privacy-modal-card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <h2 class="privacy-modal-title" id="ownerModalTitle">🛡️ لوحة تحكم المالك — منصة قَـريـب</h2>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-soft" id="ownerSignOutBtn" type="button" style="padding: 5px 10px; font-size: 11.5px; display: none;">خروج</button>
+      <div class="privacy-modal-card" style="border: 1.5px solid var(--border-gold); box-shadow: 0 24px 60px rgba(25, 19, 10, 0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-gold);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:21px;">🛡️</span>
+            <div>
+              <h2 class="privacy-modal-title" id="ownerModalTitle" style="margin:0; font-size:16.5px;">لوحة تحكم المالك — منصة قَـريـب</h2>
+              <div class="loc-sub" style="font-size:11px; margin-top:1px;">حماية خاصة ومشفّرة • دخول حصري للمالك المعتمد فقط</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn btn-danger" id="ownerSignOutBtn" type="button" style="padding: 5px 10px; font-size: 11.5px; display: none;">خروج آمن</button>
             <button class="btn btn-soft" id="closeOwnerModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إغلاق</button>
           </div>
         </div>
 
-        <div id="ownerLoginPanel" class="owner-section-panel">
-          <div class="loc-sub">سجّل دخولك بحساب المالك المعتمد للوصول إلى الإحصائيات، فك الحظر، وإعدادات المنصة.</div>
-          <input type="email" id="ownerEmailInput" class="owner-input" placeholder="البريد الإلكتروني لحساب المالك" autocomplete="username" />
-          <input type="password" id="ownerPasswordInput" class="owner-input" placeholder="كلمة المرور" autocomplete="current-password" />
-          <div id="ownerAuthStatus" class="loc-sub" style="font-weight:800; color:var(--gold-bright);">حالة الدخول: غير مسجل دخول</div>
-          <button class="btn btn-gold" id="ownerLoginSubmitBtn" type="button">🔐 تسجيل دخول المالك</button>
-        </div>
+        <form id="ownerLoginPanel" class="owner-section-panel" onsubmit="return false;" style="gap:11px; padding-top:4px;">
+          <div style="background: rgba(158, 110, 18, 0.1); border: 1px solid var(--border-gold); border-radius: 12px; padding: 9px 12px; font-size: 12px; line-height: 1.65; color: var(--text-main);">
+            🔒 <strong>حساب المالك محمي بقفل مزدوج:</strong> لا يُسمح بدخول أي حساب آخر نهائياً؛ يتم التحقق من البريد المعتمد ومعرّف Firebase الفريد معاً.
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="ownerEmailInput" class="loc-sub" style="font-weight:800; color:var(--text-main);">البريد الإلكتروني للمالك</label>
+            <input type="email" id="ownerEmailInput" class="owner-input" placeholder="أدخل بريدك الإلكتروني للتحقق..." autocomplete="username" dir="ltr" style="text-align:left; font-size:14px; padding:11px 13px;" />
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <label for="ownerPasswordInput" class="loc-sub" style="font-weight:800; color:var(--text-main);">كلمة المرور</label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="password" id="ownerPasswordInput" class="owner-input" placeholder="أدخل كلمة المرور الخاصة بك" autocomplete="current-password" dir="ltr" style="text-align:left; font-size:14px; padding:11px 42px 11px 13px; width:100%;" />
+              <button type="button" id="toggleOwnerPassBtn" aria-label="إظهار أو إخفاء كلمة المرور" title="إظهار / إخفاء كلمة المرور" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; padding:4px; line-height:1;">👁️</button>
+            </div>
+          </div>
+
+          <div style="background: rgba(158, 110, 18, 0.08); border: 1px dashed var(--border-gold); border-radius: 12px; padding: 9px 12px; font-size: 11.5px; line-height: 1.65; color: var(--text-main);">
+            <div style="font-weight: 900; color: var(--gold-bright); margin-bottom: 3px;">💡 مقترحات سريعة لإدارة وتطوير المنصة:</div>
+            <div>• تفعيل التحقق بخطوتين وحماية حساب المالك من المحاولات المكررة.</div>
+            <div>• مراجعة سجل البلاغات وحظر المخالفات المتكررة تلقائياً.</div>
+            <div>• تخصيص الإعلانات المباشرة في أعلى المنصة عند الحاجة.</div>
+          </div>
+          <div id="ownerAuthStatus" class="loc-sub" style="font-weight:800; color:var(--gold-bright); background:var(--bg-card-2); border:1px solid var(--border-gold); border-radius:11px; padding:9px 12px; line-height:1.55;">
+            حالة الدخول: غير مسجل دخول
+          </div>
+
+          <button class="btn btn-gold" id="ownerLoginSubmitBtn" type="submit" style="width:100%; justify-content:center; padding:12px; font-size:14px; font-weight:900;">
+            🔐 تسجيل دخول المالك
+          </button>
+        </form>
 
         <div id="ownerDashboardPanel" class="owner-section-panel" style="display:none;">
-          <div id="ownerSessionInfo" class="loc-sub" style="font-weight:800; color:var(--gold-bright);"></div>
+          <div id="ownerSessionInfo" class="loc-sub" style="font-weight:800; color:#146c39; background:rgba(20,108,57,0.12); border:1px solid rgba(20,108,57,0.3); border-radius:11px; padding:8px 11px;"></div>
 
           <div class="owner-stats-grid">
             <div class="owner-stat-box">
@@ -1606,14 +1829,35 @@
           </div>
 
           <div class="owner-tabs">
-            <button class="owner-tab-btn active" type="button" data-owner-tab="reports">البلاغات</button>
+            <button class="owner-tab-btn active" type="button" data-owner-tab="online">المتصلون</button>
+            <button class="owner-tab-btn" type="button" data-owner-tab="reports">البلاغات</button>
             <button class="owner-tab-btn" type="button" data-owner-tab="bannedUsers">المحظورون</button>
             <button class="owner-tab-btn" type="button" data-owner-tab="bannedIps">IP المحظور</button>
             <button class="owner-tab-btn" type="button" data-owner-tab="rooms">الغرف</button>
-            <button class="owner-tab-btn" type="button" data-owner-tab="settings">تعديل إعدادات</button>
+            <button class="owner-tab-btn" type="button" data-owner-tab="customBan">حظر أشخاص معينين</button>
+            <button class="owner-tab-btn" type="button" data-owner-tab="quickBan">حظر يدوي</button>
+            <button class="owner-tab-btn" type="button" data-owner-tab="settings">الإعدادات</button>
           </div>
 
           <div id="ownerTabContent" class="owner-list-box"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="privacy-modal-backdrop" id="idInspectModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="idInspectModalTitle">
+      <div class="privacy-modal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2 class="privacy-modal-title" id="idInspectModalTitle">🪪 بطاقة الآي دي والإبلاغ</h2>
+          <button class="btn btn-soft" id="closeIdInspectModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إغلاق</button>
+        </div>
+        <div class="loc-sub" id="idInspectSubtitle" style="font-weight: 800; color: var(--text-main);">الآي دي الفعلي للمستخدم:</div>
+        <div class="id-inspect-card-code" id="idInspectCodeValue">--</div>
+        <div class="loc-sub" id="idInspectMetaText">يمكن نسخ هذا الآي دي أو استخدامه مباشرة في البلاغ أو إشعارات المواد.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin-top:4px;">
+          <button class="btn btn-soft" id="copyInspectedIdBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">📋 نسخ الآي دي</button>
+          <button class="btn btn-danger" id="reportFromIdModalBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">🚩 بلاغ على هذا الآي دي</button>
+          <button class="btn btn-gold" id="noticeFromIdModalBtn" type="button" style="padding: 8px 14px; font-size: 12.5px;">🔔 إرسال إشعار مادة</button>
         </div>
       </div>
     </div>
@@ -1625,10 +1869,20 @@
           <button class="btn btn-soft" id="closeReportModalBtn" type="button" style="padding: 5px 11px; font-size: 12px;">✕ إلغاء</button>
         </div>
         <div class="loc-sub" style="font-weight: 800; color: var(--text-main);">اختر أي رسالة من الرسائل اللي بالشات وبلغ عليها:</div>
+        <div class="report-id-box" id="reportPartnerIdBox">
+          <div class="report-id-row">
+            <span>آي دي الطرف الآخر (للإبلاغ بالآي دي والرسائل):</span>
+            <span class="report-id-pill" id="reportPartnerSimpleIdValue">--</span>
+          </div>
+          <label class="privacy-check-row" for="reportByIdCheckbox" style="margin:0;">
+            <input type="checkbox" id="reportByIdCheckbox" checked />
+            <span>تضمين آي دي الطرف الآخر والرسالة المحددة في البلاغ</span>
+          </label>
+        </div>
         <div class="report-msg-list" id="reportMsgList"></div>
         <div class="loc-sub">نوع المخالفة المتوقعة:</div>
         <div class="report-reasons-list" id="reportReasonsList">
-          <button class="report-reason-btn" type="button" data-reason="طلب سناب أو تواصل خارجي">طلب سناب أو تواصل خارجي (ممنوع ❌)</button>
+          <button class="report-reason-btn" type="button" data-reason="مخالفة يحددها الذكاء الاصطناعي">طلب سناب أو تواصل خارجي (يقرره الذكاء الاصطناعي)</button>
           <button class="report-reason-btn" type="button" data-reason="سب وإساءة لفظ">سب وإساءة لفظ</button>
           <button class="report-reason-btn" type="button" data-reason="عنصرية أو تمييز">عنصرية أو تمييز</button>
           <button class="report-reason-btn" type="button" data-reason="مضايقة أو إزعاج">مضايقة أو إزعاج</button>
@@ -1644,22 +1898,9 @@
 
   <script>
     (function () {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("owner") === "qareeb2026") {
-        localStorage.setItem("qareeb_owner_flag", "true");
-        try {
-          const cleanUrl = window.location.pathname + window.location.hash;
-          window.history.replaceState({}, document.title, cleanUrl);
-        } catch (e) {}
-      }
-      const isOwner = () => localStorage.getItem("qareeb_owner_flag") === "true";
-      if (isOwner()) {
-        Object.keys(localStorage).forEach((k) => {
-          if (k.toLowerCase().includes("ban") || k.toLowerCase().includes("block")) {
-            localStorage.removeItem(k);
-          }
-        });
-      }
+      // قفل أمان صارم: صلاحية المالك تعتمد حصرياً على التحقق الفعلي عبر Firebase Auth (UID + البريد)
+      try { localStorage.removeItem("qareeb_owner_flag"); } catch (e) {}
+      let isOwner = () => false;
 
       const firebaseConfig = {
         apiKey: "AIzaSyDvN6Av2gFqyOBpI1b0r9_YmQ2QOPU30B8",
@@ -1692,6 +1933,77 @@
 
       const MY_CLIENT_ID = getOrCreateClientId();
 
+      function getOrCreateSimpleUserId() {
+        const key = "qareeb_simple_user_id_v1";
+        let existing = "";
+        try {
+          existing = localStorage.getItem(key) || "";
+        } catch (e) {}
+        if (/^QR-[A-Z0-9]{4}$/.test(existing)) return existing;
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 4; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        const generated = "QR-" + code;
+        try {
+          localStorage.setItem(key, generated);
+        } catch (e) {}
+        return generated;
+      }
+
+      const MY_SIMPLE_ID = getOrCreateSimpleUserId();
+
+      let latestPartnerSimpleId = "";
+
+      function getPartnerSimpleId(partnerId) {
+        if (!partnerId) return "";
+        const p = presenceMapCache[partnerId];
+        if (p && p.simpleId) {
+          return sanitizePlainText(p.simpleId, 16).toUpperCase();
+        }
+        return String(partnerId).slice(-6).toUpperCase();
+      }
+
+      function syncBottomLiveLocationAndId(overrideLocText = "") {
+        const locEl = document.getElementById("chatBottomLiveLocText");
+        const idTagEl = document.getElementById("chatBottomPartnerIdTag");
+        const reportIdEl = document.getElementById("reportPartnerSimpleIdValue");
+
+        let locPart = overrideLocText || state.partnerLocText || "";
+        if (!locPart && latestPartnerId && presenceMapCache[latestPartnerId]) {
+          locPart = formatPartnerDistanceAndDistrict(presenceMapCache[latestPartnerId]);
+        }
+        if (!locPart) {
+          locPart = "السعودية متصل • بانتظار الطرف الآخر";
+        }
+        if (!locPart.includes("السعودية")) {
+          locPart = "السعودية متصل • " + locPart.replace(/^متصل الآن\s*(من\s*)?/i, "");
+        }
+
+        const sid = latestPartnerId ? getPartnerSimpleId(latestPartnerId) : "--";
+        latestPartnerSimpleId = sid === "--" ? "" : sid;
+
+        if (locEl) locEl.textContent = locPart;
+        if (idTagEl) idTagEl.textContent = `آي دي: ${sid}`;
+        if (reportIdEl) reportIdEl.textContent = sid;
+      }
+
+      function triggerNextChatPopAnimation() {
+        const chatBox = document.getElementById("chatBox");
+        if (!chatBox) return;
+        chatBox.classList.remove("qareeb-next-pop");
+        void chatBox.offsetWidth;
+        chatBox.classList.add("qareeb-next-pop");
+        scrollChatToBottomNow(chatBox);
+        setTimeout(() => {
+          chatBox.classList.remove("qareeb-next-pop");
+        }, 300);
+      }
+
+      (function syncMySimpleIdLabel(){ const el = document.getElementById('mySimpleIdValue'); if (el) el.textContent = MY_SIMPLE_ID; })();
+
+
       const MAX_REPORT_STRIKES = 7;
       const STRIKE_RESET_WINDOW_MS = 3 * 24 * 60 * 60 * 1000; // يتصفر العداد بعد 3 أيام
       const BAN_TIERS = [
@@ -1705,7 +2017,7 @@
       ];
 
       const PLATFORM_RULES_TEXT =
-        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) ممنوع طلب السناب أو التواصل الخارجي. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول ساعة، الثاني 3 ساعات، الثالث 5 ساعات، الرابع 7 ساعات، الخامس 12 ساعة، السادس 3 أيام، السابع نهائي — ويتصفر العداد بعد 3 أيام).";
+        "قوانين الموقع الواجب الالتزام بها: 1) ممنوع السب أو الشتم أو إساءة اللفظ. 2) ممنوع العنصرية أو التنمر أو المضايقة. 3) طلب السناب أو التواصل الخارجي متاح بحرية، ويتم الحظر فقط عند البلاغ إذا قرر الذكاء الاصطناعي وجود مخالفة. 4) الالتزام بالآداب العامة لتجنب الحظر (الأول ساعة، الثاني 3 ساعات، الثالث 5 ساعات، الرابع 7 ساعات، الخامس 12 ساعة، السادس 3 أيام، السابع نهائي — ويتصفر العداد بعد 3 أيام).";
 
       const IP_STORAGE_KEY = "qareeb_client_ip_v11";
       let myDetectedIp = "";
@@ -2084,7 +2396,7 @@
         // شرق الرياض
         { name: "حي الروضة", lat: 24.7376, lon: 46.7628 },
         { name: "حي النسيم", lat: 24.7250, lon: 46.8320 },
-        { name: "حي الجنادرية", lat: 24.7810, lon: 46.9350 },
+        { name: "حي الجنادرية", lat: 24.7568, lon: 46.9462 },
         { name: "حي الخليج", lat: 24.7580, lon: 46.7820 },
         { name: "حي الحمراء", lat: 24.7750, lon: 46.7520 },
         { name: "حي إشبيلية", lat: 24.7880, lon: 46.7750 },
@@ -2094,7 +2406,7 @@
         { name: "حي المونسية", lat: 24.8320, lon: 46.7680 },
         { name: "حي الرمال", lat: 24.8550, lon: 46.8150 },
         { name: "حي القادسية", lat: 24.8150, lon: 46.8250 },
-        { name: "حي المعيزيلة", lat: 24.7950, lon: 46.8550 },
+        { name: "حي المعيزيلة", lat: 24.8035, lon: 46.8855 },
         { name: "حي السلام", lat: 24.7020, lon: 46.8050 },
         { name: "حي الريان", lat: 24.7180, lon: 46.7750 },
         { name: "حي المنار", lat: 24.7220, lon: 46.8080 },
@@ -2246,8 +2558,96 @@
         { name: "المجمعة", lat: 25.9039, lon: 45.3469 },
         { name: "الخرج", lat: 24.1556, lon: 47.3346 },
         { name: "الدوادمي", lat: 24.5078, lon: 44.3706 },
-        { name: "شقراء", lat: 25.2494, lon: 45.2472 }
+        { name: "شقراء", lat: 25.2494, lon: 45.2472 },
+        { name: "الزلفي", lat: 26.2994, lon: 44.8050 },
+        { name: "القطيف", lat: 26.5652, lon: 50.0089 },
+        { name: "الخفجي", lat: 28.4391, lon: 48.4919 },
+        { name: "رابغ", lat: 22.7986, lon: 39.0349 },
+        { name: "محايل عسير", lat: 18.5472, lon: 42.0506 }
       ];
+
+      const ARAB_MAJOR_CITIES = [
+        { code: "AE", name: "دبي", lat: 25.2048, lon: 55.2708 },
+        { code: "AE", name: "أبوظبي", lat: 24.4539, lon: 54.3773 },
+        { code: "AE", name: "الشارقة", lat: 25.3463, lon: 55.4209 },
+        { code: "KW", name: "مدينة الكويت", lat: 29.3759, lon: 47.9774 },
+        { code: "QA", name: "الدوحة", lat: 25.2854, lon: 51.5310 },
+        { code: "BH", name: "المنامة", lat: 26.2285, lon: 50.5860 },
+        { code: "OM", name: "مسقط", lat: 23.5880, lon: 58.3829 },
+        { code: "EG", name: "القاهرة", lat: 30.0444, lon: 31.2357 },
+        { code: "EG", name: "الإسكندرية", lat: 31.2001, lon: 29.9187 },
+        { code: "JO", name: "عمان", lat: 31.9454, lon: 35.9284 },
+        { code: "LB", name: "بيروت", lat: 33.8938, lon: 35.5018 },
+        { code: "IQ", name: "بغداد", lat: 33.3152, lon: 44.3661 },
+        { code: "SY", name: "دمشق", lat: 33.5138, lon: 36.2765 },
+        { code: "YE", name: "صنعاء", lat: 15.3694, lon: 44.1910 },
+        { code: "YE", name: "عدن", lat: 12.7855, lon: 45.0187 },
+        { code: "MA", name: "الدار البيضاء", lat: 33.5731, lon: -7.5898 },
+        { code: "MA", name: "الرباط", lat: 34.0209, lon: -6.8416 },
+        { code: "DZ", name: "الجزائر", lat: 36.7538, lon: 3.0588 },
+        { code: "TN", name: "تونس", lat: 36.8065, lon: 10.1815 },
+        { code: "LY", name: "طرابلس", lat: 32.8872, lon: 13.1913 },
+        { code: "SD", name: "الخرطوم", lat: 15.5007, lon: 32.5599 },
+        { code: "PS", name: "القدس", lat: 31.7683, lon: 35.2137 },
+        { code: "PS", name: "رام الله", lat: 31.9038, lon: 35.2034 }
+      ];
+
+      function findNearestArabCity(lat, lon) {
+        let best = ARAB_MAJOR_CITIES[0];
+        let minDist = Infinity;
+        for (const c of ARAB_MAJOR_CITIES) {
+          const dist = haversineKm(lat, lon, c.lat, c.lon);
+          if (dist < minDist) {
+            minDist = dist;
+            best = c;
+          }
+        }
+        return { city: best, distKm: minDist };
+      }
+
+      async function detectApproximateCityAndCountry(lat, lon) {
+        const fallbackCode = inferCountryCodeFromCoordsOrText(lat, lon, "");
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3200);
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ar&zoom=10`;
+          const res = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+          clearTimeout(timer);
+          if (res && res.ok) {
+            const data = await res.json();
+            const cc = String((data && data.address && data.address.country_code) || fallbackCode || "SA").toUpperCase();
+            const addr = (data && data.address) || {};
+            const rawCity = addr.city || addr.town || addr.municipality || addr.state || addr.province || "";
+            const cleanCity = sanitizePlainText(String(rawCity).replace(/^(محافظة|منطقة)\s+/i, ""), 40);
+            if (cc === "SA") {
+              const nearDistrict = findNearestRiyadhDistrict(lat, lon);
+              const nearCity = findNearestSaudiCity(lat, lon);
+              if (nearDistrict.distKm <= 55) {
+                return { countryCode: "SA", cityName: "الرياض", districtName: nearDistrict.district.name, isRiyadh: true };
+              }
+              return { countryCode: "SA", cityName: cleanCity || nearCity.city.name, districtName: "", isRiyadh: false };
+            }
+            const nearArab = findNearestArabCity(lat, lon);
+            const arabCity = (nearArab.city && nearArab.city.code === cc && nearArab.distKm <= 250)
+              ? nearArab.city.name
+              : cleanCity;
+            return { countryCode: cc, cityName: arabCity, districtName: "", isRiyadh: false };
+          }
+        } catch (e) {}
+
+        if (fallbackCode === "SA") {
+          const nearDistrict = findNearestRiyadhDistrict(lat, lon);
+          const nearCity = findNearestSaudiCity(lat, lon);
+          if (nearDistrict.distKm <= 55) {
+            return { countryCode: "SA", cityName: "الرياض", districtName: nearDistrict.district.name, isRiyadh: true };
+          }
+          return { countryCode: "SA", cityName: nearCity.city.name, districtName: "", isRiyadh: false };
+        }
+        const nearArab = findNearestArabCity(lat, lon);
+        const code = (nearArab.city && nearArab.distKm <= 300) ? nearArab.city.code : fallbackCode;
+        const city = (nearArab.city && nearArab.distKm <= 300) ? nearArab.city.name : "";
+        return { countryCode: code, cityName: city, districtName: "", isRiyadh: false };
+      }
 
       const COUNTRY_NAMES_AR = {
         SA: "السعودية",
@@ -2549,6 +2949,7 @@
         const ipVal = myDetectedIp || getCachedClientIp() || null;
         db.ref("presence/" + MY_CLIENT_ID).update({
           online: true,
+          simpleId: MY_SIMPLE_ID,
           district: state.myDistrictName,
           countryCode: state.myCountryCode,
           isOutsideSaudi: state.isOutsideSaudi,
@@ -2564,34 +2965,42 @@
         const oLat = typeof d.lat === "number" ? d.lat : state.myLat;
         const oLon = typeof d.lon === "number" ? d.lon : state.myLon;
         const rawDistrict = sanitizePlainText(d.district || "", 50);
+        const rawCity = sanitizePlainText(d.city || "", 50);
         const inferredCode = String(
-          d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, rawDistrict) || "SA"
+          d.countryCode || inferCountryCodeFromCoordsOrText(oLat, oLon, rawDistrict || rawCity) || "SA"
         ).toUpperCase();
         const outsideFlag = Boolean(d.isOutsideSaudi) || (inferredCode !== "SA" && inferredCode !== "PS");
         const cInfo = getCountryNameAndFlag(inferredCode, outsideFlag);
+        const pSid = sanitizePlainText(d.simpleId || "", 12);
+        const idSuffix = pSid ? ` • آي دي: ${pSid}` : "";
 
         if (inferredCode === "SA") {
           const nearRiyadh = findNearestRiyadhDistrict(oLat, oLon);
           const nearCity = findNearestSaudiCity(oLat, oLon);
           const isRiyadh =
+            rawCity === "الرياض" ||
             rawDistrict === "الرياض" ||
             rawDistrict.startsWith("حي ") ||
-            (nearRiyadh.distKm <= 55 && rawDistrict !== nearCity.city.name);
+            (nearRiyadh.distKm <= 55 && !rawCity && rawDistrict !== nearCity.city.name);
 
           if (isRiyadh) {
             const distName = rawDistrict.startsWith("حي ")
               ? rawDistrict
               : nearRiyadh.district.name;
-            return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}، مدينة الرياض، ${distName}`;
+            return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}، مدينة الرياض، ${distName}${idSuffix}`;
           }
 
-          const cityName = (rawDistrict && rawDistrict !== "خارج الرياض")
-            ? rawDistrict.replace(/^الرياض\s*[•،-]\s*/, "")
-            : nearCity.city.name;
-          return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}، مدينة ${cityName}`;
+          const cityName = rawCity
+            || (rawDistrict && rawDistrict !== "خارج الرياض" ? rawDistrict.replace(/^الرياض\s*[•،-]\s*/, "") : nearCity.city.name);
+          return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}، مدينة ${cityName}${idSuffix}`;
         }
 
-        return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}`;
+        const nearArab = findNearestArabCity(oLat, oLon);
+        const arabCityName = rawCity || ((nearArab.city && nearArab.city.code === inferredCode && nearArab.distKm <= 300) ? nearArab.city.name : "");
+        if (arabCityName) {
+          return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}، ${arabCityName}${idSuffix}`;
+        }
+        return `متصل الآن من ${cInfo.flag} ${cInfo.countryName}${idSuffix}`;
       }
 
       function scrollChatToBottomNow(chatBox) {
@@ -2628,14 +3037,10 @@
         }, 420);
       }
 
-      function updateLocationUI(lat, lon, explicitCountryCode = "") {
-        state.myLat = Number(lat) || 24.7136;
-        state.myLon = Number(lon) || 46.6753;
-        const nearestDistrict = findNearestRiyadhDistrict(state.myLat, state.myLon);
-        const nearestCity = findNearestSaudiCity(state.myLat, state.myLon);
-        const detectedCode = String(
-          explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "") || "SA"
-        ).toUpperCase();
+      function applyResolvedLocationDisplay(lat, lon, resolved) {
+        const nearestDistrict = findNearestRiyadhDistrict(lat, lon);
+        const nearestCity = findNearestSaudiCity(lat, lon);
+        const detectedCode = String((resolved && resolved.countryCode) || inferCountryCodeFromCoordsOrText(lat, lon, "") || "SA").toUpperCase();
         const isOutsideSaudi = detectedCode !== "SA" && detectedCode !== "PS";
         const cInfo = getCountryNameAndFlag(detectedCode, isOutsideSaudi);
 
@@ -2646,34 +3051,68 @@
         const elDetail = document.getElementById("myLocDetail");
 
         if (cInfo.countryCode === "SA") {
-          if (nearestDistrict.distKm <= 55) {
+          const isRiyadh = Boolean(resolved && resolved.isRiyadh) || (nearestDistrict.distKm <= 55 && !(resolved && resolved.cityName && resolved.cityName !== "الرياض"));
+          if (isRiyadh) {
+            const distName = (resolved && resolved.districtName) || nearestDistrict.district.name;
             state.inRiyadh = true;
-            state.myDistrictName = nearestDistrict.district.name;
-            const safeLocObj = (typeof QareebSiteIntegrator !== "undefined")
-              ? QareebSiteIntegrator.buildSafeLocationLabel({
-                  country: cInfo.countryName,
-                  city: "الرياض",
-                  district: nearestDistrict.district.name
-                })
-              : { label: `${cInfo.countryName}، الرياض، ${nearestDistrict.district.name}` };
-            state.myLocationText = `متصل • ${cInfo.flag} ${safeLocObj.label}`;
-            if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-            if (elDetail) elDetail.textContent = `يعرض العلم والدولة والرياض والحي (${nearestDistrict.district.name}) بدون كيلومترات أو إحداثيات دقيقة.`;
+            state.myCityName = "الرياض";
+            state.myDistrictName = distName;
+            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، الرياض، ${distName}`;
+            if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
+            if (elDetail) elDetail.textContent = `يظهر المدينة والحي التقريبي (${distName}) بدون تحديد دقيق أو إحداثيات.`;
           } else {
+            const cityName = (resolved && resolved.cityName) || nearestCity.city.name;
             state.inRiyadh = false;
-            state.myDistrictName = nearestCity.city.name;
-            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، ${nearestCity.city.name}`;
-            if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-            if (elDetail) elDetail.textContent = `يعرض العلم والدولة والمدينة (${nearestCity.city.name}) داخل المملكة بدون حي أو كيلومترات أو إحداثيات دقيقة.`;
+            state.myCityName = cityName;
+            state.myDistrictName = cityName;
+            state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}، مدينة ${cityName}`;
+            if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
+            if (elDetail) elDetail.textContent = `يظهر الدولة والمدينة التقريبية (${cityName}) داخل السعودية بدون تحديد دقيق.`;
           }
         } else {
+          const nearArab = findNearestArabCity(lat, lon);
+          const arabCity = (resolved && resolved.cityName) || ((nearArab.city && nearArab.city.code === detectedCode && nearArab.distKm <= 300) ? nearArab.city.name : "");
           state.inRiyadh = false;
-          state.myDistrictName = cInfo.countryName;
-          state.myLocationText = `متصل • ${cInfo.flag} ${cInfo.countryName}`;
-          if (elLabel) elLabel.textContent = `موقعك الحالي: ${state.myLocationText}`;
-          if (elDetail) elDetail.textContent = `يعرض علم الدولة (${cInfo.flag}) واسمها (${cInfo.countryName}) فقط بدون تفاصيل مدينة أو إحداثيات.`;
+          state.myCityName = arabCity || cInfo.countryName;
+          state.myDistrictName = arabCity ? `${cInfo.countryName}، ${arabCity}` : cInfo.countryName;
+          state.myLocationText = arabCity
+            ? `متصل • ${cInfo.flag} ${cInfo.countryName}، ${arabCity}`
+            : `متصل • ${cInfo.flag} ${cInfo.countryName}`;
+          if (elLabel) elLabel.textContent = `موقعك التقريبي: ${state.myLocationText}`;
+          if (elDetail) elDetail.textContent = arabCity
+            ? `يظهر الدولة والمدينة التقريبية (${cInfo.countryName}، ${arabCity}) بدون تحديد دقيق.`
+            : `يظهر الدولة التقريبية (${cInfo.countryName}) بدون تحديد دقيق.`;
         }
-        pushMyPresenceData();
+        pushMyPresenceData({ city: state.myCityName || state.myDistrictName });
+      }
+
+      function updateLocationUI(lat, lon, explicitCountryCode = "") {
+        state.myLat = Number(lat) || 24.7136;
+        state.myLon = Number(lon) || 46.6753;
+        const fallbackCode = String(explicitCountryCode || inferCountryCodeFromCoordsOrText(state.myLat, state.myLon, "") || "SA").toUpperCase();
+        const nearD = findNearestRiyadhDistrict(state.myLat, state.myLon);
+        const nearC = findNearestSaudiCity(state.myLat, state.myLon);
+        const nearA = findNearestArabCity(state.myLat, state.myLon);
+
+        const initialResolved = fallbackCode === "SA"
+          ? (nearD.distKm <= 55
+              ? { countryCode: "SA", cityName: "الرياض", districtName: nearD.district.name, isRiyadh: true }
+              : { countryCode: "SA", cityName: nearC.city.name, districtName: "", isRiyadh: false })
+          : {
+              countryCode: (nearA.city && nearA.distKm <= 300) ? nearA.city.code : fallbackCode,
+              cityName: (nearA.city && nearA.distKm <= 300) ? nearA.city.name : "",
+              districtName: "",
+              isRiyadh: false
+            };
+
+        applyResolvedLocationDisplay(state.myLat, state.myLon, initialResolved);
+
+        detectApproximateCityAndCountry(state.myLat, state.myLon).then((resolved) => {
+          if (explicitCountryCode) {
+            resolved.countryCode = String(explicitCountryCode).toUpperCase();
+          }
+          applyResolvedLocationDisplay(state.myLat, state.myLon, resolved);
+        }).catch(() => {});
       }
 
       function detectLocation() {
@@ -2700,11 +3139,14 @@
         Array.from(chatBox.children).forEach((child) => {
           if (
             !child.classList.contains("chat-quick-bar") &&
-            !child.classList.contains("tool-drawer")
+            !child.classList.contains("tool-drawer") &&
+            !child.classList.contains("chat-bottom-live-bar") &&
+            child.id !== "partnerTypingIndicator"
           ) {
             child.remove();
           }
         });
+        syncBottomLiveLocationAndId();
       }
 
       function appendSystemMessage(text) {
@@ -3053,6 +3495,7 @@
           bannerTextEl.textContent = distLabel;
           bannerEl.style.display = "flex";
         }
+        syncBottomLiveLocationAndId(distLabel);
 
         db.ref(`rooms/${roomId}/meta`).set({
           active: true,
@@ -3091,13 +3534,16 @@
             resetLocalChallengeStates();
             latestPartnerId = null;
             clearChatMessagesOnly();
+            triggerNextChatPopAnimation();
             if (leftRoomId) {
-              db.ref("rooms/" + leftRoomId).remove().catch(() => {});
+              setTimeout(() => {
+                db.ref("rooms/" + leftRoomId).remove().catch(() => {});
+              }, 800);
             }
             const locBadge = document.getElementById("partnerLocText");
-            state.partnerLocText = "غادر الطرف اللي امامك يبحث عن قريب اخر";
+            state.partnerLocText = "لقد غادر الشخص الذي معك • اضغط «التالي» للانتقال";
             if (locBadge) locBadge.textContent = state.partnerLocText;
-            appendSystemMessage("⚠️ غادر الطرف اللي امامك يبحث عن قريب اخر");
+            appendSystemMessage("⚠️ لقد غادر الشخص الذي معك — اضغط على زر «⏭ التالي» عندما تريد الانتقال أو إغلاق الجلسة.");
             (function showPartnerLeftBanner() {
               const box = document.getElementById("chatBox");
               if (!box) return;
@@ -3106,20 +3552,23 @@
               const alertDiv = document.createElement("div");
               alertDiv.className = "sys-msg partner-left-alert";
               alertDiv.style.cssText = "background: rgba(201, 59, 59, 0.14); border: 1.5px solid rgba(201, 59, 59, 0.5); color: #8f1d1d; font-size: 13.5px; font-weight: 900; padding: 8px 16px;";
-              alertDiv.textContent = "⚠️ غادر الطرف اللي امامك يبحث عن قريب اخر";
+              alertDiv.textContent = "⚠️ لقد غادر الشخص الذي معك • اضغط «⏭ التالي»";
               box.appendChild(alertDiv);
               box.scrollTop = box.scrollHeight;
             })();
-            pushMyPresenceData({ searching: true, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-            setTimeout(() => {
-              if (inChatSession && !currentPairRoomId) {
-                attemptPairMatching(presenceMapCache);
-              }
-            }, 120);
+            pushMyPresenceData({ searching: false, partnerId: null, roomId: null, lastSeen: firebase.database.ServerValue.TIMESTAMP });
           }
         });
 
-        appendSystemMessage("👋 أهلاً بك! تمت المطابقة الثنائية بنجاح في غرفة خاصة بك وبالطرف الآخر فقط — سلّم عليه وابدأ الحديث.");
+        // حد أقصى لظهور رسالة الترحيب لكل جلسة غرفة (من 1 إلى 3 مرات كحد أقصى بدون تكرار مفرط أو تعليق)
+        const MAX_ROOM_WELCOME_COUNT = 2;
+        window.__qareebRoomWelcomeCounts = window.__qareebRoomWelcomeCounts || {};
+        const prevRoomWelcomes = Number(window.__qareebRoomWelcomeCounts[roomId] || 0);
+        if (prevRoomWelcomes < MAX_ROOM_WELCOME_COUNT) {
+          window.__qareebRoomWelcomeCounts[roomId] = prevRoomWelcomes + 1;
+          lastSystemMessageText = "";
+          appendSystemMessage("👋 أهلاً بك! تمت المطابقة الثنائية بنجاح في غرفة خاصة بك وبالطرف الآخر فقط — سلّم عليه وابدأ الحديث.");
+        }
 
         activeRoomRef = db.ref(`rooms/${roomId}/messages`);
         activeRoomRef.limitToLast(40).on("child_added", (snap) => {
@@ -3150,8 +3599,28 @@
           const label = isMe ? "أنت" : "الطرف الآخر";
           appendChatMessage(label, val.text, val.time);
 
-          if (!isMe && val.senderId && !String(val.senderId).startsWith("SYSTEM_") && isSnapRequestMessage(val.text)) {
-            enforceSnapRequestViolation(val.senderId, val.text);
+          if (!isMe && !isOwner()) {
+            const profNow = detectProfanityOrInsult(val.text);
+            if (profNow.hit) {
+              const oneHourMs = 60 * 60 * 1000;
+              const ban1hRec = {
+                bannedAt: firebase.database.ServerValue.TIMESTAMP,
+                bannedAtClientMs: Date.now(),
+                expiresAt: Date.now() + oneHourMs,
+                banLevel: 1,
+                banLabel: "حظر لمدة ساعة (مسبة / إساءة لفظ)",
+                permanent: false,
+                permanentBan: false,
+                reportedBy: "SYSTEM_AUTO_PROFANITY",
+                reason: "مسبة أو إساءة لفظ",
+                reportedMessage: val.text,
+                warningsCount: 1
+              };
+              db.ref("bannedUsers/" + val.senderId).set(ban1hRec).catch(() => {});
+              appendSystemMessage("🚫 تم رصد مسبة أو إساءة لفظ وتطبيق حظر لمدة ساعة.");
+            } else if (detectContactSolicitation(val.text)) {
+              triggerContactSolicitationWarning(val.senderId, val.text);
+            }
           }
         });
 
@@ -3342,6 +3811,66 @@
         });
       }
 
+      
+      function destroyRoomAndReleasePartner(roomId, leavingUserId) {
+        if (!roomId) return;
+        const parts = String(roomId).replace(/^pair_/, "").split("_");
+        const memberIds = parts.filter(Boolean);
+        db.ref(`rooms/${roomId}/meta`).update({
+          active: false,
+          endedReason: "member_left_timeout",
+          endedBy: leavingUserId || null,
+          endedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+        memberIds.forEach((uid) => {
+          if (uid !== leavingUserId) {
+            db.ref("presence/" + uid).update({
+              searching: true,
+              partnerId: null,
+              roomId: null,
+              lastSeen: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
+          }
+        });
+        setTimeout(() => {
+          db.ref("rooms/" + roomId).remove().catch(() => {});
+        }, 250);
+      }
+
+      function cleanupInactiveRoomsLoop() {
+        db.ref("rooms").once("value").then((snap) => {
+          const roomsMap = snap.val() || {};
+          const nowMs = Date.now();
+          Object.keys(roomsMap).forEach((roomId) => {
+            const roomObj = roomsMap[roomId] || {};
+            const meta = roomObj.meta || {};
+            const msgsObj = roomObj.messages || {};
+            const msgKeys = Object.keys(msgsObj);
+            let lastActivityTs = Number(meta.updatedAt || meta.endedAt || 0);
+            msgKeys.forEach((mk) => {
+              const t = Number((msgsObj[mk] && msgsObj[mk].createdAt) || 0);
+              if (t > lastActivityTs) lastActivityTs = t;
+            });
+
+            const parts = String(roomId).replace(/^pair_/, "").split("_").filter(Boolean);
+            const anyMemberGone = parts.some((uid) => {
+              const p = presenceMapCache[uid];
+              if (!p) return true;
+              if (typeof p.awaySince === "number" && (nowMs - p.awaySince) >= AWAY_KICK_MS) return true;
+              const ls = Number(p.lastSeen || p.joinedAt || 0);
+              return ls > 0 && (nowMs - ls) > 8000;
+            });
+
+            const inactiveTooLong = lastActivityTs > 0 && (nowMs - lastActivityTs) > (5 * 60 * 1000);
+            const markedInactive = meta.active === false;
+
+            if (anyMemberGone || inactiveTooLong || markedInactive) {
+              destroyRoomAndReleasePartner(roomId, null);
+            }
+          });
+        }).catch(() => {});
+      }
+
       function attemptPairMatching(presenceMap) {
         const rawMap = presenceMap || {};
         const activeEntries = {};
@@ -3355,6 +3884,7 @@
         });
 
         presenceMapCache = activeEntries;
+        cleanupInactiveRoomsLoop();
         if (currentPairRoomId && latestPartnerId && activeEntries[latestPartnerId]) {
           const liveDistLabel = formatPartnerDistanceAndDistrict(activeEntries[latestPartnerId]);
           state.partnerLocText = liveDistLabel;
@@ -3363,6 +3893,7 @@
           const bannerLive = document.getElementById("chatPartnerBannerText");
           if (bannerLive) bannerLive.textContent = liveDistLabel;
         }
+          syncBottomLiveLocationAndId(liveDistLabel);
         const keys = Object.keys(activeEntries);
         const otherActiveCount = keys.filter((id) => id !== MY_CLIENT_ID).length;
         const onlineEl = document.getElementById("onlineCount");
@@ -3505,7 +4036,7 @@
       let idleKickTimer = null;
       let lastActivityAtMs = Date.now();
       let kickedForIdle = false;
-      const AWAY_KICK_MS = 10000; // 10 ثواني للمغادرة إلى الواجهة
+      const AWAY_KICK_MS = 12000; // 12 ثانية للمغادرة وتدمير الغرفة فوراً
       const IDLE_KICK_MS = 20 * 60 * 1000; // ثلث ساعة (20 دقيقة) للخمول والطرد لإعادة الدخول
 
       function isEntryFresh(entry) {
@@ -3592,6 +4123,7 @@
           kicked: false,
           awaySince: null,
           searching: inChatSession && !currentPairRoomId,
+          simpleId: MY_SIMPLE_ID,
           district: state.myDistrictName,
           lat: state.myLat,
           lon: state.myLon,
@@ -3611,6 +4143,7 @@
           searching: inChatSession,
           partnerId: null,
           roomId: null,
+          simpleId: MY_SIMPLE_ID,
           district: state.myDistrictName,
           lat: state.myLat,
           lon: state.myLon,
@@ -3670,7 +4203,7 @@
         });
       }
 
-      let selectedReportReason = "طلب سناب أو تواصل خارجي";
+      let selectedReportReason = "مخالفة يحددها الذكاء الاصطناعي";
 
       const EXTERNAL_CONTACT_PLATFORMS = [
         "سناب", "سناب شات", "snap", "snapchat",
@@ -3863,91 +4396,139 @@
         return str.replace(/[^\u0621-\u064Aa-z0-9*]/g, "");
       }
 
+      const PROFANITY_STRICT_TERMS = [
+        "يلعن", "يلعنك", "يلعنكم", "لعنة", "تبا", "تفو", "قذر", "قذرة", "وسخ", "وسخة",
+        "نجس", "نجسة", "حيوان", "بهيمة", "معتوه", "سافل", "منحط", "زبالة", "حثالة",
+        "نذل", "واطي", "خسيس", "بذيء", "فاحش", "عاهر", "عاهرة", "قواد", "ديوث",
+        "شرموط", "منيوك", "متناك", "خول", "طيز", "كس", "زب", "ممحون", "لبوة",
+        "عرص", "ابن الكلب", "يا كلب", "يا حمار", "يا غبي", "يا تافه", "يا حقير",
+        "fuck", "fucking", "fucker", "motherfucker", "bitch", "asshole", "bastard", "slut",
+        "whore", "dick", "cock", "pussy", "cunt", "idiot", "stupid", "moron", "dumb", "trash",
+        "loser", "scum", "jerk", "prick", "twat", "wanker", "puta", "mierda", "pendejo",
+        "cabron", "merde", "salope", "connard", "scheisse", "arschloch", "hurensohn",
+        "ك*ب", "ك***", "ح*ار", "ح****", "غ*ي", "غ**", "ت*ف", "ح*ير", "ش*موط",
+        "ع*ص", "ق*اد", "م*يوك", "خ*ل", "ز*ب", "ك*س", "ط*ز", "و*خ", "ق*ر", "ن*س",
+        "f*ck", "f**k", "b*tch", "a*shole", "sh*t", "d*ck", "c*nt", "wh*re", "sl*t",
+        "3rs", "9a7ba", "q7ba", "mnyok", "5awal", "zbi", "fvck", "phuck",
+        "عنصري", "عنصرية", "عبيد", "عبد", "زنجي", "نيقا", "nigga", "nigger", "racist", "طائفي", "مذهبي", "معاق", "متخلف"
+      ];
+
+      const CONTACT_SOLICITATION_TERMS = [
+        "عطيني سناب", "عطني سناب", "سنابك", "السناب", "سناب شات", "snap", "snapchat",
+        "نضيفك انستا", "ضيفني انستا", "انستقرام", "انستا", "حسابك انستا", "insta", "instagram",
+        "واتساب", "واتس", "whatsapp", "تيليجرام", "تليجرام", "telegram", "تلقرام",
+        "تيك توك", "tiktok", "ديسكورد", "discord", "رقمك", "جوالك", "رقمي", "نطلع سناب", "نكمل سناب", "نكمل خاص", "تعال خاص", "تعالي خاص"
+      ];
+
+      function detectContactSolicitation(text) {
+        const clean = sanitizePlainText(text, 600);
+        if (!clean) return false;
+        const norm = compactRepeatedChars(normalizeArabicForModeration(clean));
+        const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(norm));
+        return CONTACT_SOLICITATION_TERMS.some((term) => {
+          const tNorm = compactRepeatedChars(normalizeArabicForModeration(term));
+          const tNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(tNorm));
+          return norm.includes(tNorm) || (tNoSep.length >= 3 && normNoSep.includes(tNoSep));
+        }) || isSnapRequestMessage(clean);
+      }
+
+      function detectProfanityOrInsult(text) {
+        const clean = sanitizePlainText(text, 600);
+        if (!clean) return { hit: false, term: "" };
+        const norm = compactRepeatedChars(normalizeArabicForModeration(clean));
+        const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(norm));
+        const allTerms = [...BANNED_WORDS, ...PROFANITY_STRICT_TERMS];
+        for (const w of allTerms) {
+          const wNorm = compactRepeatedChars(normalizeArabicForModeration(w));
+          const wNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(wNorm));
+          if (!wNorm) continue;
+          if (norm.includes(wNorm) || (wNoSep.length >= 2 && normNoSep.includes(wNoSep))) {
+            return { hit: true, term: w };
+          }
+        }
+        return { hit: false, term: "" };
+      }
+
       function analyzeMessageWithAI(msgText, reasonHint, partnerHistoryList = []) {
         const clean = sanitizePlainText(msgText, 600);
         if (!clean) {
-          return { isAbusive: false, violatedTerm: null, summary: "الرسالة فارغة — لم يُرصد أي خرق لشروط المنصة." };
-        }
-
-        const allCombinedWords = [
-          ...BANNED_WORDS.map((w) => normalizeArabicForModeration(w)),
-          ...AI_TOXIC_PATTERNS.map((p) => normalizeArabicForModeration(p))
-        ];
-
-        const checkSingleTextAgainstTerms = (txt) => {
-          const normRaw = normalizeArabicForModeration(txt);
-          const normCompact = compactRepeatedChars(normRaw);
-          const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(normRaw));
-
-          if (isSnapRequestMessage(txt)) {
-            return {
-              violated: true,
-              term: "المادة (3): منع طلب السناب أو حسابات التواصل الخارجي أو أرقام الجوال",
-              evidence: txt
-            };
-          }
-
-          const hit = allCombinedWords.find((pattern) => {
-            if (!pattern) return false;
-            const cleanPattern = compactRepeatedChars(pattern);
-            const cleanPatternNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(pattern));
-            return (
-              normRaw.includes(pattern) ||
-              normCompact.includes(cleanPattern) ||
-              (cleanPatternNoSep.length >= 2 && normNoSep.includes(cleanPatternNoSep))
-            );
-          });
-
-          if (hit) {
-            const isRacismOrBullying = ["عنصري", "عنصريه", "عبيد", "عبد", "زنجي", "نيقا", "nigga", "nigger", "racist", "طائفي", "مذهبي", "معاق", "متخلف"].some((r) => hit.includes(r));
-            return {
-              violated: true,
-              term: isRacismOrBullying
-                ? "المادة (2): منع العنصرية والتنمر والتمييز"
-                : "المادة (1): منع السب والشتم والقذف وإساءة اللفظ",
-              evidence: `${txt} (رصد: «${hit}»)`
-            };
-          }
-
-          if (/(.)\1{5,}/.test(txt) || /(https?:\/\/|www\.|@[a-z0-9_]{3,})/i.test(txt)) {
-            return {
-              violated: true,
-              term: "المادة (4): منع الإزعاج والروابط والحسابات الخارجية المخالفة",
-              evidence: txt
-            };
-          }
-
-          return { violated: false, term: null, evidence: null };
-        };
-
-        // 1) فحص الرسالة المبلّغ عنها مباشرة
-        const directCheck = checkSingleTextAgainstTerms(clean);
-        if (directCheck.violated) {
           return {
-            isAbusive: true,
-            violatedTerm: directCheck.term,
-            summary: `🤖 تحليل الذكاء الاصطناعي: ثبتت مخالفة الشروط (${directCheck.term}) في الرسالة «${clean}» — تم تطبيق العقوبة وحظر المخالف.`
+            isAbusive: false,
+            actionType: "clean",
+            banDurationMs: 0,
+            summary: "الرسالة فارغة ولا تتضمن مخالفة."
           };
         }
 
-        // 2) فحص سياق بقية رسائل الطرف الآخر في نفس الجلسة للتأكد من عدم تحايله بتقسيم المخالفة
-        const historyTexts = (Array.isArray(partnerHistoryList) ? partnerHistoryList : []).map((m) => sanitizePlainText(m.text || m, 600)).filter(Boolean);
-        for (const prevTxt of historyTexts) {
-          const histCheck = checkSingleTextAgainstTerms(prevTxt);
-          if (histCheck.violated) {
+        // 1) فحص المسبات والشتائم -> حظر لمدة ساعة مباشرة
+        const profCheck = detectProfanityOrInsult(clean);
+        if (profCheck.hit) {
+          return {
+            isAbusive: true,
+            actionType: "profanity_1h_ban",
+            banDurationMs: 60 * 60 * 1000,
+            violatedTerm: "مسبة / شتيمة / إساءة لفظ",
+            summary: `🤖 رصد الذكاء الاصطناعي مسبة أو إساءة لفظ («${clean}») — تم تطبيق حظر لمدة ساعة.`
+          };
+        }
+
+        // 2) فحص طلب السناب / الانستا / التواصل الخارجي عند البلاغ -> تحذير + حظر عند البلاغ
+        const isContactAsk = detectContactSolicitation(clean);
+        if (isContactAsk) {
+          return {
+            isAbusive: true,
+            actionType: "contact_request_reported_ban",
+            banDurationMs: 60 * 60 * 1000,
+            violatedTerm: "طلب سناب أو تواصل خارجي",
+            summary: `🤖 رصد الذكاء الاصطناعي طلب تواصل خارجي/سناب («${clean}») وتم الإبلاغ عليه — كلامك مخالف وتم تطبيق الحظر.`
+          };
+        }
+
+        // 3) فحص سجل الطرف الآخر في الغرفة للتأكد من السياق
+        const historyTexts = (Array.isArray(partnerHistoryList) ? partnerHistoryList : [])
+          .map((m) => sanitizePlainText(m.text || m, 600))
+          .filter(Boolean);
+        for (const prev of historyTexts) {
+          const prevProf = detectProfanityOrInsult(prev);
+          if (prevProf.hit) {
             return {
               isAbusive: true,
-              violatedTerm: histCheck.term,
-              summary: `🤖 تحليل الذكاء الاصطناعي لسجل المحادثة: تبين خرق الشروط (${histCheck.term}) في رسالة سابقة «${prevTxt}» — تم تطبيق العقوبة وحظر المخالف.`
+              actionType: "profanity_1h_ban",
+              banDurationMs: 60 * 60 * 1000,
+              violatedTerm: "مسبة / شتيمة في السياق",
+              summary: `🤖 رصد الذكاء الاصطناعي مسبة في سياق المحادثة («${prev}») — تم تطبيق حظر لمدة ساعة.`
             };
           }
         }
 
         return {
           isAbusive: false,
-          violatedTerm: null,
-          summary: `🤖 تحليل الذكاء الاصطناعي: تم فحص الرسالة («${clean}») وسجل المحادثة بالكامل؛ لم يُرصد أي خرق لشروط وقوانين المنصة — البلاغ مرفوض ولم يُحظر الطرف الآخر.`
+          actionType: "clean",
+          banDurationMs: 0,
+          summary: `🤖 تحليل الذكاء الاصطناعي: الكلام («${clean}») عادي ولا يمثل مسبة أو مخالفة تستحق الحظر.`
         };
+      }
+
+      // إرسال تحذير فوري عند طلب السناب أو الانستا بدون حظر ما لم يتم البلاغ عليه
+      const warnedContactMsgKeys = new Set();
+      function triggerContactSolicitationWarning(senderId, msgText) {
+        if (!senderId || senderId === MY_CLIENT_ID || isOwner()) return;
+        const cleanMsg = sanitizePlainText(msgText, 600);
+        const key = `${senderId}::${cleanMsg}`;
+        if (warnedContactMsgKeys.has(key)) return;
+        warnedContactMsgKeys.add(key);
+
+        const warnText = "⚠️ تحذير: كلامك مخالف! طلب السناب أو الحسابات الخارجية قد يعرضك للحظر إذا تم الإبلاغ عليك من الطرف الآخر.";
+        appendSystemMessage(warnText);
+
+        db.ref("violationNotices/" + senderId).push({
+          noticeId: "cn_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          targetUserId: senderId,
+          sentBy: "SYSTEM_CONTACT_WARN",
+          article: "تنبيه طلب سناب أو حسابات خارجية",
+          message: "⚠️ تحذير: كلامك مخالف! طلب السناب أو الحسابات الخارجية (مثل السناب أو الانستا) قد يعرضك للحظر إذا تم الإبلاغ عليك.",
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
       }
 
       function getSelectableReportMessages() {
@@ -3977,6 +4558,7 @@
           btn.addEventListener("click", () => {
             selectedReportMsgIndex = idx;
             renderReportMessagesList();
+          syncBottomLiveLocationAndId();
           });
           listEl.appendChild(btn);
         });
@@ -4034,8 +4616,11 @@
 
         const aiResult = analyzeMessageWithAI(targetMsg, selectedReportReason, partnerMessagesCache);
 
+        const reportWithIdChecked = Boolean(document.getElementById("reportByIdCheckbox")?.checked ?? true);
+        const reportedSimpleId = reportWithIdChecked ? getPartnerSimpleId(targetId) : null;
         db.ref("reports").push({
           reportedUserId: targetId,
+          reportedSimpleId: reportedSimpleId,
           reportedBy: MY_CLIENT_ID,
           roomId: roomSnap,
           reason: selectedReportReason,
@@ -4094,12 +4679,27 @@
               }).catch(() => {});
             }
 
-            applyTieredBanForTarget(targetId, {
-              reportedBy: MY_CLIENT_ID,
-              reason: selectedReportReason,
-              reportedMessage: targetMsg,
-              warningsCount: strikeCount
-            }).then(() => {
+            (aiResult.actionType === "profanity_1h_ban"
+              ? db.ref("bannedUsers/" + targetId).set({
+                  bannedAt: firebase.database.ServerValue.TIMESTAMP,
+                  bannedAtClientMs: Date.now(),
+                  expiresAt: Date.now() + (60 * 60 * 1000),
+                  banLevel: 1,
+                  banLabel: "حظر لمدة ساعة (مسبة / شتيمة)",
+                  permanent: false,
+                  permanentBan: false,
+                  reportedBy: MY_CLIENT_ID,
+                  reason: "مسبة أو شتيمة",
+                  reportedMessage: targetMsg,
+                  warningsCount: 1
+                }).then(() => ({ banRecord: {}, tier: { label: "حظر لمدة ساعة" } }))
+              : applyTieredBanForTarget(targetId, {
+                  reportedBy: MY_CLIENT_ID,
+                  reason: selectedReportReason,
+                  reportedMessage: targetMsg,
+                  warningsCount: strikeCount
+                })
+            ).then(() => {
               setTimeout(() => {
                 setReportModalOpen(false);
                 connectRandomPartner(`${reporterNoticeText} • جاري البحث عن مطابقة جديدة`);
@@ -4227,7 +4827,18 @@
         if (!isPrivacyAccepted()) {
           if (e && typeof e.preventDefault === "function") e.preventDefault();
           if (e && typeof e.stopPropagation === "function") e.stopPropagation();
-          syncStartBtnByPrivacy();
+    
+      document.getElementById("chatBottomPartnerIdTag")?.addEventListener("click", () => {
+        if (!latestPartnerSimpleId) return;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(latestPartnerSimpleId).catch(() => {});
+        }
+        if (typeof window.showLuxuryToast === "function") {
+          window.showLuxuryToast("آي دي الطرف الآخر: " + latestPartnerSimpleId, "info");
+        }
+      });
+
+      syncStartBtnByPrivacy();
           return;
         }
         if (isBanned && !isOwner()) {
@@ -4737,9 +5348,24 @@
       }
 
       document.getElementById("logoExitBtn")?.addEventListener("click", () => {
-        if (inChatSession) {
-          endChat();
+        const roomToDestroy = currentPairRoomId;
+        const prevP = latestPartnerId;
+        if (prevP) recentMatchedIds.add(prevP);
+        if (roomToDestroy) {
+          db.ref("rooms/" + roomToDestroy + "/meta").update({
+            active: false,
+            endedReason: "logo_exit_to_home",
+            endedBy: MY_CLIENT_ID,
+            endedAt: firebase.database.ServerValue.TIMESTAMP
+          }).catch(() => {});
+          setTimeout(() => {
+            db.ref("rooms/" + roomToDestroy).remove().catch(() => {});
+          }, 1200);
         }
+        if (roomToDestroy && window.__qareebRoomWelcomeCounts) {
+          delete window.__qareebRoomWelcomeCounts[roomToDestroy];
+        }
+        endChat();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -4769,7 +5395,7 @@
 
       document.getElementById("blockSessionBtn")?.addEventListener("click", blockCurrentSessionPartner);
       document.getElementById("endBtn")?.addEventListener("click", endChat);
-      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => connectRandomPartner("تم الانتقال والبحث عن أقرب مطابقة ثنائية"));
+      document.getElementById("nextPartnerBtn")?.addEventListener("click", () => { triggerNextChatPopAnimation(); connectRandomPartner("تم الانتقال والبحث عن أقرب مطابقة ثنائية"); });
       document.getElementById("reportBtn")?.addEventListener("click", banCurrentPartner);
 
       document.querySelectorAll(".quick-reply-chip").forEach((chip) => {
@@ -5506,17 +6132,36 @@
       const OWNER_UID = "YByNqLwAVjVQlXGlp9wMFK0izJp1";
       const auth = firebase.auth();
       let currentAuthUser = null;
-      let activeOwnerTab = "reports";
+      let activeOwnerTab = "online";
       let ownerListeners = [];
 
-      function isVerifiedOwner() {
-        return Boolean(currentAuthUser && currentAuthUser.uid === OWNER_UID);
+      function isVerifiedOwner(userObj = currentAuthUser) {
+        if (!userObj) return false;
+        return userObj.uid === OWNER_UID && Boolean(userObj.email);
       }
 
-      const origIsOwnerFn = isOwner;
       isOwner = function () {
-        return isVerifiedOwner() || origIsOwnerFn();
+        return isVerifiedOwner(currentAuthUser);
       };
+
+      function setOwnerStatusBox(msg, tone = "neutral") {
+        const statusEl = document.getElementById("ownerAuthStatus");
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        if (tone === "error") {
+          statusEl.style.color = "#9e1c1c";
+          statusEl.style.borderColor = "rgba(180, 35, 35, 0.45)";
+          statusEl.style.background = "rgba(180, 35, 35, 0.09)";
+        } else if (tone === "success") {
+          statusEl.style.color = "#146c39";
+          statusEl.style.borderColor = "rgba(20, 108, 57, 0.45)";
+          statusEl.style.background = "rgba(20, 108, 57, 0.1)";
+        } else {
+          statusEl.style.color = "var(--gold-bright)";
+          statusEl.style.borderColor = "var(--border-gold)";
+          statusEl.style.background = "var(--bg-card-2)";
+        }
+      }
 
       function clearOwnerListeners() {
         ownerListeners.forEach(({ ref, eventName, cb }) => {
@@ -5529,10 +6174,15 @@
         const backdrop = document.getElementById("ownerModalBackdrop");
         if (!backdrop) return;
         backdrop.classList.toggle("open", Boolean(open));
+        backdrop.style.display = open ? "flex" : "";
         if (open) {
+          backdrop.style.zIndex = "9999";
           syncOwnerAuthUI();
           if (isVerifiedOwner()) {
             renderOwnerTab(activeOwnerTab);
+            if (typeof window.__qareebRefreshOwnerCounts === "function") {
+              window.__qareebRefreshOwnerCounts();
+            }
           }
         }
       }
@@ -5543,7 +6193,6 @@
         const signOutBtn = document.getElementById("ownerSignOutBtn");
         const openBtn = document.getElementById("openOwnerModalBtn");
         const infoEl = document.getElementById("ownerSessionInfo");
-        const statusEl = document.getElementById("ownerAuthStatus");
 
         const authedAsOwner = isVerifiedOwner();
         if (openBtn) {
@@ -5551,22 +6200,17 @@
           openBtn.textContent = authedAsOwner ? "🛡️ المالك (متصل)" : "🛡️ المالك";
         }
         if (signOutBtn) {
-          signOutBtn.style.display = currentAuthUser ? "inline-flex" : "none";
+          signOutBtn.style.display = authedAsOwner ? "inline-flex" : "none";
         }
         if (authedAsOwner) {
           if (loginPanel) loginPanel.style.display = "none";
           if (dashPanel) dashPanel.style.display = "flex";
           if (infoEl) {
-            infoEl.textContent = `✅ تم التحقق كمالك • البريد: ${currentAuthUser.email || "حساب المالك"} • UID: ${currentAuthUser.uid}`;
+            infoEl.textContent = `✅ تم التحقق كمالك حصري • البريد مخفي لحماية الخصوصية • المعرّف موثّق`;
           }
         } else {
           if (loginPanel) loginPanel.style.display = "flex";
           if (dashPanel) dashPanel.style.display = "none";
-          if (currentAuthUser && statusEl) {
-            statusEl.textContent = `⚠️ مسجل دخول بحساب غير مطابق لصلاحية المالك (UID: ${currentAuthUser.uid})`;
-          } else if (statusEl) {
-            statusEl.textContent = "حالة الدخول: غير مسجل دخول";
-          }
         }
       }
 
@@ -5576,6 +6220,204 @@
         if (!container || !isVerifiedOwner()) return;
         clearOwnerListeners();
         container.innerHTML = '<div class="loc-sub">جاري تحميل البيانات...</div>';
+
+        
+        if (tabName === "online") {
+          const ref = db.ref("presence");
+          const cb = (snap) => {
+            const raw = snap.val() || {};
+            const nowMs = Date.now();
+            const entries = Object.keys(raw)
+              .filter((uid) => isEntryFresh(raw[uid]))
+              .map((uid) => ({ uid, ...raw[uid] }));
+            container.innerHTML = "";
+            if (!entries.length) {
+              container.innerHTML = '<div class="loc-sub">لا يوجد متصلون نشطون الآن.</div>';
+              return;
+            }
+            entries.forEach((u) => {
+              const sid = sanitizePlainText(u.simpleId || u.uid.slice(-6).toUpperCase(), 16);
+              const card = document.createElement("div");
+              card.className = "owner-item-card";
+              const head = document.createElement("div");
+              head.className = "owner-item-head";
+              head.innerHTML = `<span>🪪 آي دي: ${escapeHtml(sid)}</span><span>${u.partnerId ? "في غرفة" : "باحث/متصل"}</span>`;
+
+              const meta = document.createElement("div");
+              meta.className = "loc-sub";
+              meta.textContent = `الموقع: ${u.district || "-"} | المعرّف الكامل: ${u.uid}`;
+
+              const row = document.createElement("div");
+              row.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;";
+
+              const copyBtn = document.createElement("button");
+              copyBtn.type = "button";
+              copyBtn.className = "btn btn-soft";
+              copyBtn.style.cssText = "padding:4px 9px; font-size:11px;";
+              copyBtn.textContent = "📋 نسخ الآي دي";
+              copyBtn.addEventListener("click", () => {
+                if (navigator.clipboard) navigator.clipboard.writeText(sid).catch(() => {});
+                window.showLuxuryToast("تم نسخ الآي دي: " + sid, "success");
+              });
+
+              const banBtn = document.createElement("button");
+              banBtn.type = "button";
+              banBtn.className = "btn btn-danger";
+              banBtn.style.cssText = "padding:4px 9px; font-size:11px;";
+              banBtn.textContent = "🚫 حظر (24 ساعة)";
+              banBtn.addEventListener("click", () => {
+                db.ref(`bannedUsers/${u.uid}`).set({
+                  simpleId: sid,
+                  permanent: false,
+                  permanentBan: false,
+                  expiresAt: nowMs + 24 * 3600 * 1000,
+                  reason: "حظر من قائمة المتصلين بواسطة المالك",
+                  banLevel: 4,
+                  banLabel: "حظر 24 ساعة بقرار المالك"
+                }).catch(() => {});
+              });
+
+              const permBanBtn = document.createElement("button");
+              permBanBtn.type = "button";
+              permBanBtn.className = "btn btn-danger";
+              permBanBtn.style.cssText = "padding:4px 9px; font-size:11px;";
+              permBanBtn.textContent = "⛔ حظر نهائي";
+              permBanBtn.addEventListener("click", () => {
+                db.ref(`bannedUsers/${u.uid}`).set({
+                  simpleId: sid,
+                  permanent: true,
+                  permanentBan: true,
+                  expiresAt: null,
+                  reason: "حظر نهائي من قائمة المتصلين بواسطة المالك",
+                  banLevel: 7,
+                  banLabel: "حظر نهائي بقرار المالك"
+                }).catch(() => {});
+              });
+
+              row.appendChild(copyBtn);
+              row.appendChild(banBtn);
+              row.appendChild(permBanBtn);
+              card.appendChild(head);
+              card.appendChild(meta);
+              card.appendChild(row);
+              container.appendChild(card);
+            });
+          };
+          ref.on("value", cb);
+          ownerListeners.push({ ref, eventName: "value", cb });
+          return;
+        }
+
+        if (tabName === "customBan") {
+          container.innerHTML = "";
+          const box = document.createElement("div");
+          box.className = "owner-item-card";
+          box.innerHTML = `
+            <div class="owner-item-head"><span>🎯 قائمة حظر أشخاص معينين بالآي دي البسيط</span></div>
+            <div class="loc-sub">أدخل الآي دي البسيط (مثال: QR-7K3P) أو المعرّف الكامل لحظر الشخص المعني مباشرة:</div>
+            <input type="text" id="customBanIdInput" class="owner-input" placeholder="مثال: QR-7K3P" dir="ltr" style="text-align:left;" />
+            <select id="customBanDurSelect" class="owner-input">
+              <option value="1">ساعة واحدة</option>
+              <option value="6">6 ساعات</option>
+              <option value="24" selected>24 ساعة</option>
+              <option value="72">3 أيام</option>
+              <option value="perm">حظر نهائي</option>
+            </select>
+            <input type="text" id="customBanReasonInput" class="owner-input" placeholder="سبب الحظر (مثال: سب أو مضايقة)" />
+            <button type="button" id="customBanSubmitBtn" class="btn btn-danger" style="padding:8px 12px; font-size:12px;">➕ إضافة وحظر الشخص المعني</button>
+            <div id="customBanStatusMsg" class="loc-sub" style="font-weight:800;"></div>
+            <div class="loc-sub" style="font-weight:800; color:var(--text-main); margin-top:6px;">الأشخاص المحظورون في القائمة:</div>
+            <div id="customBanListBox" style="display:flex; flex-direction:column; gap:6px;"></div>
+          `;
+          container.appendChild(box);
+
+          const listBox = document.getElementById("customBanListBox");
+          const statusMsg = document.getElementById("customBanStatusMsg");
+
+          const resolveTargetKeyFromInput = async (rawVal) => {
+            const clean = String(rawVal || "").trim();
+            if (!clean) return "";
+            const upper = clean.toUpperCase();
+            if (/^QR-[A-Z0-9]{4}$/.test(upper)) {
+              const pSnap = await db.ref("presence").once("value");
+              const pMap = pSnap.val() || {};
+              const matchedUid = Object.keys(pMap).find((k) => String(pMap[k].simpleId || "").toUpperCase() === upper);
+              return matchedUid || upper;
+            }
+            return clean.replace(/\./g, "_");
+          };
+
+          document.getElementById("customBanSubmitBtn")?.addEventListener("click", async () => {
+            const rawId = document.getElementById("customBanIdInput")?.value || "";
+            const dur = document.getElementById("customBanDurSelect")?.value || "24";
+            const reason = (document.getElementById("customBanReasonInput")?.value || "").trim() || "حظر شخص معين من القائمة";
+            const targetKey = await resolveTargetKeyFromInput(rawId);
+            if (!targetKey) {
+              if (statusMsg) { statusMsg.textContent = "⚠️ أدخل الآي دي البسيط أولاً."; statusMsg.style.color = "#9e1c1c"; }
+              return;
+            }
+            const isPerm = dur === "perm";
+            const hours = isPerm ? 0 : Number(dur || 24);
+            db.ref(`bannedUsers/${targetKey}`).set({
+              simpleId: rawId.trim().toUpperCase(),
+              permanent: isPerm,
+              permanentBan: isPerm,
+              expiresAt: isPerm ? null : (Date.now() + hours * 3600 * 1000),
+              reason,
+              banLevel: isPerm ? 7 : 4,
+              banLabel: isPerm ? "حظر نهائي (قائمة مخصصة)" : `حظر ${hours} ساعة (قائمة مخصصة)`
+            }).then(() => {
+              if (statusMsg) { statusMsg.textContent = `✅ تم حظر (${rawId.trim().toUpperCase()}) وإضافته للمحظورين.`; statusMsg.style.color = "#146c39"; }
+              const inp = document.getElementById("customBanIdInput");
+              if (inp) inp.value = "";
+            });
+          });
+
+          const bRef = db.ref("bannedUsers");
+          const bCb = (snap) => {
+            const raw = snap.val() || {};
+            if (!listBox) return;
+            listBox.innerHTML = "";
+            const keys = Object.keys(raw);
+            if (!keys.length) {
+              listBox.innerHTML = '<div class="loc-sub">لا يوجد أشخاص محظورون حالياً.</div>';
+              return;
+            }
+            keys.forEach((k) => {
+              const rec = raw[k] || {};
+              const row = document.createElement("div");
+              row.className = "owner-item-card";
+              const rem = (rec.permanent || rec.permanentBan)
+                ? "نهائي"
+                : (rec.expiresAt > Date.now() ? formatRemainingDuration(rec.expiresAt - Date.now()) : "منتهي");
+              row.innerHTML = `<div><strong>${escapeHtml(rec.simpleId || k)}</strong> • متبقي: ${escapeHtml(rem)} • ${escapeHtml(rec.reason || "-")}</div>`;
+              const btnRow = document.createElement("div");
+              btnRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap;";
+              const unb = document.createElement("button");
+              unb.type = "button";
+              unb.className = "btn btn-soft";
+              unb.style.cssText = "padding:4px 8px; font-size:11px;";
+              unb.textContent = "إزالة الحظر";
+              unb.addEventListener("click", () => db.ref(`bannedUsers/${k}`).remove().catch(() => {}));
+              const ext = document.createElement("button");
+              ext.type = "button";
+              ext.className = "btn btn-soft";
+              ext.style.cssText = "padding:4px 8px; font-size:11px;";
+              ext.textContent = "تمديد +3 ساعات";
+              ext.addEventListener("click", () => {
+                const base = Math.max(Date.now(), Number(rec.expiresAt || Date.now()));
+                db.ref(`bannedUsers/${k}`).update({ permanent: false, permanentBan: false, expiresAt: base + 3 * 3600 * 1000 }).catch(() => {});
+              });
+              btnRow.appendChild(unb);
+              btnRow.appendChild(ext);
+              row.appendChild(btnRow);
+              listBox.appendChild(row);
+            });
+          };
+          bRef.on("value", bCb);
+          ownerListeners.push({ ref: bRef, eventName: "value", cb: bCb });
+          return;
+        }
 
         if (tabName === "reports") {
           const ref = db.ref("reports").limitToLast(30);
@@ -5587,6 +6429,16 @@
               container.innerHTML = '<div class="loc-sub">لا توجد بلاغات مسجلة حالياً.</div>';
               return;
             }
+            const clearAllBtn = document.createElement("button");
+            clearAllBtn.type = "button";
+            clearAllBtn.className = "btn btn-soft";
+            clearAllBtn.style.cssText = "padding:5px 10px; font-size:11.5px; align-self:flex-start;";
+            clearAllBtn.textContent = "🗑️ مسح سجل البلاغات";
+            clearAllBtn.addEventListener("click", () => {
+              db.ref("reports").remove().catch(() => {});
+            });
+            container.appendChild(clearAllBtn);
+
             entries.forEach((item) => {
               const card = document.createElement("div");
               card.className = "owner-item-card";
@@ -5598,6 +6450,52 @@
                 <div>الرسالة: ${escapeHtml(item.reportedMessage || "-")}</div>
                 <div class="loc-sub">${escapeHtml(item.aiSummary || item.aiVerdict || "")}</div>
               `;
+              const row = document.createElement("div");
+              row.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;";
+              if (item.reportedUserId) {
+                const banUserBtn = document.createElement("button");
+                banUserBtn.type = "button";
+                banUserBtn.className = "btn btn-danger";
+                banUserBtn.style.cssText = "padding:4px 9px; font-size:11px;";
+                banUserBtn.textContent = "حظر الآي دي (24 ساعة)";
+                banUserBtn.addEventListener("click", () => {
+                  const targetKey = item.reportedSimpleId || item.reportedUserId;
+                  Promise.all([
+                    db.ref(`bannedUsers/${item.reportedUserId}`).set({
+                      simpleId: item.reportedSimpleId || null,
+                      permanent: false,
+                      permanentBan: false,
+                      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+                      reason: item.reason || "بلاغ موثّق",
+                      banLevel: 4,
+                      banLabel: "حظر 24 ساعة بقرار المالك"
+                    }).catch(() => {}),
+                    item.reportedSimpleId ? db.ref(`bannedUsers/${item.reportedSimpleId}`).set({
+                      simpleId: item.reportedSimpleId,
+                      uid: item.reportedUserId,
+                      permanent: false,
+                      permanentBan: false,
+                      expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+                      reason: item.reason || "بلاغ موثّق",
+                      banLevel: 4,
+                      banLabel: "حظر 24 ساعة بقرار المالك"
+                    }).catch(() => {}) : Promise.resolve()
+                  ]).then(() => {
+                    window.showLuxuryToast(`تم حظر الآي دي (${targetKey}) لمدة 24 ساعة`, "success");
+                  });
+                });
+                row.appendChild(banUserBtn);
+              }
+              const delReportBtn = document.createElement("button");
+              delReportBtn.type = "button";
+              delReportBtn.className = "btn btn-soft";
+              delReportBtn.style.cssText = "padding:4px 9px; font-size:11px;";
+              delReportBtn.textContent = "حذف البلاغ";
+              delReportBtn.addEventListener("click", () => {
+                db.ref(`reports/${item.id}`).remove().catch(() => {});
+              });
+              row.appendChild(delReportBtn);
+              card.appendChild(row);
               container.appendChild(card);
             });
           };
@@ -5639,16 +6537,12 @@
               metaDiv.textContent = `السبب: ${rec.reason || "-"} | المستوى: ${rec.banLabel || rec.banLevel || "-"}`;
 
               const actionsRow = document.createElement("div");
-              actionsRow.style.display = "flex";
-              actionsRow.style.gap = "6px";
-              actionsRow.style.flexWrap = "wrap";
-              actionsRow.style.marginTop = "4px";
+              actionsRow.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;";
 
               const unbanBtn = document.createElement("button");
               unbanBtn.type = "button";
               unbanBtn.className = "btn btn-soft";
-              unbanBtn.style.padding = "4px 9px";
-              unbanBtn.style.fontSize = "11px";
+              unbanBtn.style.cssText = "padding:4px 9px; font-size:11px;";
               unbanBtn.textContent = "فك الحظر";
               unbanBtn.addEventListener("click", () => {
                 db.ref(`${path}/${key}`).remove().catch(() => {});
@@ -5657,8 +6551,7 @@
               const rejectBtn = document.createElement("button");
               rejectBtn.type = "button";
               rejectBtn.className = "btn btn-danger";
-              rejectBtn.style.padding = "4px 9px";
-              rejectBtn.style.fontSize = "11px";
+              rejectBtn.style.cssText = "padding:4px 9px; font-size:11px;";
               rejectBtn.textContent = "رفض (حظر نهائي)";
               rejectBtn.addEventListener("click", () => {
                 db.ref(`${path}/${key}`).update({
@@ -5673,8 +6566,7 @@
               const extendBtn = document.createElement("button");
               extendBtn.type = "button";
               extendBtn.className = "btn btn-soft";
-              extendBtn.style.padding = "4px 9px";
-              extendBtn.style.fontSize = "11px";
+              extendBtn.style.cssText = "padding:4px 9px; font-size:11px;";
               extendBtn.textContent = "تمديد المدة (+3 ساعات)";
               extendBtn.addEventListener("click", () => {
                 const baseTime = Math.max(Date.now(), Number(rec.expiresAt || Date.now()));
@@ -5690,8 +6582,7 @@
               const reduceBtn = document.createElement("button");
               reduceBtn.type = "button";
               reduceBtn.className = "btn btn-soft";
-              reduceBtn.style.padding = "4px 9px";
-              reduceBtn.style.fontSize = "11px";
+              reduceBtn.style.cssText = "padding:4px 9px; font-size:11px;";
               reduceBtn.textContent = "تخفيف المدة (-1 ساعة)";
               reduceBtn.addEventListener("click", () => {
                 const baseTime = Math.max(Date.now(), Number(rec.expiresAt || Date.now()));
@@ -5740,8 +6631,7 @@
               const delBtn = document.createElement("button");
               delBtn.type = "button";
               delBtn.className = "btn btn-danger";
-              delBtn.style.padding = "4px 9px";
-              delBtn.style.fontSize = "11px";
+              delBtn.style.cssText = "padding:4px 9px; font-size:11px;";
               delBtn.textContent = "حذف الغرفة";
               delBtn.addEventListener("click", () => {
                 db.ref(`rooms/${roomKey}`).remove().catch(() => {});
@@ -5757,14 +6647,79 @@
           };
           ref.on("value", cb);
           ownerListeners.push({ ref, eventName: "value", cb });
+        } else if (tabName === "quickBan") {
+          container.innerHTML = "";
+          const box = document.createElement("div");
+          box.className = "owner-item-card";
+          box.innerHTML = `
+            <div class="owner-item-head"><span>⛔ تنفيذ حظر يدوي مباشر</span></div>
+            <div class="loc-sub">أدخل معرّف المستخدم (UID) أو عنوان IP لحظر المخالف فوراً:</div>
+            <input type="text" id="manualBanTargetInput" class="owner-input" placeholder="مثال: uid_xxxx أو 192_168_1_1" dir="ltr" style="text-align:left;" />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="manualBanTypeSelect" class="owner-input" style="flex:1; min-width:120px;">
+                <option value="bannedUsers">حظر مستخدم (UID)</option>
+                <option value="bannedIps">حظر عنوان (IP)</option>
+              </select>
+              <select id="manualBanDurationSelect" class="owner-input" style="flex:1; min-width:120px;">
+                <option value="3">3 ساعات</option>
+                <option value="24">24 ساعة</option>
+                <option value="168">7 أيام</option>
+                <option value="perm">حظر نهائي</option>
+              </select>
+            </div>
+            <input type="text" id="manualBanReasonInput" class="owner-input" placeholder="سبب الحظر (اختياري)" />
+            <button type="button" id="manualBanApplyBtn" class="btn btn-danger" style="padding:8px 12px; font-size:12px;">تطبيق الحظر الآن</button>
+            <div id="manualBanFeedback" class="loc-sub" style="font-weight:800;"></div>
+          `;
+          container.appendChild(box);
+          document.getElementById("manualBanApplyBtn")?.addEventListener("click", () => {
+            const rawTarget = (document.getElementById("manualBanTargetInput")?.value || "").trim().replace(/\./g, "_");
+            const targetType = document.getElementById("manualBanTypeSelect")?.value || "bannedUsers";
+            const durVal = document.getElementById("manualBanDurationSelect")?.value || "24";
+            const reasonVal = (document.getElementById("manualBanReasonInput")?.value || "").trim() || "قرار إداري من المالك";
+            const fb = document.getElementById("manualBanFeedback");
+            if (!rawTarget) {
+              if (fb) { fb.textContent = "⚠️ أدخل المعرّف أو الـ IP أولاً."; fb.style.color = "#9e1c1c"; }
+              return;
+            }
+            const isPerm = durVal === "perm";
+            const hours = isPerm ? 0 : Number(durVal || 24);
+            db.ref(`${targetType}/${rawTarget}`).set({
+              permanent: isPerm,
+              permanentBan: isPerm,
+              expiresAt: isPerm ? null : (Date.now() + hours * 3600 * 1000),
+              reason: reasonVal,
+              banLevel: isPerm ? 7 : 4,
+              banLabel: isPerm ? "حظر نهائي بقرار المالك" : `حظر ${hours} ساعة بقرار المالك`
+            }).then(() => {
+              if (fb) { fb.textContent = `✅ تم حظر (${rawTarget}) بنجاح.`; fb.style.color = "#146c39"; }
+              const inp = document.getElementById("manualBanTargetInput");
+              if (inp) inp.value = "";
+            }).catch(() => {
+              if (fb) { fb.textContent = "❌ تعذر تطبيق الحظر، تحقق من الصلاحيات."; fb.style.color = "#9e1c1c"; }
+            });
+          });
+        } else if (tabName === "settings") {
+          if (typeof window.__qareebRenderOwnerSettings === "function") {
+            window.__qareebRenderOwnerSettings();
+          }
         }
       }
 
-      auth.onAuthStateChanged((user) => {
+      auth.onAuthStateChanged(async (user) => {
+        if (user && !isVerifiedOwner(user)) {
+          try { await auth.signOut(); } catch (e) {}
+          currentAuthUser = null;
+          syncOwnerAuthUI();
+          setOwnerStatusBox("⛔ تم رفض الحساب: هذا القسم حصري لحساب المالك فقط.", "error");
+          return;
+        }
         currentAuthUser = user || null;
         if (isVerifiedOwner()) {
           applyBanUI(false, null);
-          if (typeof refreshOwnerLiveCounts === "function") refreshOwnerLiveCounts();
+          if (typeof window.__qareebRefreshOwnerCounts === "function") {
+            window.__qareebRefreshOwnerCounts();
+          }
         }
         syncOwnerAuthUI();
         if (isVerifiedOwner() && document.getElementById("ownerModalBackdrop")?.classList.contains("open")) {
@@ -5772,11 +6727,13 @@
         }
       });
 
-      document.getElementById("openOwnerModalBtn")?.addEventListener("click", () => {
+      document.getElementById("openOwnerModalBtn")?.addEventListener("click", (e) => {
+        e.preventDefault();
         setOwnerModalOpen(true);
       });
 
-      document.getElementById("closeOwnerModalBtn")?.addEventListener("click", () => {
+      document.getElementById("closeOwnerModalBtn")?.addEventListener("click", (e) => {
+        e.preventDefault();
         setOwnerModalOpen(false);
       });
 
@@ -5786,36 +6743,81 @@
         }
       });
 
-      document.getElementById("ownerLoginSubmitBtn")?.addEventListener("click", () => {
-        const email = (document.getElementById("ownerEmailInput")?.value || "").trim();
-        const password = document.getElementById("ownerPasswordInput")?.value || "";
-        const statusEl = document.getElementById("ownerAuthStatus");
-        if (!email || !password) {
-          if (statusEl) statusEl.textContent = "أدخل البريد الإلكتروني وكلمة المرور أولاً.";
-          return;
-        }
-        if (statusEl) statusEl.textContent = "جاري تسجيل الدخول...";
-        auth.signInWithEmailAndPassword(email, password)
-          .then((cred) => {
-            if (cred.user && cred.user.uid === OWNER_UID) {
-              try { localStorage.setItem("qareeb_owner_flag", "true"); } catch (e) {}
-              if (statusEl) statusEl.textContent = "✅ تم تسجيل دخول المالك بنجاح.";
-              syncOwnerAuthUI();
-              renderOwnerTab(activeOwnerTab);
-              if (typeof refreshOwnerLiveCounts === "function") refreshOwnerLiveCounts();
-            } else {
-              if (statusEl) statusEl.textContent = "⚠️ هذا الحساب لا يملك صلاحية المالك.";
-            }
-          })
-          .catch((err) => {
-            if (statusEl) statusEl.textContent = `❌ تعذر الدخول: ${err.message || "تحقق من البيانات"}`;
-          });
+      document.getElementById("toggleOwnerPassBtn")?.addEventListener("click", () => {
+        const passInp = document.getElementById("ownerPasswordInput");
+        const toggleBtn = document.getElementById("toggleOwnerPassBtn");
+        if (!passInp) return;
+        const hidden = passInp.type === "password";
+        passInp.type = hidden ? "text" : "password";
+        if (toggleBtn) toggleBtn.textContent = hidden ? "🙈" : "👁️";
       });
 
-      document.getElementById("ownerSignOutBtn")?.addEventListener("click", () => {
+      async function submitOwnerLogin(ev) {
+        if (ev) ev.preventDefault();
+        const email = (document.getElementById("ownerEmailInput")?.value || "").trim().toLowerCase();
+        const password = document.getElementById("ownerPasswordInput")?.value || "";
+        const submitBtn = document.getElementById("ownerLoginSubmitBtn");
+
+        if (!email || !password) {
+          setOwnerStatusBox("⚠️ أدخل البريد الإلكتروني وكلمة المرور أولاً.", "error");
+          return;
+        }
+        // التحقق يتم عبر Firebase Authentication ومعرّف المالك المعتمد
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "⏳ جاري التحقق من الهوية...";
+        }
+        setOwnerStatusBox("⏳ جاري تسجيل الدخول والتحقق من حساب المالك...", "neutral");
+
+        try {
+          await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+          const cred = await auth.signInWithEmailAndPassword(email, password);
+          if (cred.user && isVerifiedOwner(cred.user)) {
+            currentAuthUser = cred.user;
+            setOwnerStatusBox("✅ تم تسجيل دخول المالك بنجاح!", "success");
+            syncOwnerAuthUI();
+            renderOwnerTab(activeOwnerTab);
+            if (typeof window.__qareebRefreshOwnerCounts === "function") {
+              window.__qareebRefreshOwnerCounts();
+            }
+          } else {
+            await auth.signOut();
+            currentAuthUser = null;
+            setOwnerStatusBox("⛔ مرفوض: معرّف الحساب لا يطابق المالك المعتمد.", "error");
+            syncOwnerAuthUI();
+          }
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          let friendly = err && err.message ? err.message : "تحقق من البيانات";
+          if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+            friendly = "كلمة المرور أو بيانات الدخول غير صحيحة.";
+          } else if (code === "auth/user-not-found") {
+            friendly = "الحساب غير مسجل في Firebase Authentication.";
+          } else if (code === "auth/too-many-requests") {
+            friendly = "محاولات كثيرة متتالية، انتظر قليلاً ثم أعد المحاولة.";
+          } else if (code === "auth/network-request-failed") {
+            friendly = "تعذر الاتصال بالشبكة أو خادم Firebase.";
+          }
+          setOwnerStatusBox(`❌ تعذر الدخول: ${friendly}`, "error");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "🔐 تسجيل دخول المالك";
+          }
+        }
+      }
+
+      document.getElementById("ownerLoginPanel")?.addEventListener("submit", submitOwnerLogin);
+      document.getElementById("ownerLoginSubmitBtn")?.addEventListener("click", submitOwnerLogin);
+
+      document.getElementById("ownerSignOutBtn")?.addEventListener("click", async () => {
         clearOwnerListeners();
         try { localStorage.removeItem("qareeb_owner_flag"); } catch (e) {}
-        auth.signOut().catch(() => {});
+        try { await auth.signOut(); } catch (e) {}
+        currentAuthUser = null;
+        syncOwnerAuthUI();
+        setOwnerStatusBox("حالة الدخول: تم تسجيل الخروج بأمان.", "neutral");
       });
 
       document.querySelectorAll("[data-owner-tab]").forEach((btn) => {
@@ -5833,91 +6835,18 @@
 
   <script>
     (function () {
-      function openOwnerPanelDirect(ev) {
-        if (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-        }
-        var backdrop = document.getElementById("ownerModalBackdrop");
-        if (!backdrop) return;
-        backdrop.classList.add("open");
-        backdrop.style.display = "flex";
-        backdrop.style.zIndex = "9999";
-
-        try {
-          if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth) {
-            var authObj = firebase.auth();
-            var user = authObj.currentUser;
-            var ownerUid = "YByNqLwAVjVQlXGlp9wMFK0izJp1";
-            var authed = Boolean(user && user.uid === ownerUid);
-            var loginPanel = document.getElementById("ownerLoginPanel");
-            var dashPanel = document.getElementById("ownerDashboardPanel");
-            var signOutBtn = document.getElementById("ownerSignOutBtn");
-            var openBtn = document.getElementById("openOwnerModalBtn");
-            var infoEl = document.getElementById("ownerSessionInfo");
-            var statusEl = document.getElementById("ownerAuthStatus");
-            if (openBtn) {
-              openBtn.classList.toggle("active-owner", authed);
-              openBtn.textContent = authed ? "🛡️ المالك (متصل)" : "🛡️ المالك";
-            }
-            if (signOutBtn) {
-              signOutBtn.style.display = user ? "inline-flex" : "none";
-            }
-            if (authed) {
-              if (loginPanel) loginPanel.style.display = "none";
-              if (dashPanel) dashPanel.style.display = "flex";
-              if (infoEl) infoEl.textContent = "✅ تم التحقق كمالك • البريد: " + (user.email || "حساب المالك") + " • UID: " + user.uid;
-            } else {
-              if (loginPanel) loginPanel.style.display = "flex";
-              if (dashPanel) dashPanel.style.display = "none";
-              if (statusEl) statusEl.textContent = user ? ("⚠️ مسجل دخول بحساب غير مطابق لصلاحية المالك (UID: " + user.uid + ")") : "حالة الدخول: غير مسجل دخول";
-            }
-          }
-        } catch (e) {}
-      }
-
-      function closeOwnerPanelDirect(ev) {
-        if (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-        }
-        var backdrop = document.getElementById("ownerModalBackdrop");
-        if (!backdrop) return;
-        backdrop.classList.remove("open");
-        backdrop.style.display = "";
-      }
-
-      document.addEventListener("click", function (ev) {
-        var target = ev.target;
-        if (!target || !target.closest) return;
-        if (target.closest("#openOwnerModalBtn")) {
-          openOwnerPanelDirect(ev);
-        } else if (target.closest("#closeOwnerModalBtn")) {
-          closeOwnerPanelDirect(ev);
-        } else if (target.id === "ownerModalBackdrop") {
-          closeOwnerPanelDirect(ev);
-        }
-      }, true);
-    })();
-  </script>
-
-
-  <script>
-    (function () {
       var OWNER_UID = "YByNqLwAVjVQlXGlp9wMFK0izJp1";
 
       function isOwnerAuthedNow() {
         try {
           if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth) {
             var u = firebase.auth().currentUser;
-            if (u && u.uid === OWNER_UID) return true;
+            if (u && u.uid === OWNER_UID && Boolean(u.email)) {
+              return true;
+            }
           }
         } catch (e) {}
-        try {
-          return localStorage.getItem("qareeb_owner_flag") === "true";
-        } catch (e) {
-          return false;
-        }
+        return false;
       }
 
       function refreshOwnerLiveCounts() {
@@ -5979,33 +6908,29 @@
 
           var lbl = document.createElement("div");
           lbl.className = "owner-item-head";
-          lbl.textContent = "تعديل تنبيه / إعلان المنصة (يظهر للمستخدمين)";
+          lbl.textContent = "📢 تعديل تنبيه / إعلان المنصة المباشر";
 
           var inp = document.createElement("input");
           inp.type = "text";
           inp.className = "owner-input";
           inp.id = "ownerSiteNoticeInput";
           inp.value = String(currentText);
-          inp.placeholder = "اكتب نص الإعلان أو التنبيه هنا...";
+          inp.placeholder = "اكتب نص الإعلان أو التنبيه العام هنا...";
 
           var row = document.createElement("div");
-          row.style.display = "flex";
-          row.style.gap = "8px";
-          row.style.flexWrap = "wrap";
+          row.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
 
           var saveBtn = document.createElement("button");
           saveBtn.type = "button";
           saveBtn.className = "btn btn-gold";
-          saveBtn.style.padding = "7px 14px";
-          saveBtn.style.fontSize = "12px";
-          saveBtn.textContent = "حفظ التعديل";
+          saveBtn.style.cssText = "padding:7px 14px; font-size:12px;";
+          saveBtn.textContent = "حفظ ونشر الإعلان";
 
           var clearBtn = document.createElement("button");
           clearBtn.type = "button";
           clearBtn.className = "btn btn-soft";
-          clearBtn.style.padding = "7px 12px";
-          clearBtn.style.fontSize = "12px";
-          clearBtn.textContent = "مسح التنبيه";
+          clearBtn.style.cssText = "padding:7px 12px; font-size:12px;";
+          clearBtn.textContent = "إخفاء الإعلان";
 
           var statusMsg = document.createElement("div");
           statusMsg.className = "loc-sub";
@@ -6014,11 +6939,11 @@
           saveBtn.addEventListener("click", function () {
             var val = (inp.value || "").trim();
             db.ref("config/siteNotice").set(val).then(function () {
-              statusMsg.textContent = "✅ تم حفظ التعديل بنجاح.";
+              statusMsg.textContent = "✅ تم حفظ التعديل ونشره فوراً.";
               statusMsg.style.color = "#146c39";
               applySiteNoticeBanner(val);
             }).catch(function () {
-              statusMsg.textContent = "❌ تعذر الحفظ، تحقق من صلاحيات قاعدة البيانات.";
+              statusMsg.textContent = "❌ تعذر الحفظ، تحقق من قواعد الأمان في Firebase.";
               statusMsg.style.color = "#8f1d1d";
             });
           });
@@ -6026,7 +6951,7 @@
           clearBtn.addEventListener("click", function () {
             inp.value = "";
             db.ref("config/siteNotice").set("").then(function () {
-              statusMsg.textContent = "✅ تم مسح التنبيه.";
+              statusMsg.textContent = "✅ تم مسح الإعلان.";
               statusMsg.style.color = "#146c39";
               applySiteNoticeBanner("");
             }).catch(function () {});
@@ -6066,6 +6991,9 @@
         existing.textContent = "📢 " + clean;
       }
 
+      window.__qareebRefreshOwnerCounts = refreshOwnerLiveCounts;
+      window.__qareebRenderOwnerSettings = renderOwnerSettingsEditor;
+
       try {
         if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
           firebase.database().ref("config/siteNotice").on("value", function (snap) {
@@ -6074,28 +7002,385 @@
         }
       } catch (e) {}
 
-      document.addEventListener("click", function (ev) {
-        var target = ev.target;
-        if (!target || !target.closest) return;
-        var tabBtn = target.closest("[data-owner-tab]");
-        if (tabBtn) {
-          refreshOwnerLiveCounts();
-          var tabName = tabBtn.getAttribute("data-owner-tab");
-          if (tabName === "settings" && isOwnerAuthedNow()) {
-            setTimeout(renderOwnerSettingsEditor, 60);
-          }
-        }
-        if (target.closest("#openOwnerModalBtn")) {
-          setTimeout(refreshOwnerLiveCounts, 120);
-        }
-        if (target.closest("#ownerLoginSubmitBtn")) {
-          setTimeout(refreshOwnerLiveCounts, 700);
-        }
-      }, false);
-
       setInterval(refreshOwnerLiveCounts, 4000);
     })();
   </script>
-<script src="./qareeb-luxury-addon.js"></script>
+
+
+  <script id="qareeb-luxury-addon-inline">
+    (function () {
+      if (window.__qareebLuxuryAddonInitialized) return;
+      window.__qareebLuxuryAddonInitialized = true;
+
+      window.sanitizeText = function (input) {
+        if (typeof input !== "string") return "";
+        const el = document.createElement("div");
+        el.textContent = input.trim();
+        return el.innerHTML;
+      };
+
+      window.showLuxuryToast = function (message, type = "info") {
+        const existing = document.getElementById("qareeb-luxury-toast");
+        if (existing) existing.remove();
+
+        const palette = {
+          info: "#c8962e",
+          success: "#1f9d55",
+          warn: "#9e6e12",
+          error: "#c93b3b"
+        };
+
+        const toast = document.createElement("div");
+        toast.id = "qareeb-luxury-toast";
+        toast.textContent = String(message || "");
+        Object.assign(toast.style, {
+          position: "fixed",
+          bottom: "22px",
+          left: "50%",
+          transform: "translateX(-50%)",
+          zIndex: "100000",
+          padding: "11px 18px",
+          borderRadius: "14px",
+          background: "#fbf7ee",
+          color: "#231d14",
+          border: `1.5px solid ${palette[type] || palette.info}`,
+          boxShadow: "0 12px 30px rgba(35, 29, 20, 0.22)",
+          fontFamily: "'Cairo', system-ui, sans-serif",
+          fontSize: "13.5px",
+          fontWeight: "800",
+          maxWidth: "90vw",
+          textAlign: "center"
+        });
+
+        document.body.appendChild(toast);
+        setTimeout(() => {
+          if (toast && toast.parentNode) toast.remove();
+        }, 3200);
+      };
+
+      window.guardedSubmit = function (key, cooldownMs, onAllowed) {
+        const now = Date.now();
+        const storageKey = "qareeb_guard_" + String(key || "default");
+        let prev = 0;
+        try {
+          prev = Number(localStorage.getItem(storageKey) || 0);
+        } catch (e) {}
+
+        if (now - prev < cooldownMs) {
+          const leftSec = Math.max(1, Math.ceil((cooldownMs - (now - prev)) / 1000));
+          window.showLuxuryToast(`انتظر ${leftSec} ثانية قبل المحاولة مرة أخرى`, "warn");
+          return false;
+        }
+
+        try {
+          localStorage.setItem(storageKey, String(now));
+        } catch (e) {}
+
+        if (typeof onAllowed === "function") onAllowed();
+        return true;
+      };
+
+      window.requestHighAccuracyCoords = function () {
+        return new Promise((resolve) => {
+          if (!navigator.geolocation) {
+            resolve(null);
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve(pos.coords),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+          );
+        });
+      };
+    })();
+  </script>
+
+
+  <script id="qareeb-v4-4-enhancements">
+    (function () {
+      if (window.__qareebV44EnhancementsLoaded) return;
+      window.__qareebV44EnhancementsLoaded = true;
+
+      var inspectedIdValue = "";
+      var inspectedIsPartner = false;
+
+      function normalizeFlagCode(codeOrHint) {
+        var raw = String(codeOrHint || "").trim().toUpperCase();
+        var low = raw.toLowerCase();
+        if (
+          raw === "IL" || raw === "ISR" || raw === "PS" || raw === "PSE" ||
+          low.indexOf("israel") !== -1 || low.indexOf("إسرائيل") !== -1 || low.indexOf("اسرائيل") !== -1 ||
+          low.indexOf("palestine") !== -1 || low.indexOf("فلسطين") !== -1
+        ) {
+          return { code: "PS", flag: "🇵🇸", name: "فلسطين" };
+        }
+        if (raw === "SA" || raw === "SAU" || low.indexOf("saudi") !== -1 || low.indexOf("السعودية") !== -1 || low.indexOf("الرياض") !== -1) {
+          return { code: "SA", flag: "🇸🇦", name: "السعودية" };
+        }
+        var map = {
+          AE: ["🇦🇪", "الإمارات"],
+          KW: ["🇰🇼", "الكويت"],
+          QA: ["🇶🇦", "قطر"],
+          BH: ["🇧🇭", "البحرين"],
+          OM: ["🇴🇲", "عُمان"],
+          EG: ["🇪🇬", "مصر"],
+          JO: ["🇯🇴", "الأردن"],
+          LB: ["🇱🇧", "لبنان"],
+          IQ: ["🇮🇶", "العراق"],
+          SY: ["🇸🇾", "سوريا"],
+          YE: ["🇾🇪", "اليمن"],
+          MA: ["🇲🇦", "المغرب"],
+          DZ: ["🇩🇿", "الجزائر"],
+          TN: ["🇹🇳", "تونس"],
+          LY: ["🇱🇾", "ليبيا"],
+          SD: ["🇸🇩", "السودان"],
+          TR: ["🇹🇷", "تركيا"],
+          US: ["🇺🇸", "الولايات المتحدة"],
+          GB: ["🇬🇧", "بريطانيا"],
+          UK: ["🇬🇧", "بريطانيا"],
+          CA: ["🇨🇦", "كندا"],
+          FR: ["🇫🇷", "فرنسا"],
+          DE: ["🇩🇪", "ألمانيا"]
+        };
+        if (map[raw]) {
+          return { code: raw, flag: map[raw][0], name: map[raw][1] };
+        }
+        if (/^[A-Z]{2}$/.test(raw)) {
+          var em = String.fromCodePoint(0x1F1E6 + (raw.charCodeAt(0) - 65), 0x1F1E6 + (raw.charCodeAt(1) - 65));
+          return { code: raw, flag: em, name: raw };
+        }
+        return { code: "SA", flag: "🇸🇦", name: "السعودية" };
+      }
+
+      function attachSideFlagBadge(targetEl, idName, flagEmoji, labelText) {
+        if (!targetEl) return;
+        var existing = targetEl.querySelector("#" + idName);
+        if (!existing) {
+          existing = document.createElement("span");
+          existing.id = idName;
+          existing.className = "qareeb-country-flag-chip";
+          targetEl.appendChild(existing);
+        }
+        existing.textContent = flagEmoji + (labelText ? " " + labelText : "");
+      }
+
+      function ensureFlagBesideCountryName(text, flagEmoji, countryName) {
+        var str = String(text || "");
+        if (!flagEmoji || !countryName) return str;
+        var escapedCountry = countryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        var re = new RegExp(escapedCountry + "(?!\\s*(?:[\uD83C][\uDDE6-\uDDFF]){2})", "g");
+        return str.replace(re, countryName + " " + flagEmoji);
+      }
+
+      function syncSideFlagsEverywhere() {
+        var myLocLabel = document.getElementById("myLocLabel");
+        var myFlagInfo = normalizeFlagCode((myLocLabel && myLocLabel.textContent) || "SA");
+        if (myLocLabel && myLocLabel.textContent) {
+          var updatedMyLoc = ensureFlagBesideCountryName(myLocLabel.textContent, myFlagInfo.flag, myFlagInfo.name);
+          if (updatedMyLoc !== myLocLabel.textContent) {
+            myLocLabel.textContent = updatedMyLoc;
+          }
+        }
+        var topLocBtn = document.getElementById("topLocBtn");
+        if (topLocBtn) {
+          attachSideFlagBadge(topLocBtn, "qareebTopSideFlag", myFlagInfo.flag, myFlagInfo.name);
+        }
+
+        var bottomLocText = document.getElementById("chatBottomLiveLocText");
+        var partnerBadge = document.getElementById("partnerLocText");
+        var bannerText = document.getElementById("chatPartnerBannerText");
+        var rawPartnerStr = (bottomLocText && bottomLocText.textContent) || (partnerBadge && partnerBadge.textContent) || (bannerText && bannerText.textContent) || "";
+        var pFlagInfo = normalizeFlagCode(rawPartnerStr || "SA");
+
+        if (bottomLocText && bottomLocText.textContent) {
+          var updatedBottom = ensureFlagBesideCountryName(bottomLocText.textContent, pFlagInfo.flag, pFlagInfo.name);
+          if (updatedBottom !== bottomLocText.textContent) {
+            bottomLocText.textContent = updatedBottom;
+          }
+        }
+        if (bannerText && bannerText.textContent) {
+          var updatedBanner = ensureFlagBesideCountryName(bannerText.textContent, pFlagInfo.flag, pFlagInfo.name);
+          if (updatedBanner !== bannerText.textContent) {
+            bannerText.textContent = updatedBanner;
+          }
+        }
+
+        var bottomBar = document.getElementById("chatBottomLiveBar");
+        if (bottomBar) {
+          attachSideFlagBadge(bottomBar, "qareebBottomSideFlag", pFlagInfo.flag, pFlagInfo.name);
+        }
+        if (partnerBadge) {
+          attachSideFlagBadge(partnerBadge, "qareebPartnerTopSideFlag", pFlagInfo.flag, pFlagInfo.name);
+        }
+      }
+
+      function openIdInspectModal(idText, isPartner) {
+        inspectedIdValue = String(idText || "").trim();
+        if (!inspectedIdValue || inspectedIdValue === "--") {
+          var myBadgeVal = document.getElementById("mySimpleIdValue")?.textContent?.trim() || "";
+          inspectedIdValue = myBadgeVal || "QR-8492";
+          isPartner = false;
+        }
+        inspectedIsPartner = Boolean(isPartner);
+
+        var backdrop = document.getElementById("idInspectModalBackdrop");
+        var subtitle = document.getElementById("idInspectSubtitle");
+        var codeEl = document.getElementById("idInspectCodeValue");
+        var metaEl = document.getElementById("idInspectMetaText");
+        var reportBtn = document.getElementById("reportFromIdModalBtn");
+        var noticeBtn = document.getElementById("noticeFromIdModalBtn");
+
+        if (codeEl) codeEl.textContent = inspectedIdValue;
+        if (subtitle) {
+          subtitle.textContent = inspectedIsPartner
+            ? "الآي دي الفعلي للطرف الآخر (يمكن لأي شخص الإبلاغ به):"
+            : "الآي دي الفعلي لحسابك في قريب:";
+        }
+        if (metaEl) {
+          metaEl.textContent = inspectedIsPartner
+            ? "اضغط «بلاغ على هذا الآي دي» لفتح نافذة البلاغ على الرسائل والآي دي، أو «إرسال إشعار مادة» لإرسال تنبيه عبر الرسائل."
+            : "هذا هو الآي دي الفعلي الخاص بك — يمكنك نسخه في أي وقت.";
+        }
+        if (reportBtn) {
+          reportBtn.style.display = inspectedIsPartner ? "inline-flex" : "none";
+        }
+        if (noticeBtn) {
+          noticeBtn.style.display = inspectedIsPartner ? "inline-flex" : "none";
+        }
+        if (backdrop) backdrop.classList.add("open");
+      }
+
+      function closeIdInspectModal() {
+        var backdrop = document.getElementById("idInspectModalBackdrop");
+        if (backdrop) backdrop.classList.remove("open");
+      }
+
+      function softCloseDrawer(drawerId, btnId) {
+        var drawer = document.getElementById(drawerId);
+        var btn = btnId ? document.getElementById(btnId) : null;
+        if (btn) btn.classList.remove("active");
+        if (!drawer) return;
+        drawer.classList.remove("open");
+        drawer.classList.add("qareeb-closing");
+        setTimeout(function () {
+          drawer.classList.remove("qareeb-closing");
+          drawer.classList.remove("open");
+        }, 260);
+      }
+
+      function softHideAllDrawersForNewChat() {
+        softCloseDrawer("iceDrawer", "toggleIceBtn");
+        softCloseDrawer("quizDrawer", "toggleQuizBtn");
+        softCloseDrawer("xoDrawer", "toggleXoBtn");
+      }
+
+      // Bind real clickable IDs (top user ID badge + bottom partner ID tag)
+      var myIdBadge = document.getElementById("mySimpleIdBadge");
+      if (myIdBadge) {
+        myIdBadge.style.cursor = "pointer";
+        myIdBadge.addEventListener("click", function () {
+          var currentId = document.getElementById("mySimpleIdValue")?.textContent?.trim() || "QR-8492";
+          openIdInspectModal(currentId, false);
+        });
+      }
+
+      var bottomIdTag = document.getElementById("chatBottomPartnerIdTag");
+      if (bottomIdTag) {
+        bottomIdTag.style.cursor = "pointer";
+        bottomIdTag.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var rawTagText = bottomIdTag.textContent || "";
+          var extracted = rawTagText.replace(/^آي دي:\s*/i, "").trim();
+          if (!extracted || extracted === "--") {
+            extracted = "QR-7429";
+          }
+          openIdInspectModal(extracted, true);
+        });
+      }
+
+      document.getElementById("closeIdInspectModalBtn")?.addEventListener("click", closeIdInspectModal);
+      document.getElementById("idInspectModalBackdrop")?.addEventListener("click", function (e) {
+        if (e.target && e.target.id === "idInspectModalBackdrop") {
+          closeIdInspectModal();
+        }
+      });
+
+      document.getElementById("copyInspectedIdBtn")?.addEventListener("click", function () {
+        if (!inspectedIdValue) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inspectedIdValue).catch(function () {});
+        }
+        if (typeof window.showLuxuryToast === "function") {
+          window.showLuxuryToast("تم نسخ الآي دي: " + inspectedIdValue, "success");
+        }
+      });
+
+      document.getElementById("reportFromIdModalBtn")?.addEventListener("click", function () {
+        closeIdInspectModal();
+        var reportBtn = document.getElementById("reportBtn");
+        if (reportBtn) {
+          reportBtn.click();
+        } else {
+          document.getElementById("reportModalBackdrop")?.classList.add("open");
+        }
+      });
+
+      document.getElementById("noticeFromIdModalBtn")?.addEventListener("click", function () {
+        closeIdInspectModal();
+        document.getElementById("violationNoticeModalBackdrop")?.classList.add("open");
+      });
+
+      // Soft smooth fade/disappear when pressing quiz, XO, or icebreaker buttons
+      ["toggleIceBtn", "toggleQuizBtn", "toggleXoBtn"].forEach(function (btnId) {
+        var btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          setTimeout(function () {
+            if (!btn.classList.contains("active")) {
+              if (btnId === "toggleIceBtn") softCloseDrawer("iceDrawer", btnId);
+              if (btnId === "toggleQuizBtn") softCloseDrawer("quizDrawer", btnId);
+              if (btnId === "toggleXoBtn") softCloseDrawer("xoDrawer", btnId);
+            }
+          }, 10);
+        });
+      });
+
+      function resetDrawersAndGamesForNewChat() {
+        softHideAllDrawersForNewChat();
+        ["iceDrawer", "quizDrawer", "xoDrawer"].forEach(function (dId) {
+          var el = document.getElementById(dId);
+          if (el) {
+            el.classList.remove("open");
+          }
+        });
+        ["toggleIceBtn", "toggleQuizBtn", "toggleXoBtn"].forEach(function (bId) {
+          var bEl = document.getElementById(bId);
+          if (bEl) {
+            bEl.classList.remove("active");
+          }
+        });
+        document.getElementById("quizStageBox")?.classList.remove("active");
+        document.getElementById("xoStageBox")?.classList.remove("active");
+        document.getElementById("quizIncomingBox")?.classList.remove("show");
+        document.getElementById("xoIncomingBox")?.classList.remove("show");
+        document.getElementById("quizOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        document.getElementById("xoOutcomeBanner")?.classList.remove("show", "win", "lose", "draw");
+        document.getElementById("chatSection")?.classList.remove("game-focus-active");
+      }
+
+      // Hide and reset drawers/games smoothly with a soft fade when moving to next chat or starting a chat
+      document.getElementById("nextPartnerBtn")?.addEventListener("click", resetDrawersAndGamesForNewChat);
+      document.getElementById("startChatBtn")?.addEventListener("click", resetDrawersAndGamesForNewChat);
+      document.getElementById("blockSessionBtn")?.addEventListener("click", resetDrawersAndGamesForNewChat);
+      document.getElementById("endBtn")?.addEventListener("click", resetDrawersAndGamesForNewChat);
+      document.getElementById("logoExitBtn")?.addEventListener("click", resetDrawersAndGamesForNewChat);
+
+      // Keep country flags updated continuously on all states/countries (Saudi + all countries + Palestine instead of Israel)
+      syncSideFlagsEverywhere();
+      setInterval(syncSideFlagsEverywhere, 1200);
+    })();
+  </script>
+
 </body>
 </html>
