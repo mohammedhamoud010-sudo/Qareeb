@@ -5618,10 +5618,32 @@
               const rec = raw[key] || {};
               const card = document.createElement("div");
               card.className = "owner-item-card";
+
               const head = document.createElement("div");
               head.className = "owner-item-head";
               const titleSpan = document.createElement("span");
               titleSpan.textContent = key;
+              head.appendChild(titleSpan);
+
+              const nowMs = Date.now();
+              const isPerm = Boolean(rec.permanent || rec.permanentBan);
+              const curExp = Number(rec.expiresAt || (nowMs + 3600 * 1000));
+              const remText = isPerm ? "نهائي" : (curExp > nowMs ? formatRemainingDuration(curExp - nowMs) : "منتهي");
+
+              const statusLine = document.createElement("div");
+              statusLine.className = "loc-sub";
+              statusLine.style.fontWeight = "800";
+              statusLine.textContent = `المدة المتبقية: ${remText} • ${isPerm ? "حظر نهائي" : "حظر مؤقت"}`;
+
+              const metaDiv = document.createElement("div");
+              metaDiv.textContent = `السبب: ${rec.reason || "-"} | المستوى: ${rec.banLabel || rec.banLevel || "-"}`;
+
+              const actionsRow = document.createElement("div");
+              actionsRow.style.display = "flex";
+              actionsRow.style.gap = "6px";
+              actionsRow.style.flexWrap = "wrap";
+              actionsRow.style.marginTop = "4px";
+
               const unbanBtn = document.createElement("button");
               unbanBtn.type = "button";
               unbanBtn.className = "btn btn-soft";
@@ -5631,12 +5653,66 @@
               unbanBtn.addEventListener("click", () => {
                 db.ref(`${path}/${key}`).remove().catch(() => {});
               });
-              head.appendChild(titleSpan);
-              head.appendChild(unbanBtn);
-              const metaDiv = document.createElement("div");
-              metaDiv.textContent = `السبب: ${rec.reason || "-"} | المستوى: ${rec.banLabel || rec.banLevel || "-"}`;
+
+              const rejectBtn = document.createElement("button");
+              rejectBtn.type = "button";
+              rejectBtn.className = "btn btn-danger";
+              rejectBtn.style.padding = "4px 9px";
+              rejectBtn.style.fontSize = "11px";
+              rejectBtn.textContent = "رفض (حظر نهائي)";
+              rejectBtn.addEventListener("click", () => {
+                db.ref(`${path}/${key}`).update({
+                  permanent: true,
+                  permanentBan: true,
+                  expiresAt: null,
+                  banLevel: 7,
+                  banLabel: "رفض / حظر نهائي بقرار المالك"
+                }).catch(() => {});
+              });
+
+              const extendBtn = document.createElement("button");
+              extendBtn.type = "button";
+              extendBtn.className = "btn btn-soft";
+              extendBtn.style.padding = "4px 9px";
+              extendBtn.style.fontSize = "11px";
+              extendBtn.textContent = "تمديد المدة (+3 ساعات)";
+              extendBtn.addEventListener("click", () => {
+                const baseTime = Math.max(Date.now(), Number(rec.expiresAt || Date.now()));
+                const nextExp = baseTime + (3 * 60 * 60 * 1000);
+                db.ref(`${path}/${key}`).update({
+                  permanent: false,
+                  permanentBan: false,
+                  expiresAt: nextExp,
+                  banLabel: "ممدد (+3 ساعات) بقرار المالك"
+                }).catch(() => {});
+              });
+
+              const reduceBtn = document.createElement("button");
+              reduceBtn.type = "button";
+              reduceBtn.className = "btn btn-soft";
+              reduceBtn.style.padding = "4px 9px";
+              reduceBtn.style.fontSize = "11px";
+              reduceBtn.textContent = "تخفيف المدة (-1 ساعة)";
+              reduceBtn.addEventListener("click", () => {
+                const baseTime = Math.max(Date.now(), Number(rec.expiresAt || Date.now()));
+                const nextExp = Math.max(Date.now() + (10 * 60 * 1000), baseTime - (1 * 60 * 60 * 1000));
+                db.ref(`${path}/${key}`).update({
+                  permanent: false,
+                  permanentBan: false,
+                  expiresAt: nextExp,
+                  banLabel: "مخفف (-1 ساعة) بقرار المالك"
+                }).catch(() => {});
+              });
+
+              actionsRow.appendChild(unbanBtn);
+              actionsRow.appendChild(rejectBtn);
+              actionsRow.appendChild(extendBtn);
+              actionsRow.appendChild(reduceBtn);
+
               card.appendChild(head);
               card.appendChild(metaDiv);
+              card.appendChild(statusLine);
+              card.appendChild(actionsRow);
               container.appendChild(card);
             });
           };
@@ -5688,6 +5764,7 @@
         currentAuthUser = user || null;
         if (isVerifiedOwner()) {
           applyBanUI(false, null);
+          if (typeof refreshOwnerLiveCounts === "function") refreshOwnerLiveCounts();
         }
         syncOwnerAuthUI();
         if (isVerifiedOwner() && document.getElementById("ownerModalBackdrop")?.classList.contains("open")) {
@@ -5723,7 +5800,9 @@
             if (cred.user && cred.user.uid === OWNER_UID) {
               try { localStorage.setItem("qareeb_owner_flag", "true"); } catch (e) {}
               if (statusEl) statusEl.textContent = "✅ تم تسجيل دخول المالك بنجاح.";
+              syncOwnerAuthUI();
               renderOwnerTab(activeOwnerTab);
+              if (typeof refreshOwnerLiveCounts === "function") refreshOwnerLiveCounts();
             } else {
               if (statusEl) statusEl.textContent = "⚠️ هذا الحساب لا يملك صلاحية المالك.";
             }
