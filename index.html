@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:;" />
   <title>قَـريـب — منصة التواصل الذهبية</title>
   <meta name="description" content="قَـريـب — منصة تواصل وألعاب ثنائية فورية حسب الأقرب بدون أسماء." />
   <meta property="og:title" content="قَـريـب — منصة التواصل الذهبية" />
@@ -2782,6 +2784,15 @@
             return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
           }
         },
+        ...(typeof window !== "undefined" ? (window.QAREEB_HISTORY_EDITION = {
+          version: "v5-history-2026",
+          updatedAt: "2026-12-15",
+          highlights: [
+            "حضارة بلاد الرافدين والحضارة الفرعونية",
+            "علماء الحضارة الإسلامية والرحالة (الخوارزمي، ابن سينا، ابن بطوطة)",
+            "التاريخ الحديث والرحلات والاستكشافات"
+          ]
+        }, []) : []),
         {
           cat: "تاريخ وحضارات",
           make: (n, pick) => {
@@ -2795,7 +2806,15 @@
               { q: "ما هي العملة التاريخية التي كانت تُستخدم في روما القديمة؟", ans: "الدينار الروماني", fake: ["الدراخما", "الشيكل", "الروبية"] },
               { q: "من هو الرحالة العربي صاحب كتاب «تحفة النظار»؟", ans: "ابن بطوطة", fake: ["ابن جبير", "الإدريسي", "ابن فضلان"] },
               { q: "ما هو الاسم القديم لمدينة إسطنبول؟", ans: "القسطنطينية", fake: ["قرطاج", "الإسكندرية", "أنطاكية"] },
-              { q: "أي دولة أهدت تمثال الحرية للولايات المتحدة؟", ans: "فرنسا", fake: ["بريطانيا", "إسبانيا", "هولندا"] }
+              { q: "أي دولة أهدت تمثال الحرية للولايات المتحدة؟", ans: "فرنسا", fake: ["بريطانيا", "إسبانيا", "هولندا"] },
+              { q: "ما هي الحضارة التي نشأت بين نهري دجلة والفرات؟", ans: "حضارة بلاد الرافدين", fake: ["حضارة الإنكا", "حضارة المايا", "الحضارة الإغريقية"] },
+              { q: "من هو مؤسس علم الجبر وصاحب كتاب «المختصر في حساب الجبر والمقابلة»؟", ans: "الخوارزمي", fake: ["ابن سينا", "البيروني", "الحسن بن الهيثم"] },
+              { q: "ما هو الحجر الشهير الذي ساعد في فك رموز الكتابة الهيروغليفية؟", ans: "حجر رشيد", fake: ["مسلة حمورابي", "حجر البهجة", "لوح بابل"] },
+              { q: "في أي عام هجري وقعت معركة اليرموك؟", ans: "13 هـ", fake: ["2 هـ", "8 هـ", "25 هـ"] },
+              { q: "من هو العالم المسلم الملقب بـ «الشيخ الرئيس» وصاحب كتاب «القانون في الطب»؟", ans: "ابن سينا", fake: ["الرازي", "ابن رشد", "الكندي"] },
+              { q: "ما هي أول عاصمة للدولة العباسية؟", ans: "الكوفة ثم بغداد", fake: ["دمشق", "القاهرة", "قرطبة"] },
+              { q: "ما هي الإمبراطورية التي بنت مدينة ماتشو بيتشو في جبال الأنديز؟", ans: "إمبراطورية الإنكا", fake: ["إمبراطورية الأزتك", "إمبراطورية المغول", "الإمبراطورية الفارسية"] },
+              { q: "من هو البحار الذي قاد أول رحلة بحرية للدوران حول الكرة الأرضية؟", ans: "ماجلان وإلكانو", fake: ["فاسكو دا غاما", "كريستوفر كولومبوس", "أميريكو فسبوتشي"] }
             ];
             const base = items[pick % items.length];
             return { q: `سؤال #${n}: ${base.q}`, ans: base.ans, fake: base.fake };
@@ -3164,11 +3183,13 @@
       }
 
       function escapeHtml(str) {
-        return String(str)
+        return String(str ?? "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/`/g, "&#96;");
       }
 
       function sanitizePlainText(val, maxLen = 600) {
@@ -4396,29 +4417,75 @@
         return str.replace(/[^\u0621-\u064Aa-z0-9*]/g, "");
       }
 
+      // المادة (1): السلام والتحية والترحيب — لا يُحظر عند كتابتها مطلقاً
+      const GREETING_SAFE_PHRASES = [
+        "سلام", "السلام عليكم", "عليكم السلام", "مرحبا", "مرحباً", "هلا", "هلا بك",
+        "اهلا", "أهلاً", "حياك", "حياك الله", "صباح الخير", "مساء الخير", "كيف حالك",
+        "وش اخبارك", "ايش اخبارك", "شلونك", "يعطيك العافية", "الله يعافيك", "شكرا", "شكراً",
+        "تمام", "الحمد لله", "بخير", "hi", "hello", "hey", "good morning", "good evening"
+      ];
+
+      // المادة (2): جميع المسبات والشتائم والإساءات اللفظية (عربي / إنجليزي / مشفر)
       const PROFANITY_STRICT_TERMS = [
-        "يلعن", "يلعنك", "يلعنكم", "لعنة", "تبا", "تفو", "قذر", "قذرة", "وسخ", "وسخة",
+        "يلعن", "يلعنك", "يلعنكم", "يلعنها", "يلعنه", "لعنة", "تبا", "تفو", "قذر", "قذرة", "وسخ", "وسخة",
         "نجس", "نجسة", "حيوان", "بهيمة", "معتوه", "سافل", "منحط", "زبالة", "حثالة",
         "نذل", "واطي", "خسيس", "بذيء", "فاحش", "عاهر", "عاهرة", "قواد", "ديوث",
-        "شرموط", "منيوك", "متناك", "خول", "طيز", "كس", "زب", "ممحون", "لبوة",
-        "عرص", "ابن الكلب", "يا كلب", "يا حمار", "يا غبي", "يا تافه", "يا حقير",
+        "شرموط", "شرموطة", "منيوك", "متناك", "خول", "طيز", "كس", "زب", "ممحون", "لبوة",
+        "عرص", "ابن الكلب", "يا كلب", "يا حمار", "يا غبي", "يا تافه", "يا حقير", "يا حيوان",
+        "يا سافل", "يا منحط", "يا زبالة", "يا وسخ", "يا قذر", "يا نذل", "يا واطي", "يا خسيس",
+        "كلب", "حمار", "غبي", "تافه", "حقير", "زبال", "مغفل", "احمق", "أحمق", "بهيم", "تيس",
         "fuck", "fucking", "fucker", "motherfucker", "bitch", "asshole", "bastard", "slut",
         "whore", "dick", "cock", "pussy", "cunt", "idiot", "stupid", "moron", "dumb", "trash",
         "loser", "scum", "jerk", "prick", "twat", "wanker", "puta", "mierda", "pendejo",
-        "cabron", "merde", "salope", "connard", "scheisse", "arschloch", "hurensohn",
+        "cabron", "merde", "salope", "connard", "scheisse", "arschloch", "hurensohn", "kuso", "baka",
         "ك*ب", "ك***", "ح*ار", "ح****", "غ*ي", "غ**", "ت*ف", "ح*ير", "ش*موط",
         "ع*ص", "ق*اد", "م*يوك", "خ*ل", "ز*ب", "ك*س", "ط*ز", "و*خ", "ق*ر", "ن*س",
         "f*ck", "f**k", "b*tch", "a*shole", "sh*t", "d*ck", "c*nt", "wh*re", "sl*t",
-        "3rs", "9a7ba", "q7ba", "mnyok", "5awal", "zbi", "fvck", "phuck",
-        "عنصري", "عنصرية", "عبيد", "عبد", "زنجي", "نيقا", "nigga", "nigger", "racist", "طائفي", "مذهبي", "معاق", "متخلف"
+        "k*lb", "sh*rm", "3rs", "9a7ba", "q7ba", "mnyok", "5awal", "zbi", "fvck", "phuck"
       ];
 
+      // المادة (3): العنصرية والتنمر والتمييز والمضايقة
+      const HARASSMENT_RACISM_TERMS = [
+        "عنصري", "عنصرية", "عبيد", "عبد", "خادم", "خادمة", "زنجي", "نيقا", "nigga", "nigger", "niggas",
+        "racist", "racism", "nazi", "spic", "chink", "wetback", "kike", "fag", "faggot", "retard", "retarded",
+        "طائفي", "طائفية", "مذهبي", "مذهبية", "رافضي", "ناصبي", "كافر", "مرتد", "زنديق",
+        "مخنث", "شاذ", "لوطي", "سحاقية", "معاق", "متخلف", "منغولي", "أبرص", "أجرب", "تنمر", "مضايقة"
+      ];
+
+      // المادة (4): طلب السناب أو الحسابات الخارجية — لا يُحظر تلقائياً لمجرد الكتابة، ويُحظر إذا بلغ عليه وطلع مخالفاً
       const CONTACT_SOLICITATION_TERMS = [
         "عطيني سناب", "عطني سناب", "سنابك", "السناب", "سناب شات", "snap", "snapchat",
         "نضيفك انستا", "ضيفني انستا", "انستقرام", "انستا", "حسابك انستا", "insta", "instagram",
         "واتساب", "واتس", "whatsapp", "تيليجرام", "تليجرام", "telegram", "تلقرام",
         "تيك توك", "tiktok", "ديسكورد", "discord", "رقمك", "جوالك", "رقمي", "نطلع سناب", "نكمل سناب", "نكمل خاص", "تعال خاص", "تعالي خاص"
       ];
+
+      function isPureGreetingMessage(text) {
+        const clean = sanitizePlainText(text, 600);
+        if (!clean) return false;
+        const norm = compactRepeatedChars(normalizeArabicForModeration(clean));
+        if (detectProfanityOrInsult(clean).hit) return false;
+        return GREETING_SAFE_PHRASES.some((g) => {
+          const gn = compactRepeatedChars(normalizeArabicForModeration(g));
+          return norm === gn || norm.startsWith(gn + " ") || norm.endsWith(" " + gn);
+        });
+      }
+
+      function detectHarassmentOrRacism(text) {
+        const clean = sanitizePlainText(text, 600);
+        if (!clean) return { hit: false, term: "" };
+        const norm = compactRepeatedChars(normalizeArabicForModeration(clean));
+        const normNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(norm));
+        for (const w of HARASSMENT_RACISM_TERMS) {
+          const wNorm = compactRepeatedChars(normalizeArabicForModeration(w));
+          const wNoSep = compactRepeatedChars(stripSeparatorsKeepLetters(wNorm));
+          if (!wNorm) continue;
+          if (norm.includes(wNorm) || (wNoSep.length >= 2 && normNoSep.includes(wNoSep))) {
+            return { hit: true, term: w };
+          }
+        }
+        return { hit: false, term: "" };
+      }
 
       function detectContactSolicitation(text) {
         const clean = sanitizePlainText(text, 600);
@@ -4455,36 +4522,63 @@
           return {
             isAbusive: false,
             actionType: "clean",
+            articleMatched: "لا توجد مخالفة",
             banDurationMs: 0,
             summary: "الرسالة فارغة ولا تتضمن مخالفة."
           };
         }
 
-        // 1) فحص المسبات والشتائم -> حظر لمدة ساعة مباشرة
+        // المادة (1): السلام والتحية والترحيب مسموحة وغير مخالفة
+        if (isPureGreetingMessage(clean) && !detectProfanityOrInsult(clean).hit && !detectHarassmentOrRacism(clean).hit) {
+          return {
+            isAbusive: false,
+            actionType: "clean_greeting",
+            articleMatched: "المادة (1) — السلام والتحية والترحيب (سليم)",
+            banDurationMs: 0,
+            summary: `🤖 تحليل الذكاء الاصطناعي: العبارة («${clean}») سلام أو تحية عادية ولا تمثل مخالفة ولا تستوجب الحظر.`
+          };
+        }
+
+        // المادة (2): فحص جميع المسبات والشتائم والإساءات اللفظية
         const profCheck = detectProfanityOrInsult(clean);
         if (profCheck.hit) {
           return {
             isAbusive: true,
             actionType: "profanity_1h_ban",
+            articleMatched: "المادة (2) — السب أو الشتم أو إساءة اللفظ",
             banDurationMs: 60 * 60 * 1000,
-            violatedTerm: "مسبة / شتيمة / إساءة لفظ",
-            summary: `🤖 رصد الذكاء الاصطناعي مسبة أو إساءة لفظ («${clean}») — تم تطبيق حظر لمدة ساعة.`
+            violatedTerm: profCheck.term || "مسبة / شتيمة / إساءة لفظ",
+            summary: `🤖 رصد الذكاء الاصطناعي مخالفة [المادة 2: سب/إساءة لفظ] في («${clean}») — مخالف ويستوجب الحظر.`
           };
         }
 
-        // 2) فحص طلب السناب / الانستا / التواصل الخارجي عند البلاغ -> تحذير + حظر عند البلاغ
+        // المادة (3): فحص العنصرية والتنمر والمضايقة
+        const harassCheck = detectHarassmentOrRacism(clean);
+        if (harassCheck.hit) {
+          return {
+            isAbusive: true,
+            actionType: "harassment_ban",
+            articleMatched: "المادة (3) — العنصرية أو التنمر أو المضايقة",
+            banDurationMs: 60 * 60 * 1000,
+            violatedTerm: harassCheck.term || "عنصرية / تنمر / مضايقة",
+            summary: `🤖 رصد الذكاء الاصطناعي مخالفة [المادة 3: عنصرية/تنمر/مضايقة] في («${clean}») — مخالف ويستوجب الحظر.`
+          };
+        }
+
+        // المادة (4): فحص طلب السناب / الحسابات الخارجية عند البلاغ -> يتم حظره إذا بلغ عليه وطلع مخالفاً للمادة
         const isContactAsk = detectContactSolicitation(clean);
         if (isContactAsk) {
           return {
             isAbusive: true,
             actionType: "contact_request_reported_ban",
+            articleMatched: "المادة (4) — طلب سناب أو تواصل خارجي عند البلاغ",
             banDurationMs: 60 * 60 * 1000,
             violatedTerm: "طلب سناب أو تواصل خارجي",
-            summary: `🤖 رصد الذكاء الاصطناعي طلب تواصل خارجي/سناب («${clean}») وتم الإبلاغ عليه — كلامك مخالف وتم تطبيق الحظر.`
+            summary: `🤖 رصد الذكاء الاصطناعي مخالفة [المادة 4: طلب سناب/تواصل خارجي] في («${clean}») وتم الإبلاغ عليه — مخالف وتم تطبيق الحظر.`
           };
         }
 
-        // 3) فحص سجل الطرف الآخر في الغرفة للتأكد من السياق
+        // فحص سجل الطرف الآخر في الغرفة للتأكد من السياق
         const historyTexts = (Array.isArray(partnerHistoryList) ? partnerHistoryList : [])
           .map((m) => sanitizePlainText(m.text || m, 600))
           .filter(Boolean);
@@ -4494,9 +4588,21 @@
             return {
               isAbusive: true,
               actionType: "profanity_1h_ban",
+              articleMatched: "المادة (2) — السب أو الشتم أو إساءة اللفظ",
               banDurationMs: 60 * 60 * 1000,
-              violatedTerm: "مسبة / شتيمة في السياق",
-              summary: `🤖 رصد الذكاء الاصطناعي مسبة في سياق المحادثة («${prev}») — تم تطبيق حظر لمدة ساعة.`
+              violatedTerm: prevProf.term || "مسبة / شتيمة في السياق",
+              summary: `🤖 رصد الذكاء الاصطناعي مخالفة [المادة 2: سب/إساءة لفظ] في سياق المحادثة («${prev}») — مخالف ويستوجب الحظر.`
+            };
+          }
+          const prevHarass = detectHarassmentOrRacism(prev);
+          if (prevHarass.hit) {
+            return {
+              isAbusive: true,
+              actionType: "harassment_ban",
+              articleMatched: "المادة (3) — العنصرية أو التنمر أو المضايقة",
+              banDurationMs: 60 * 60 * 1000,
+              violatedTerm: prevHarass.term || "عنصرية / تنمر في السياق",
+              summary: `🤖 رصد الذكاء الاصطناعي مخالفة [المادة 3: عنصرية/تنمر] في سياق المحادثة («${prev}») — مخالف ويستوجب الحظر.`
             };
           }
         }
@@ -4504,8 +4610,9 @@
         return {
           isAbusive: false,
           actionType: "clean",
+          articleMatched: "غير مخالف",
           banDurationMs: 0,
-          summary: `🤖 تحليل الذكاء الاصطناعي: الكلام («${clean}») عادي ولا يمثل مسبة أو مخالفة تستحق الحظر.`
+          summary: `🤖 تحليل الذكاء الاصطناعي: الكلام («${clean}») سليم وغير مخالف للمواد ولا يستوجب الحظر.`
         };
       }
 
@@ -4532,7 +4639,13 @@
       }
 
       function getSelectableReportMessages() {
-        if (chatSessionMessagesCache.length > 0) return chatSessionMessagesCache;
+        if (chatSessionMessagesCache.length > 0) {
+          return chatSessionMessagesCache.map((m) => ({
+            sender: m.sender || "رسالة",
+            text: m.text,
+            time: m.time || ""
+          }));
+        }
         return partnerMessagesCache.map((m) => ({ sender: "الطرف الآخر", text: m.text, time: m.time }));
       }
 
@@ -4543,7 +4656,10 @@
 
         const msgs = getSelectableReportMessages();
         if (msgs.length === 0) {
-          listEl.innerHTML = '<div class="loc-sub">لا توجد رسائل متاحة في الشات حالياً لاختيارها.</div>';
+          const emptyDiv = document.createElement("div");
+          emptyDiv.className = "loc-sub";
+          emptyDiv.textContent = "لا توجد رسائل متاحة في الشات حالياً لاختيارها.";
+          listEl.appendChild(emptyDiv);
           return;
         }
 
@@ -4617,14 +4733,22 @@
         const aiResult = analyzeMessageWithAI(targetMsg, selectedReportReason, partnerMessagesCache);
 
         const reportWithIdChecked = Boolean(document.getElementById("reportByIdCheckbox")?.checked ?? true);
-        const reportedSimpleId = reportWithIdChecked ? getPartnerSimpleId(targetId) : null;
+        const reportedSimpleId = getPartnerSimpleId(targetId);
+        const roomMsgsSnapshot = getSelectableReportMessages().slice(-10).map((m) => ({
+          sender: sanitizePlainText(m.sender, 25),
+          text: sanitizePlainText(m.text, 250),
+          time: sanitizePlainText(m.time, 25)
+        }));
         db.ref("reports").push({
           reportedUserId: targetId,
-          reportedSimpleId: reportedSimpleId,
+          reportedSimpleId: reportWithIdChecked ? reportedSimpleId : null,
           reportedBy: MY_CLIENT_ID,
+          reporterSimpleId: MY_SIMPLE_ID,
           roomId: roomSnap,
           reason: selectedReportReason,
+          articleMatched: aiResult.articleMatched || selectedReportReason,
           reportedMessage: targetMsg,
+          roomMessages: roomMsgsSnapshot,
           aiVerdict: aiResult.isAbusive ? "dirty_banned" : "clean_no_ban",
           aiSummary: aiResult.summary,
           createdAt: firebase.database.ServerValue.TIMESTAMP
@@ -6051,7 +6175,10 @@
         const feedEl = document.getElementById("inboxNoticesFeed");
         if (!feedEl) return;
         if (receivedNoticesHistory.length === 0) {
-          feedEl.innerHTML = '<div class="loc-sub">لا توجد إشعارات واردة حتى الآن.</div>';
+          const emptyNotice = document.createElement("div");
+          emptyNotice.className = "loc-sub";
+          emptyNotice.textContent = "لا توجد إشعارات واردة حتى الآن.";
+          feedEl.appendChild(emptyNotice);
           return;
         }
         feedEl.innerHTML = "";
@@ -6219,7 +6346,11 @@
         const container = document.getElementById("ownerTabContent");
         if (!container || !isVerifiedOwner()) return;
         clearOwnerListeners();
-        container.innerHTML = '<div class="loc-sub">جاري تحميل البيانات...</div>';
+        container.textContent = "";
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "loc-sub";
+        loadingDiv.textContent = "جاري تحميل البيانات...";
+        container.appendChild(loadingDiv);
 
         
         if (tabName === "online") {
@@ -6232,7 +6363,10 @@
               .map((uid) => ({ uid, ...raw[uid] }));
             container.innerHTML = "";
             if (!entries.length) {
-              container.innerHTML = '<div class="loc-sub">لا يوجد متصلون نشطون الآن.</div>';
+              const noOnline = document.createElement("div");
+              noOnline.className = "loc-sub";
+              noOnline.textContent = "لا يوجد متصلون نشطون الآن.";
+              container.appendChild(noOnline);
               return;
             }
             entries.forEach((u) => {
@@ -6380,7 +6514,10 @@
             listBox.innerHTML = "";
             const keys = Object.keys(raw);
             if (!keys.length) {
-              listBox.innerHTML = '<div class="loc-sub">لا يوجد أشخاص محظورون حالياً.</div>';
+              const noBanned = document.createElement("div");
+              noBanned.className = "loc-sub";
+              noBanned.textContent = "لا يوجد أشخاص محظورون حالياً.";
+              listBox.appendChild(noBanned);
               return;
             }
             keys.forEach((k) => {
@@ -6426,7 +6563,10 @@
             const entries = Object.keys(raw).map((k) => ({ id: k, ...raw[k] })).reverse();
             container.innerHTML = "";
             if (!entries.length) {
-              container.innerHTML = '<div class="loc-sub">لا توجد بلاغات مسجلة حالياً.</div>';
+              const noReports = document.createElement("div");
+              noReports.className = "loc-sub";
+              noReports.textContent = "لا توجد بلاغات مسجلة حالياً.";
+              container.appendChild(noReports);
               return;
             }
             const clearAllBtn = document.createElement("button");
@@ -6442,13 +6582,33 @@
             entries.forEach((item) => {
               const card = document.createElement("div");
               card.className = "owner-item-card";
+              const targetSid = sanitizePlainText(
+                item.reportedSimpleId || (item.reportedUserId ? String(item.reportedUserId).slice(-6).toUpperCase() : "--"),
+                20
+              );
+              const profCheckOwner = detectProfanityOrInsult(item.reportedMessage || "");
+              const aiCheckBadge = profCheckOwner.hit
+                ? "🚨 سب / إساءة لفظ مؤكدة (مخالف)"
+                : (item.aiVerdict === "dirty_banned"
+                    ? `⚠️ مخالف (${escapeHtml(item.articleMatched || item.reason || "مخالف للمواد")})`
+                    : "✅ سليم / غير مخالف");
+              const roomMsgsList = Array.isArray(item.roomMessages) ? item.roomMessages : [];
+              const msgsPreviewHtml = roomMsgsList.length
+                ? `<div style="background:rgba(255,255,255,0.55); border:1px solid var(--border-gold); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; gap:3px;">
+                    <div class="loc-sub" style="font-weight:800; color:var(--text-main);">رسائل الغرفة (${escapeHtml(item.roomId || "غرفة")}):</div>
+                    ${roomMsgsList.map((rm) => `<div style="font-size:11.5px;"><strong>[${escapeHtml(rm.sender || "رسالة")}]:</strong> ${escapeHtml(rm.text || "")} <span class="loc-sub">${escapeHtml(rm.time || "")}</span></div>`).join("")}
+                   </div>`
+                : "";
+
               card.innerHTML = `
                 <div class="owner-item-head">
-                  <span>المخالف: ${escapeHtml(item.reportedUserId || "-")}</span>
-                  <span>${escapeHtml(item.reason || "")}</span>
+                  <span>🪪 آي دي المخالف: ${escapeHtml(targetSid)}</span>
+                  <span>${escapeHtml(aiCheckBadge)}</span>
                 </div>
-                <div>الرسالة: ${escapeHtml(item.reportedMessage || "-")}</div>
-                <div class="loc-sub">${escapeHtml(item.aiSummary || item.aiVerdict || "")}</div>
+                <div class="loc-sub">المعرّف الكامل: ${escapeHtml(item.reportedUserId || "-")} | الغرفة: ${escapeHtml(item.roomId || "-")}</div>
+                <div><strong>الرسالة المُبلّغ عليها:</strong> ${escapeHtml(item.reportedMessage || "-")}</div>
+                ${msgsPreviewHtml}
+                <div class="loc-sub" style="font-weight:800;">${escapeHtml(item.aiSummary || item.aiVerdict || "")}</div>
               `;
               const row = document.createElement("div");
               row.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;";
@@ -6509,7 +6669,10 @@
             const keys = Object.keys(raw);
             container.innerHTML = "";
             if (!keys.length) {
-              container.innerHTML = '<div class="loc-sub">القائمة فارغة حالياً.</div>';
+              const emptyList = document.createElement("div");
+              emptyList.className = "loc-sub";
+              emptyList.textContent = "القائمة فارغة حالياً.";
+              container.appendChild(emptyList);
               return;
             }
             keys.forEach((key) => {
@@ -6616,7 +6779,10 @@
             const keys = Object.keys(raw);
             container.innerHTML = "";
             if (!keys.length) {
-              container.innerHTML = '<div class="loc-sub">لا توجد غرف نشطة حالياً.</div>';
+              const noRooms = document.createElement("div");
+              noRooms.className = "loc-sub";
+              noRooms.textContent = "لا توجد غرف نشطة حالياً.";
+              container.appendChild(noRooms);
               return;
             }
             keys.forEach((roomKey) => {
@@ -6897,7 +7063,11 @@
         var container = document.getElementById("ownerTabContent");
         if (!container || !isOwnerAuthedNow()) return;
         var db = firebase.database();
-        container.innerHTML = '<div class="loc-sub">جاري تحميل الإعدادات...</div>';
+        container.textContent = "";
+        const loadingSettings = document.createElement("div");
+        loadingSettings.className = "loc-sub";
+        loadingSettings.textContent = "جاري تحميل الإعدادات...";
+        container.appendChild(loadingSettings);
 
         db.ref("config/siteNotice").once("value").then(function (snap) {
           var currentText = snap.val() || "";
@@ -6965,7 +7135,11 @@
           box.appendChild(statusMsg);
           container.appendChild(box);
         }).catch(function () {
-          container.innerHTML = '<div class="loc-sub">تعذر تحميل الإعدادات.</div>';
+          container.textContent = "";
+          const errSettings = document.createElement("div");
+          errSettings.className = "loc-sub";
+          errSettings.textContent = "تعذر تحميل الإعدادات.";
+          container.appendChild(errSettings);
         });
       }
 
